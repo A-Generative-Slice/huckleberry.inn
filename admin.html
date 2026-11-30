@@ -623,12 +623,13 @@
 
   <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
 
-  <script src="firebase-config.js?v=5.3.1"></script>
-  <script type="module" src="firebase-service.js?v=5.3.1"></script>
+  <script src="firebase-config.js?v=5.4.0"></script>
+  <script type="module" src="firebase-service.js?v=5.4.0"></script>
   <script>
     (function () {
       let allOrders = [];
       let allConsultations = [];
+      let allUsers = [];
       let flashState = { active: false, items: [] };
       let currentFilter = "all";
       let activeAuditOrder = null;
@@ -891,6 +892,18 @@
 
       function computeBuyers() {
         const map = new Map();
+        allUsers.forEach((u) => {
+          const key = (u.email || u.normalizedPhone || u.id).toLowerCase();
+          map.set(key, {
+            name: u.fullName || "Member",
+            email: u.email || "",
+            phone: u.phone || "",
+            pincode: u.pincode || "",
+            orders: 0,
+            spend: 0,
+            coupons: new Set(Array.isArray(u.usedCoupons) ? u.usedCoupons : [])
+          });
+        });
         allOrders.forEach((o) => {
           const key = (o.customerEmail || o.normalizedPhone || o.id).toLowerCase();
           const existing = map.get(key) || {
@@ -965,6 +978,9 @@
         unsubs.push(cloud.subscribeOrders((orders) => { allOrders = orders; updateKPIs(); renderOrders(); renderCustomers(); }, (err) => showToast(`Orders sync error: ${err.code || err.message}`)));
         unsubs.push(cloud.subscribeConsultations((list) => { allConsultations = list; updateKPIs(); renderConsultations(); renderCustomers(); }, (err) => showToast(`Consultations error: ${err.code || err.message}`)));
         unsubs.push(cloud.subscribeFlashSale((state) => { flashState = state; updateKPIs(); renderFlashItems(); }));
+        if (cloud.subscribeUsers) {
+          unsubs.push(cloud.subscribeUsers((users) => { allUsers = users; renderCustomers(); }, () => {}));
+        }
       }
 
       // Tabs

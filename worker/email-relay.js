@@ -6,10 +6,17 @@
  *  - POST /api/notify-consultation -> Customer confirmation (orders@) + Chef Ridha alert (corporate@)
  *  - POST /api/send-otp            -> 4-digit verification code (auth@) + signed stateless token
  *  - POST /api/verify-otp          -> Verifies 4-digit code against signed token
+ *  - POST /api/notify-recovery     -> Branded password/login recovery notice (auth@)
  */
 
 function corsHeaders(origin, allowedOrigin) {
-  const allowed = [allowedOrigin, "https://www.yourhuckleberry.in", "http://localhost:3000", "http://127.0.0.1:5500"];
+  const allowed = [
+    allowedOrigin,
+    "https://www.yourhuckleberry.in",
+    "https://a-generative-slice.github.io",
+    "http://localhost:3000",
+    "http://127.0.0.1:5500"
+  ];
   const matched = allowed.includes(origin) ? origin : allowedOrigin;
   return {
     "Access-Control-Allow-Origin": matched,
@@ -244,6 +251,35 @@ export default {
           return new Response(JSON.stringify({ ok: false, error: "Incorrect 4-digit verification code." }), { status: 400, headers });
         }
         return new Response(JSON.stringify({ ok: true, verified: true }), { status: 200, headers });
+      }
+
+      // 4. Registered Customer Password / Login Recovery Reminder (auth@yourhuckleberry.in)
+      if (url.pathname === "/api/notify-recovery") {
+        const email = String(body.email || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          return new Response(JSON.stringify({ ok: false, error: "Invalid email" }), { status: 400, headers });
+        }
+        await sendResendEmail(env, {
+          from: authFrom,
+          to: email,
+          replyTo: kitchenTo,
+          subject: "Your Huckleberry Account Login & Password Reset",
+          html: `
+            <div style="font-family: -apple-system, sans-serif; max-width: 520px; color: #2D1820; padding: 22px; border: 1px solid #EFE4D8; border-radius: 14px;">
+              <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #C29557;">Your Huckleberry Chennai</div>
+              <h2 style="margin: 8px 0 12px; color: #3E1929;">Account Access &amp; Password Recovery</h2>
+              <p style="font-size: 14px; line-height: 1.6;">
+                Hi there! You already have a registered account on <strong>yourhuckleberry.in</strong> with <strong>${esc(email)}</strong>.
+              </p>
+              <p style="font-size: 14px; line-height: 1.6;">
+                We have sent a secure <strong>Reset Password link</strong> to your inbox so you can set a new password right away and sign in with your saved delivery address &amp; coupons.
+              </p>
+              <p style="font-size: 13px; color: #6B5C61; margin-top: 14px;">
+                Did not see the reset email? Check your Promotions/Spam folder for <em>noreply@your-huckleberry.firebaseapp.com</em>, or message us on WhatsApp at <strong>+91 85118 39668</strong>.
+              </p>
+            </div>`
+        });
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
       }
 
       return new Response(JSON.stringify({ ok: false, error: "Not found" }), { status: 404, headers });

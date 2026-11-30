@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout &amp; Review Order | Your Huckleberry Chennai</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link rel="stylesheet" href="style.css?v=5.4.0" />
+</head>
+<body>
+
+  <!-- Main Navigation Bar -->
+  <header class="site-navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
+        <img src="assets/logo.jpg" alt="Your Huckleberry Crest" class="brand-arch-logo" />
+        <div class="brand-meta">
+          <span class="brand-name">Your Huckleberry</span>
+          <span class="brand-locale">@huckleberry.inn • Chennai</span>
+        </div>
+      </a>
+      <nav aria-label="Main Navigation">
+        <ul class="nav-menu">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="collection.html">Order Menu</a></li>
+          <li><a href="atelier.html">Custom Cakes</a></li>
+          <li><a href="pipeline.html">Track Order</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="location.html">Pickup &amp; Map</a></li>
+          <li><a href="faq.html">Help</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="collection.html" class="btn btn-secondary btn-sm btn-nav-cta">
+          <span>← Back to Menu</span>
+        </a>
+        <button id="btn-mobile-nav" class="mobile-nav-toggle" aria-label="Toggle Navigation Menu" aria-expanded="false">
+          <span class="nav-bar"></span>
+          <span class="nav-bar"></span>
+          <span class="nav-bar"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
+      <ul class="mobile-drawer-links">
+        <li><a href="index.html" class="mobile-link"><span class="nav-item-icon">🏠</span><div class="nav-item-content"><span class="nav-item-title">Home</span><span class="nav-item-desc">Bestsellers &amp; Delivery Check</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="collection.html" class="mobile-link"><span class="nav-item-icon">🍰</span><div class="nav-item-content"><span class="nav-item-title">Order Menu &amp; Hampers</span><span class="nav-item-desc">Daily Desserts &amp; 7 PM Surplus</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="atelier.html" class="mobile-link"><span class="nav-item-icon">📞</span><div class="nav-item-content"><span class="nav-item-title">Custom &amp; Wedding Cakes</span><span class="nav-item-desc">Book a 10-Min Chef Call</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="pipeline.html" class="mobile-link"><span class="nav-item-icon">📦</span><div class="nav-item-content"><span class="nav-item-title">Track Your Order</span><span class="nav-item-desc">Live Kitchen Status</span></div><span class="nav-item-arrow">→</span></a></li>
+      </ul>
+      <div class="mobile-drawer-footer">
+        <a href="https://wa.me/918511839668" target="_blank" rel="noopener" class="drawer-whatsapp-btn">
+          <span class="wa-dot"></span><span>WhatsApp Help: +91 85118 39668</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Persistent Visible Payable Total Banner Across ALL Checkout Steps -->
+  <div class="checkout-sticky-rate-bar" id="co-sticky-rate-bar" style="display:none;">
+    <div class="checkout-sticky-rate-inner">
+      <div>
+        <span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#E2C088; font-weight:700;" id="co-sticky-mode-label">Direct UPI Checkout</span>
+        <div id="co-sticky-breakdown" style="font-size:0.84rem; color:rgba(250,248,245,0.9);">Items ₹0 • Delivery ₹0</div>
+      </div>
+      <div style="text-align:right;">
+        <span style="font-size:0.72rem; color:#E2C088; font-weight:600; display:block;">Payable Total</span>
+        <strong id="co-sticky-total" style="font-family:var(--font-editorial); font-size:1.38rem; color:#FFFFFF;">₹0</strong>
+      </div>
+    </div>
+  </div>
+
+  <main id="yh-checkout-page-root">
+    <!-- Guest Gate Banner (Shown if user has not signed into a verified account) -->
+    <section id="co-auth-gate-card" style="display:none; max-width:560px; margin:48px auto; padding:0 16px;">
+      <div class="checkout-section-card" style="text-align:center; padding:32px 24px;">
+        <div class="section-label-chip" style="margin-bottom:10px;">Account Verification Required</div>
+        <h1 style="font-family:var(--font-editorial); font-size:1.85rem; color:var(--color-plum-royal); margin:0 0 10px;">Sign In or Verify Your Email to Complete Booking</h1>
+        <p style="font-size:0.92rem; color:var(--color-text-muted); margin-bottom:20px; line-height:1.6;">
+          We link every order, payment proof, and one-time coupon (<strong>TASTE39</strong>, <strong>FIRSTTRY</strong>, <strong>DROPATDOOR</strong>) to your verified Huckleberry account so your saved Chennai address fills automatically.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" id="co-btn-open-auth" class="btn btn-primary" style="justify-content:center;">Sign In / Create Verified Account ➔</button>
+          <a href="collection.html" class="btn btn-secondary" style="justify-content:center;">← Browse Menu First</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty Draft State -->
+    <section id="co-empty-card" style="display:none; max-width:560px; margin:48px auto; padding:0 16px;">
+      <div class="checkout-section-card" style="text-align:center; padding:32px 24px;">
+        <h1 style="font-family:var(--font-editorial); font-size:1.75rem; color:var(--color-plum-royal); margin:0 0 10px;">Your Order Bag Is Empty</h1>
+        <p style="font-size:0.92rem; color:var(--color-text-muted); margin-bottom:20px;">Pick festive hampers, daily desserts, or our ₹39 Trial Treat to start booking.</p>
+        <a href="collection.html" class="btn btn-primary">Explore Menu &amp; Hampers ➔</a>
+      </div>
+    </section>
+
+    <!-- Full-Page 2-Column Checkout Shell -->
+    <div id="co-main-shell" class="checkout-page-shell" style="display:none;">
+
+      <!-- LEFT COLUMN: Step 1 (Address & Delivery), Step 2 (Coupons & UPI QR) -->
+      <div>
+        <!-- Step 1: Address Entry Screen -->
+        <section class="checkout-section-card" aria-labelledby="co-step1-heading">
+          <div class="checkout-section-head">
+            <div>
+              <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--color-terracotta-dark);">Step 1 of 3</span>
+              <h1 id="co-step1-heading" style="font-family:var(--font-editorial); font-size:1.4rem; color:var(--color-plum-royal); margin:2px 0 0;">Delivery Details &amp; Chennai Address</h1>
+            </div>
+            <span class="checkout-inline-rate-badge">Payable: <strong class="co-live-total-inline">₹0</strong></span>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px;">
+            <div>
+              <label for="co-name" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Your Full Name *</label>
+              <input type="text" id="co-name" autocomplete="name" required style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem;" />
+            </div>
+            <div>
+              <label for="co-phone" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">WhatsApp Number *</label>
+              <input type="tel" id="co-phone" autocomplete="tel" placeholder="10-digit mobile" required style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem;" />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 125px; gap:12px; margin-bottom:12px;">
+            <div>
+              <label for="co-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Verified Account Email *</label>
+              <input type="email" id="co-email" autocomplete="email" readonly style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem; background:var(--color-surface-subtle); color:var(--color-text-muted);" />
+            </div>
+            <div>
+              <label for="co-pincode" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Chennai PIN *</label>
+              <input type="text" id="co-pincode" autocomplete="postal-code" maxlength="6" placeholder="600006" required style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem;" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label for="co-zone" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Chennai Delivery Zone or Pickup *</label>
+            <select id="co-zone" class="form-select" style="width:100%; padding:10px 32px 10px 12px; font-size:0.9rem; background:#FFF;"></select>
+            <p id="co-flash-delivery-note" style="display:none; font-size:0.78rem; color:var(--color-terracotta-dark); font-weight:600; margin:6px 0 0;">
+              ⚡ Mandatory Chennai delivery fee applies to all 7:00–7:30 PM Surplus Rescue orders.
+            </p>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label for="co-address" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Full Delivery Address &amp; Landmark *</label>
+            <textarea id="co-address" rows="2" placeholder="Door No., Building, Street, Area, Landmark" required style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem; resize:vertical;"></textarea>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div>
+              <label for="co-date" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Delivery Date *</label>
+              <input type="date" id="co-date" required style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem;" />
+            </div>
+            <div>
+              <label for="co-slot" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Time Window *</label>
+              <select id="co-slot" class="form-select" style="width:100%; padding:10px 32px 10px 12px; font-size:0.86rem; background:#FFF;">
+                <option value="11:00 AM to 1:00 PM">11:00 AM to 1:00 PM</option>
+                <option value="1:00 PM to 4:00 PM">1:00 PM to 4:00 PM</option>
+                <option value="4:00 PM to 6:00 PM" selected>4:00 PM to 6:00 PM</option>
+                <option value="6:00 PM to 8:30 PM">6:00 PM to 8:30 PM</option>
+                <option value="8:00 PM to 9:00 PM Evening Saver">8:00 PM to 9:00 PM Evening Saver</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Coupons & UPI QR Payment -->
+        <section class="checkout-section-card" aria-labelledby="co-step2-heading">
+          <div class="checkout-section-head">
+            <div>
+              <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--color-terracotta-dark);">Step 2 of 3</span>
+              <h2 id="co-step2-heading" style="font-family:var(--font-editorial); font-size:1.4rem; color:var(--color-plum-royal); margin:2px 0 0;">Apply Coupon &amp; Pay via UPI</h2>
+            </div>
+            <span class="checkout-inline-rate-badge">Payable: <strong class="co-live-total-inline">₹0</strong></span>
+          </div>
+
+          <!-- Coupon Input + Quick Wallet Chips -->
+          <div style="background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:14px; margin-bottom:16px;">
+            <label for="co-coupon-input" style="display:block; font-size:0.78rem; font-weight:700; color:var(--color-plum-royal); margin-bottom:6px;">Account Coupon Code (One-Time Per Verified Account)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="co-coupon-input" placeholder="TASTE39, DROPATDOOR, or FIRSTTRY" style="flex:1; min-width:190px; padding:9px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem; text-transform:uppercase; background:#FFF;" />
+              <button type="button" id="co-btn-apply-coupon" class="btn btn-primary btn-sm">Apply</button>
+              <button type="button" id="co-btn-clear-coupon" class="btn btn-secondary btn-sm" style="display:none;">Remove</button>
+            </div>
+            <div id="co-coupon-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+            <div id="co-coupon-msg" style="font-size:0.8rem; font-weight:600; margin-top:8px; display:none;"></div>
+          </div>
+
+          <!-- Official UPI QR Box -->
+          <div class="modal-payment-qr-card" style="margin-bottom:0;">
+            <div class="qr-card-header">
+              <span class="qr-step-chip">Zero Extra Gateway Fees • Direct UPI</span>
+              <div id="co-upi-payable-label" class="qr-advance-amount">Pay ₹0 via UPI</div>
+              <div id="co-upi-breakdown" style="font-size:0.8rem; color:var(--color-text-muted); margin-top:2px;"></div>
+            </div>
+            <div class="qr-image-wrapper">
+              <img id="co-qr-img" src="assets/payment-qr.jpg" alt="Your Huckleberry Official UPI QR Code" class="modal-qr-img" style="max-width:165px;" />
+              <div class="qr-payee-info">
+                <span class="qr-payee-name" id="co-payee-name">huckle berry</span>
+                <div class="qr-upi-pill">
+                  <span class="upi-id-code" id="co-upi-id">eoteatop@okicici</span>
+                  <button type="button" class="btn-copy-upi" data-upi="eoteatop@okicici">Copy</button>
+                </div>
+              </div>
+            </div>
+            <div class="qr-direct-pay-action">
+              <a id="co-upi-deeplink" href="#" class="btn-upi-app-link"><span>Open GPay / PhonePe / Paytm to Pay ₹0</span></a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Step 3 (Final "Go to Buy" Order Review Panel with Thumbnails + Proof Upload) -->
+      <aside class="checkout-review-sticky">
+        <section class="checkout-section-card" aria-labelledby="co-step3-heading" style="border-width:1.5px;">
+          <div class="checkout-section-head">
+            <div>
+              <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--color-terracotta-dark);">Step 3 · Final Review</span>
+              <h2 id="co-step3-heading" style="font-family:var(--font-editorial); font-size:1.38rem; color:var(--color-plum-royal); margin:2px 0 0;">Go to Buy &amp; Upload Proof</h2>
+            </div>
+            <span class="checkout-inline-rate-badge">Total: <strong class="co-live-total-inline">₹0</strong></span>
+          </div>
+
+          <!-- Item Thumbnails & Line Details -->
+          <div id="co-review-items" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
+
+          <!-- Single-Variant selector when ordering e.g. Vintage Plum Cake directly -->
+          <div id="co-variant-wrap" style="display:none; margin-bottom:14px;">
+            <label for="co-variant-select" style="display:block; font-size:0.78rem; font-weight:700; color:var(--color-plum-royal); margin-bottom:4px;">Pack Size / Weight</label>
+            <select id="co-variant-select" class="form-select" style="width:100%; padding:9px 32px 9px 10px; font-size:0.86rem;"></select>
+          </div>
+
+          <!-- Exact Price Math Table (Matches Sticky Banner 100%) -->
+          <div style="background:var(--color-surface-subtle); border:1px solid var(--color-border); border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:0.86rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="color:var(--color-text-muted);">Items Subtotal</span>
+              <strong id="co-sum-subtotal">₹0</strong>
+            </div>
+            <div id="co-sum-discount-row" style="display:none; justify-content:space-between; margin-bottom:6px; color:var(--color-veg-green);">
+              <span id="co-sum-discount-label">Coupon Discount</span>
+              <strong id="co-sum-discount">-₹0</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+              <span style="color:var(--color-text-muted);">Chennai Delivery / Pickup</span>
+              <strong id="co-sum-delivery">₹0</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding-top:8px; border-top:1px dashed var(--color-border-gold); font-size:1.05rem; color:var(--color-plum-royal);">
+              <strong>Grand Payable Total</strong>
+              <strong id="co-sum-grand-total" style="font-family:var(--font-editorial); font-size:1.25rem;">₹0</strong>
+            </div>
+          </div>
+
+          <!-- Mandatory Payment Screenshot Upload -->
+          <div style="background: var(--color-terracotta-soft); border: 1.5px dashed var(--color-terracotta); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <label for="co-proof-file" style="font-size:0.84rem; font-weight:700; color:var(--color-terracotta-dark);">Attach UPI Payment Screenshot *</label>
+              <span style="font-size:0.68rem; font-weight:700; color:#FFF; background:var(--color-terracotta); padding:2px 7px; border-radius:4px;">REQUIRED</span>
+            </div>
+            <input type="file" id="co-proof-file" accept="image/*" style="width:100%; font-size:0.82rem; padding:7px; background:#FFF; border:1px solid var(--color-terracotta-border); border-radius:6px; margin-bottom:8px; cursor:pointer;" />
+            <input type="text" id="co-utr" placeholder="UPI Reference / UTR Number (Optional)" style="width:100%; font-size:0.82rem; padding:8px 10px; background:#FFF; border:1px solid var(--color-terracotta-border); border-radius:6px;" />
+            <div id="co-proof-preview" style="display:none; align-items:center; gap:10px; background:#FFF; padding:8px; border-radius:6px; border:1px solid var(--color-veg-green); margin-top:8px;">
+              <img id="co-proof-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Payment Screenshot Preview" style="width:46px; height:46px; object-fit:cover; border-radius:6px;" />
+              <span id="co-proof-status" style="font-size:0.8rem; color:var(--color-veg-green); font-weight:700;">✓ Screenshot Ready</span>
+            </div>
+          </div>
+
+          <div id="co-error-box" role="alert" style="display:none; background:var(--color-error-bg); color:var(--color-error); font-size:0.84rem; font-weight:700; padding:10px 12px; border-radius:8px; margin-bottom:12px;"></div>
+
+          <button type="button" id="co-btn-submit" class="btn btn-whatsapp-dispatch" style="width:100%;">
+            <span>Go to Buy • Lock Slot <span id="co-submit-price-tag">₹0</span> ➔</span>
+          </button>
+          <p style="font-size:0.76rem; color:var(--color-text-muted); text-align:center; margin-top:8px;">
+            By ordering you agree to our <a href="policies.html" target="_blank" rel="noopener" style="color:var(--color-plum-royal); font-weight:600; text-decoration:underline;">Booking &amp; Refund Policy</a>.
+          </p>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Confirmed Order Success Section -->
+    <section id="co-success-card" style="display:none; max-width:580px; margin:40px auto 64px; padding:0 16px;">
+      <div class="checkout-section-card" style="text-align:center; padding:32px 24px;">
+        <div style="font-size:2.4rem; color:var(--color-veg-green); margin-bottom:6px;">✓</div>
+        <h1 style="font-family:var(--font-editorial); font-size:1.75rem; color:var(--color-plum-royal); margin:0 0 8px;">Order Received &amp; Slot Locked</h1>
+        <p id="co-success-subtitle" style="font-size:0.9rem; color:var(--color-text-muted); margin-bottom:18px; line-height:1.55;"></p>
+        <div style="background:var(--color-surface-subtle); border:1.5px solid var(--color-border-gold); border-radius:14px; padding:18px; margin-bottom:20px;">
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--color-gold-deep); font-weight:700;">Your Order Tracking Token</div>
+          <div id="co-success-token" style="font-family:var(--font-sans); font-size:1.75rem; font-weight:800; color:var(--color-plum-royal); margin:6px 0;"></div>
+          <div id="co-success-summary" style="font-size:0.86rem; color:var(--color-text-muted);"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <a id="co-success-track" href="pipeline.html" class="btn btn-primary" style="justify-content:center;">Track Live Kitchen &amp; Delivery Status ➔</a>
+          <a id="co-success-wa" href="#" target="_blank" rel="noopener" class="btn btn-secondary" style="justify-content:center;">Send a Copy on WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-columns">
+        <div class="footer-brand">
+          <h3>Your Huckleberry</h3>
+          <p>100% Pure Veg Eggless Haute Pâtisserie · Shafee Mohammed Road, Nungambakkam, Chennai 600006.</p>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Atelier Menu</h4>
+          <ul class="footer-links-list">
+            <li><a href="index.html">Atelier Home</a></li>
+            <li><a href="collection.html">Order Menu &amp; Hampers</a></li>
+            <li><a href="atelier.html">Custom &amp; Wedding Cakes</a></li>
+            <li><a href="pipeline.html">Track Your Order</a></li>
+            <li><a href="policies.html">Refund &amp; Privacy Policies</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Visit &amp; Contact</h4>
+          <ul class="footer-links-list">
+            <li><a href="tel:+918511839668">+91 8511839668</a></li>
+            <li><a href="mailto:orders@yourhuckleberry.in">orders@yourhuckleberry.in</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Your Huckleberry (@huckleberry.inn) · Chennai</span>
+        <span>100% Pure Vegetarian · 0% Eggs</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="firebase-config.js?v=5.4.0"></script>
+  <script type="module" src="firebase-service.js?v=5.4.0"></script>
+  <script src="data.js?v=5.4.0"></script>
+  <script src="app.js?v=5.4.0"></script>
+</body>
+</html>

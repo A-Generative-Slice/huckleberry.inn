@@ -1,11 +1,12 @@
 /**
- * Your Huckleberry (@huckleberry.inn) Storefront, Multi-Item Order Bag,
- * Direct UPI Checkout & Live Cloud Kitchen Client
+ * Your Huckleberry (@huckleberry.inn) Storefront, Verified Accounts, Coupons,
+ * 7 PM Surplus Rescue, Full-Page UPI Checkout & Live Cloud Kitchen Client
  * Shafee Mohammed Road, Thousand Lights / Nungambakkam, Chennai 600006
  */
 
 document.addEventListener("DOMContentLoaded", () => {
   const urlParams = new URLSearchParams(window.location.search);
+  const DEFAULT_THUMB = "assets/images/mini-couture-clean.jpg";
 
   let toastContainer = document.getElementById("toast-container");
   if (!toastContainer) {
@@ -49,11 +50,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 2800);
   }
 
-  // Minimal, smooth tactile button press ripple (respects prefers-reduced-motion)
   const reduceMotionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
   document.addEventListener("pointerdown", (e) => {
     if (reduceMotionQuery && reduceMotionQuery.matches) return;
-    const target = e.target.closest(".btn, .btn-terracotta, .btn-add-bag, .btn-open-bag, .filter-pill");
+    const target = e.target.closest(".btn, .btn-terracotta, .btn-add-bag, .btn-open-bag, .filter-pill, .coupon-chip-btn, .nav-account-btn");
     if (!target || target.disabled) return;
     const rect = target.getBoundingClientRect();
     const size = Math.max(rect.width, rect.height) * 0.9;
@@ -93,7 +93,28 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  // Track Meta Pixel Contact events on WhatsApp links
+  function resolveProductImage(title, explicitImage) {
+    if (explicitImage && String(explicitImage).trim()) return String(explicitImage).trim();
+    const clean = String(title || "").toLowerCase();
+    if (typeof HUCKLEBERRY_DATA !== "undefined") {
+      const lists = [
+        HUCKLEBERRY_DATA.festiveHampers || [],
+        HUCKLEBERRY_DATA.showcaseCreations || [],
+        HUCKLEBERRY_DATA.tiers || [],
+        HUCKLEBERRY_DATA.flavors || []
+      ];
+      for (const arr of lists) {
+        const hit = arr.find((x) => (x.title || x.name || "").toLowerCase() === clean || clean.includes((x.title || x.name || "").toLowerCase()));
+        if (hit && hit.image) return hit.image;
+      }
+    }
+    if (clean.includes("plum")) return "assets/images/love-letter-swirls.jpg";
+    if (clean.includes("tart")) return "assets/images/caramel-chocolate-tart.jpg";
+    if (clean.includes("brownie")) return "assets/images/item-brownie-tub-big.jpg";
+    if (clean.includes("trial") || clean.includes("taster") || clean.includes("cupcake")) return "assets/images/item-cupcake.jpg";
+    return DEFAULT_THUMB;
+  }
+
   document.addEventListener("click", (e) => {
     const waAnchor = e.target.closest("a[href*='wa.me']");
     if (waAnchor && window.HuckleberryCloud) {
@@ -102,15 +123,174 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ==========================================================================
-  // 1. Fixed Navbar Elevation & Viewport-Pinned Mobile Drawer
+  // Unified Single-Source-of-Truth Pricing & Coupon Engine
+  // ==========================================================================
+  const PricingEngine = {
+    evaluateCoupon({ code, orderType, subtotal, deliveryFee, isLoggedIn, usedCoupons }) {
+      const clean = String(code || "").trim().toUpperCase();
+      const isFlash = orderType === "flash";
+      const used = Array.isArray(usedCoupons) ? usedCoupons.map((c) => String(c).toUpperCase()) : [];
+
+      if (!clean) {
+        return { valid: true, code: "", itemDiscount: 0, deliveryDiscount: 0, msg: "" };
+      }
+      if (!isLoggedIn) {
+        return {
+          valid: false,
+          code: "",
+          itemDiscount: 0,
+          deliveryDiscount: 0,
+          msg: "Sign in or verify your Huckleberry account first to apply coupons."
+        };
+      }
+      if (!["TASTE39", "FIRSTTRY", "DROPATDOOR"].includes(clean)) {
+        return {
+          valid: false,
+          code: "",
+          itemDiscount: 0,
+          deliveryDiscount: 0,
+          msg: `Coupon "${clean}" is invalid. Active codes: TASTE39, DROPATDOOR, or FIRSTTRY (7 PM Surplus).`
+        };
+      }
+      if (used.includes(clean)) {
+        return {
+          valid: false,
+          code: "",
+          itemDiscount: 0,
+          deliveryDiscount: 0,
+          msg: `Coupon ${clean} was already claimed on your account. One-time coupons apply once per user.`
+        };
+      }
+
+      if (clean === "TASTE39") {
+        if (isFlash) {
+          return {
+            valid: false,
+            code: "",
+            itemDiscount: 0,
+            deliveryDiscount: 0,
+            msg: "TASTE39 applies to regular & trial orders only. Use FIRSTTRY on the 7 PM Surplus Rescue slot!"
+          };
+        }
+        const credit = Math.min(subtotal, 39);
+        return {
+          valid: true,
+          code: "TASTE39",
+          itemDiscount: credit,
+          deliveryDiscount: 0,
+          msg: `✓ TASTE39 applied! ₹${credit} instant credit deducted.`
+        };
+      }
+
+      if (clean === "FIRSTTRY") {
+        if (!isFlash) {
+          return {
+            valid: false,
+            code: "",
+            itemDiscount: 0,
+            deliveryDiscount: 0,
+            msg: "FIRSTTRY is valid once exclusively on the 7:00–7:30 PM Surplus Rescue slot (try TASTE39 or DROPATDOOR here)."
+          };
+        }
+        const pct = Math.round(subtotal * 0.10);
+        const disc = Math.min(subtotal, Math.max(15, Math.min(30, pct)));
+        return {
+          valid: true,
+          code: "FIRSTTRY",
+          itemDiscount: disc,
+          deliveryDiscount: 0,
+          msg: `✓ FIRSTTRY applied! ₹${disc} Surplus Rescue savings (mandatory delivery fee still applies).`
+        };
+      }
+
+      if (clean === "DROPATDOOR") {
+        if (isFlash) {
+          return {
+            valid: false,
+            code: "",
+            itemDiscount: 0,
+            deliveryDiscount: 0,
+            msg: "DROPATDOOR cannot be used on 7:00–7:30 PM Surplus orders because delivery fee is mandatory."
+          };
+        }
+        if (deliveryFee <= 0) {
+          return {
+            valid: false,
+            code: "",
+            itemDiscount: 0,
+            deliveryDiscount: 0,
+            msg: "Select a Chennai delivery zone (non-pickup) above so DROPATDOOR gives you Free Delivery!"
+          };
+        }
+        return {
+          valid: true,
+          code: "DROPATDOOR",
+          itemDiscount: 0,
+          deliveryDiscount: deliveryFee,
+          msg: `✓ DROPATDOOR applied! ₹${deliveryFee} Chennai delivery fee waived (one-time per account).`
+        };
+      }
+
+      return { valid: false, code: "", itemDiscount: 0, deliveryDiscount: 0, msg: "Coupon error." };
+    },
+
+    compute({ items = [], orderType = "everyday", deliveryFee = 0, couponCode = "", isLoggedIn = false, usedCoupons = [] }) {
+      const isFlash = orderType === "flash";
+      const safeItems = (Array.isArray(items) ? items : []).map((it) => ({
+        title: it.title || it.name || "Atelier Treat",
+        price: Math.max(0, Number(it.price || 0)),
+        qty: Math.max(1, Number(it.qty || 1)),
+        image: resolveProductImage(it.title || it.name, it.image),
+        orderType: it.orderType || orderType
+      }));
+
+      const subtotal = safeItems.reduce((s, it) => s + it.price * it.qty, 0);
+      const totalQty = safeItems.reduce((s, it) => s + it.qty, 0);
+      const rawFee = Math.max(0, Number(deliveryFee || 0));
+      const effectiveFee = isFlash ? Math.max(120, rawFee) : rawFee;
+
+      const coupon = this.evaluateCoupon({
+        code: couponCode,
+        orderType,
+        subtotal,
+        deliveryFee: effectiveFee,
+        isLoggedIn,
+        usedCoupons
+      });
+
+      const itemDiscount = coupon.valid ? coupon.itemDiscount : 0;
+      const deliveryDiscount = coupon.valid ? coupon.deliveryDiscount : 0;
+      const discount = itemDiscount + deliveryDiscount;
+      const netDelivery = Math.max(0, effectiveFee - deliveryDiscount);
+      const netItems = Math.max(1, subtotal - itemDiscount);
+      const grandTotal = Math.max(1, netItems + netDelivery);
+
+      return {
+        items: safeItems,
+        totalQty,
+        subtotal,
+        effectiveFee,
+        netDelivery,
+        itemDiscount,
+        deliveryDiscount,
+        discount,
+        coupon,
+        total: grandTotal,
+        payableNow: grandTotal,
+        summaryText: safeItems.map((i) => `${i.title} × ${i.qty}`).join(", ")
+      };
+    }
+  };
+  window.HuckleberryPricing = PricingEngine;
+
+  // ==========================================================================
+  // 1. Fixed Navbar Elevation, Viewport-Pinned Mobile Drawer & Account Button
   // ==========================================================================
   const siteNavbar = document.querySelector(".site-navbar");
   const mobileNavToggle = document.getElementById("btn-mobile-nav");
   const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
   const mobileNavBackdrop = document.getElementById("mobile-nav-backdrop");
 
-  // Portal mobile drawer & backdrop directly onto document.body so navbar backdrop-filter
-  // never traps position:fixed descendants when the customer scrolls down the page.
   if (mobileNavBackdrop && mobileNavBackdrop.parentElement !== document.body) {
     document.body.appendChild(mobileNavBackdrop);
   }
@@ -119,44 +299,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (siteNavbar) {
-    const syncNavScrollState = () => {
-      siteNavbar.classList.toggle("scrolled", window.scrollY > 8);
-    };
+    const syncNavScrollState = () => siteNavbar.classList.toggle("scrolled", window.scrollY > 8);
     window.addEventListener("scroll", syncNavScrollState, { passive: true });
     syncNavScrollState();
   }
 
   function closeMobileNav() {
-    if (mobileNavDrawer) {
-      mobileNavDrawer.classList.remove("open");
-      mobileNavDrawer.setAttribute("aria-hidden", "true");
-    }
-    if (mobileNavToggle) {
-      mobileNavToggle.classList.remove("open");
-      mobileNavToggle.setAttribute("aria-expanded", "false");
-    }
-    if (mobileNavBackdrop) {
-      mobileNavBackdrop.classList.remove("open");
-      mobileNavBackdrop.setAttribute("aria-hidden", "true");
-    }
+    if (mobileNavDrawer) { mobileNavDrawer.classList.remove("open"); mobileNavDrawer.setAttribute("aria-hidden", "true"); }
+    if (mobileNavToggle) { mobileNavToggle.classList.remove("open"); mobileNavToggle.setAttribute("aria-expanded", "false"); }
+    if (mobileNavBackdrop) { mobileNavBackdrop.classList.remove("open"); mobileNavBackdrop.setAttribute("aria-hidden", "true"); }
     document.body.classList.remove("nav-open");
     document.body.style.overflow = "";
   }
 
   function openMobileNav() {
-    if (mobileNavDrawer) {
-      mobileNavDrawer.scrollTop = 0;
-      mobileNavDrawer.classList.add("open");
-      mobileNavDrawer.setAttribute("aria-hidden", "false");
-    }
-    if (mobileNavToggle) {
-      mobileNavToggle.classList.add("open");
-      mobileNavToggle.setAttribute("aria-expanded", "true");
-    }
-    if (mobileNavBackdrop) {
-      mobileNavBackdrop.classList.add("open");
-      mobileNavBackdrop.setAttribute("aria-hidden", "false");
-    }
+    if (mobileNavDrawer) { mobileNavDrawer.scrollTop = 0; mobileNavDrawer.classList.add("open"); mobileNavDrawer.setAttribute("aria-hidden", "false"); }
+    if (mobileNavToggle) { mobileNavToggle.classList.add("open"); mobileNavToggle.setAttribute("aria-expanded", "true"); }
+    if (mobileNavBackdrop) { mobileNavBackdrop.classList.add("open"); mobileNavBackdrop.setAttribute("aria-hidden", "false"); }
     document.body.classList.add("nav-open");
   }
 
@@ -182,7 +341,528 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ==========================================================================
-  // 2. Instant Chennai Delivery Pincode Checker (Above the Fold Utility)
+  // Customer Account Gate, Email OTP, Pre-OTP Duplicate Check & Profile
+  // ==========================================================================
+  const authState = {
+    resolved: false,
+    user: null,
+    profile: null,
+    pendingAction: null
+  };
+
+  function isCustomerSignedIn() {
+    return Boolean(authState.user && authState.profile);
+  }
+
+  function ensureNavAccountControls() {
+    const navActions = document.querySelector(".nav-actions");
+    if (navActions && !document.getElementById("nav-account-btn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "nav-account-btn";
+      btn.className = "nav-account-btn";
+      btn.innerHTML = `<span>Sign In</span>`;
+      navActions.insertBefore(btn, navActions.firstChild);
+      btn.addEventListener("click", () => openAccountModal());
+    }
+
+    const drawerList = document.querySelector(".mobile-drawer-links");
+    if (drawerList && !document.getElementById("mobile-account-link")) {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <a href="#" id="mobile-account-link" class="mobile-link">
+          <span class="nav-item-icon">👤</span>
+          <div class="nav-item-content">
+            <span class="nav-item-title" id="mobile-account-title">Sign In / Account</span>
+            <span class="nav-item-desc" id="mobile-account-desc">Save Bag, Addresses &amp; Claim Coupons</span>
+          </div>
+          <span class="nav-item-arrow">→</span>
+        </a>`;
+      drawerList.insertBefore(li, drawerList.firstChild);
+      li.querySelector("#mobile-account-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        closeMobileNav();
+        openAccountModal();
+      });
+    }
+    syncNavAccountDisplay();
+  }
+
+  function syncNavAccountDisplay() {
+    const btn = document.getElementById("nav-account-btn");
+    const mobTitle = document.getElementById("mobile-account-title");
+    const mobDesc = document.getElementById("mobile-account-desc");
+    if (isCustomerSignedIn()) {
+      const firstName = (authState.profile.fullName || "Member").split(" ")[0];
+      if (btn) {
+        btn.classList.add("is-signed-in");
+        btn.innerHTML = `<span>👤 ${escapeHtml(firstName)}</span>`;
+      }
+      if (mobTitle) mobTitle.textContent = `Account (${firstName})`;
+      if (mobDesc) mobDesc.textContent = "Edit Delivery Details, Address & Coupons";
+    } else {
+      if (btn) {
+        btn.classList.remove("is-signed-in");
+        btn.innerHTML = `<span>Sign In</span>`;
+      }
+      if (mobTitle) mobTitle.textContent = "Sign In / Create Account";
+      if (mobDesc) mobDesc.textContent = "Unlock Bag, Checkout & One-Time Coupons";
+    }
+  }
+
+  function ensureAccountModal() {
+    let dlg = document.getElementById("yh-account-dialog");
+    if (dlg) return dlg;
+
+    dlg = document.createElement("dialog");
+    dlg.id = "yh-account-dialog";
+    dlg.className = "order-dialog";
+    dlg.style.maxWidth = "480px";
+    dlg.style.width = "94%";
+    dlg.innerHTML = `
+      <div class="modal-dialog-header">
+        <div class="modal-dialog-title"><span id="acc-modal-title">Your Huckleberry Account</span></div>
+        <button id="acc-btn-close" type="button" class="modal-close-button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-inner-content" id="acc-body">
+        <div id="acc-gate-banner" style="display:none; background:var(--color-terracotta-soft); border:1px solid var(--color-terracotta-border); color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:12px;"></div>
+
+        <!-- Auth View (Create Account / Sign In) -->
+        <div id="acc-guest-view">
+          <div class="auth-tabs-row">
+            <button type="button" class="auth-tab-btn active" id="acc-tab-signup">Create Account</button>
+            <button type="button" class="auth-tab-btn" id="acc-tab-signin">Sign In</button>
+          </div>
+
+          <!-- SIGNUP FLOW -->
+          <div id="acc-panel-signup">
+            <div id="acc-signup-step1">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <div>
+                  <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Full Name *</label>
+                  <input type="text" id="su-name" placeholder="Sneha Reddy" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">WhatsApp Phone *</label>
+                  <input type="tel" id="su-phone" placeholder="10-digit mobile" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                </div>
+              </div>
+              <div style="margin-bottom:8px;">
+                <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Email Address (Receives OTP) *</label>
+                <input type="email" id="su-email" placeholder="you@example.com" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 110px; gap:8px; margin-bottom:8px;">
+                <div>
+                  <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Chennai Delivery Address *</label>
+                  <input type="text" id="su-address" placeholder="Door No., Street, Area" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Chennai PIN *</label>
+                  <input type="text" id="su-pincode" maxlength="6" placeholder="600006" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                </div>
+              </div>
+              <div style="margin-bottom:12px;">
+                <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Password (min 6 chars) *</label>
+                <input type="password" id="su-password" placeholder="Create password" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+              </div>
+              <button type="button" id="su-btn-send-otp" class="btn btn-primary" style="width:100%; justify-content:center;">Send Email Verification OTP ➔</button>
+            </div>
+
+            <!-- Duplicate Email Alert + Immediate Password Recovery -->
+            <div id="acc-dup-alert" style="display:none; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:12px; padding:14px; margin-top:10px;">
+              <div style="font-weight:700; color:#991B1B; font-size:0.88rem; margin-bottom:4px;">Account Already Registered</div>
+              <p style="font-size:0.8rem; color:#7F1D1D; margin:0 0 10px;">
+                An account with <strong id="acc-dup-email-label"></strong> already exists. Duplicate registration is blocked—please sign in or reset your password via <strong>auth@yourhuckleberry.in</strong>.
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="acc-btn-dup-forgot" class="btn btn-primary btn-sm">Forgot Password? Send Email Reset</button>
+                <button type="button" id="acc-btn-dup-signin" class="btn btn-secondary btn-sm">Switch to Sign In</button>
+              </div>
+            </div>
+
+            <!-- Step 2: 4-Digit Email OTP Input -->
+            <div id="acc-signup-step2" style="display:none; background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:14px; margin-top:10px;">
+              <div style="font-weight:700; color:var(--color-plum-royal); font-size:0.9rem; margin-bottom:4px;">Enter 4-Digit Verification Code</div>
+              <p style="font-size:0.8rem; color:var(--color-text-muted); margin:0 0 10px;">Sent via <strong>auth@yourhuckleberry.in</strong> to <strong id="su-otp-email-lbl"></strong>.</p>
+              <input type="text" id="su-otp-code" maxlength="4" inputmode="numeric" placeholder="4-digit code" style="width:100%; text-align:center; letter-spacing:8px; font-size:1.35rem; font-weight:800; padding:10px; border:1px solid #D5C9BF; border-radius:8px; background:#FFF; margin-bottom:10px;" />
+              <div style="display:flex; gap:8px;">
+                <button type="button" id="su-btn-verify-create" class="btn btn-primary" style="flex:1; justify-content:center;">Verify &amp; Activate Account ➔</button>
+                <button type="button" id="su-btn-back-edit" class="btn btn-secondary btn-sm">Edit</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SIGNIN FLOW -->
+          <div id="acc-panel-signin" style="display:none;">
+            <div style="margin-bottom:8px;">
+              <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Registered Email *</label>
+              <input type="email" id="si-email" placeholder="you@example.com" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Password *</label>
+              <input type="password" id="si-password" placeholder="Your password" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+            </div>
+            <button type="button" id="si-btn-submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;">Sign In to Your Account ➔</button>
+            <div style="text-align:center;">
+              <button type="button" id="si-btn-forgot" style="background:none; border:none; color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:700; text-decoration:underline; cursor:pointer;">Forgot Password? Send Reset Email via auth@yourhuckleberry.in</button>
+            </div>
+          </div>
+
+          <div id="acc-auth-msg" role="alert" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; font-size:0.82rem; font-weight:600;"></div>
+        </div>
+
+        <!-- Signed-In Profile View -->
+        <div id="acc-profile-view" style="display:none;">
+          <div style="background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:12px 14px; margin-bottom:14px;">
+            <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--color-gold-deep); font-weight:700;">Verified Account</div>
+            <div id="prof-email-display" style="font-weight:700; color:var(--color-plum-royal); font-size:0.94rem;"></div>
+            <div id="prof-coupons-row" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div>
+              <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Full Name</label>
+              <input type="text" id="prof-name" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">WhatsApp Number</label>
+              <input type="tel" id="prof-phone" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 110px; gap:8px; margin-bottom:12px;">
+            <div>
+              <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Delivery Address</label>
+              <input type="text" id="prof-address" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Chennai PIN</label>
+              <input type="text" id="prof-pincode" maxlength="6" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+            </div>
+          </div>
+
+          <div id="prof-msg" style="display:none; padding:8px 10px; border-radius:8px; font-size:0.8rem; font-weight:600; margin-bottom:10px;"></div>
+
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button type="button" id="prof-btn-save" class="btn btn-primary" style="flex:1; justify-content:center;">Save Delivery Profile</button>
+            <button type="button" id="prof-btn-logout" class="btn btn-secondary">Log Out</button>
+          </div>
+          <div style="text-align:center; font-size:0.78rem; color:var(--color-text-muted);">
+            <a href="policies.html" style="color:var(--color-plum-royal); font-weight:600; text-decoration:underline;">Terms, Booking &amp; Refund Policy</a>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(dlg);
+
+    let activeChallenge = "";
+    const guestView = dlg.querySelector("#acc-guest-view");
+    const profView = dlg.querySelector("#acc-profile-view");
+    const panelSignup = dlg.querySelector("#acc-panel-signup");
+    const panelSignin = dlg.querySelector("#acc-panel-signin");
+    const tabSignup = dlg.querySelector("#acc-tab-signup");
+    const tabSignin = dlg.querySelector("#acc-tab-signin");
+    const authMsg = dlg.querySelector("#acc-auth-msg");
+    const dupAlert = dlg.querySelector("#acc-dup-alert");
+
+    function setAuthMsg(msg, isOk = false) {
+      authMsg.textContent = msg;
+      authMsg.style.display = msg ? "block" : "none";
+      authMsg.style.background = isOk ? "var(--color-veg-bg)" : "var(--color-error-bg)";
+      authMsg.style.color = isOk ? "var(--color-veg-green)" : "var(--color-error)";
+    }
+
+    function switchAuthTab(which) {
+      setAuthMsg("");
+      dupAlert.style.display = "none";
+      if (which === "signup") {
+        tabSignup.classList.add("active");
+        tabSignin.classList.remove("active");
+        panelSignup.style.display = "block";
+        panelSignin.style.display = "none";
+      } else {
+        tabSignin.classList.add("active");
+        tabSignup.classList.remove("active");
+        panelSignin.style.display = "block";
+        panelSignup.style.display = "none";
+      }
+    }
+
+    dlg.querySelector("#acc-btn-close").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    tabSignup.addEventListener("click", () => switchAuthTab("signup"));
+    tabSignin.addEventListener("click", () => switchAuthTab("signin"));
+
+    // Pre-OTP Duplicate Check -> Send OTP
+    dlg.querySelector("#su-btn-send-otp").addEventListener("click", async () => {
+      const btn = dlg.querySelector("#su-btn-send-otp");
+      const name = dlg.querySelector("#su-name").value.trim();
+      const phone = dlg.querySelector("#su-phone").value.trim();
+      const email = dlg.querySelector("#su-email").value.trim().toLowerCase();
+      const address = dlg.querySelector("#su-address").value.trim();
+      const pincode = dlg.querySelector("#su-pincode").value.replace(/\D/g, "");
+      const password = dlg.querySelector("#su-password").value;
+
+      setAuthMsg("");
+      dupAlert.style.display = "none";
+
+      if (!name || phone.replace(/\D/g, "").length < 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return setAuthMsg("⚠️ Please enter a valid full name, 10-digit WhatsApp number, and email.");
+      }
+      if (!/^\d{6}$/.test(pincode) || !pincode.startsWith("60")) {
+        return setAuthMsg("⚠️ Delivery is currently inside Chennai (60xxxx pincodes).");
+      }
+      if (address.length < 3 || password.length < 6) {
+        return setAuthMsg("⚠️ Enter your full delivery address and a password of at least 6 characters.");
+      }
+
+      const cloud = getCloud();
+      if (!cloud) return setAuthMsg("⚠️ Cloud service is still initializing, please retry.");
+
+      btn.disabled = true;
+      btn.textContent = "Checking email...";
+      try {
+        const alreadyExists = await cloud.checkEmailExists(email);
+        if (alreadyExists) {
+          dlg.querySelector("#acc-dup-email-label").textContent = email;
+          dupAlert.style.display = "block";
+          dlg.querySelector("#si-email").value = email;
+          return;
+        }
+
+        btn.textContent = "Sending OTP via auth@yourhuckleberry.in...";
+        const res = await cloud.sendSignupOtp(email);
+        activeChallenge = res.challenge || "";
+        dlg.querySelector("#acc-signup-step1").style.display = "none";
+        dlg.querySelector("#acc-signup-step2").style.display = "block";
+        dlg.querySelector("#su-otp-email-lbl").textContent = email;
+        showToast("Verification code sent to your email", "✉️");
+      } catch (err) {
+        setAuthMsg("⚠️ " + (err.message || "Could not send verification OTP."));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Email Verification OTP ➔";
+      }
+    });
+
+    dlg.querySelector("#su-btn-back-edit").addEventListener("click", () => {
+      dlg.querySelector("#acc-signup-step2").style.display = "none";
+      dlg.querySelector("#acc-signup-step1").style.display = "block";
+    });
+
+    dlg.querySelector("#acc-btn-dup-signin").addEventListener("click", () => switchAuthTab("signin"));
+    dlg.querySelector("#acc-btn-dup-forgot").addEventListener("click", async () => {
+      const email = dlg.querySelector("#su-email").value.trim().toLowerCase();
+      const cloud = getCloud();
+      if (!cloud) return;
+      try {
+        await cloud.sendCustomerPasswordRecovery(email);
+        setAuthMsg(`✓ Password reset & login recovery email sent to ${email} via auth@yourhuckleberry.in!`, true);
+      } catch (err) {
+        setAuthMsg("⚠️ " + (err.message || "Could not send recovery email."));
+      }
+    });
+
+    // Verify OTP & Register Account
+    dlg.querySelector("#su-btn-verify-create").addEventListener("click", async () => {
+      const btn = dlg.querySelector("#su-btn-verify-create");
+      const otpCode = dlg.querySelector("#su-otp-code").value.trim();
+      if (otpCode.length !== 4) return setAuthMsg("⚠️ Enter the 4-digit OTP code from your email.");
+      const cloud = getCloud();
+      if (!cloud) return;
+
+      btn.disabled = true;
+      btn.textContent = "Activating Account...";
+      setAuthMsg("");
+      try {
+        const res = await cloud.registerCustomerAccount({
+          fullName: dlg.querySelector("#su-name").value.trim(),
+          email: dlg.querySelector("#su-email").value.trim().toLowerCase(),
+          password: dlg.querySelector("#su-password").value,
+          phone: dlg.querySelector("#su-phone").value.trim(),
+          address: dlg.querySelector("#su-address").value.trim(),
+          pincode: dlg.querySelector("#su-pincode").value.trim(),
+          otpCode,
+          otpChallenge: activeChallenge
+        });
+        authState.user = res.user;
+        authState.profile = res.profile;
+        syncNavAccountDisplay();
+        dlg.close();
+        showToast(`Welcome ${res.profile.fullName}! Account verified.`, "✓");
+        const act = authState.pendingAction;
+        authState.pendingAction = null;
+        if (typeof act === "function") act();
+      } catch (err) {
+        if (err && err.code === "EMAIL_EXISTS") {
+          dlg.querySelector("#acc-signup-step2").style.display = "none";
+          dlg.querySelector("#acc-signup-step1").style.display = "block";
+          dlg.querySelector("#acc-dup-email-label").textContent = dlg.querySelector("#su-email").value.trim();
+          dupAlert.style.display = "block";
+        } else {
+          setAuthMsg("⚠️ " + (err.message || "Verification failed."));
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify & Activate Account ➔";
+      }
+    });
+
+    // Sign In
+    dlg.querySelector("#si-btn-submit").addEventListener("click", async () => {
+      const btn = dlg.querySelector("#si-btn-submit");
+      const email = dlg.querySelector("#si-email").value.trim().toLowerCase();
+      const password = dlg.querySelector("#si-password").value;
+      const cloud = getCloud();
+      if (!cloud) return;
+      if (!email || !password) return setAuthMsg("⚠️ Enter your email and password.");
+
+      btn.disabled = true;
+      btn.textContent = "Signing In...";
+      setAuthMsg("");
+      try {
+        const res = await cloud.signInCustomer(email, password);
+        authState.user = res.user;
+        authState.profile = res.profile;
+        syncNavAccountDisplay();
+        dlg.close();
+        showToast("Signed in!", "✓");
+        const act = authState.pendingAction;
+        authState.pendingAction = null;
+        if (typeof act === "function") act();
+      } catch (err) {
+        setAuthMsg("⚠️ Incorrect email or password. Use 'Forgot Password' below to recover access.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Your Account ➔";
+      }
+    });
+
+    // Sign In Forgot Password
+    dlg.querySelector("#si-btn-forgot").addEventListener("click", async () => {
+      const email = dlg.querySelector("#si-email").value.trim().toLowerCase();
+      const cloud = getCloud();
+      if (!cloud) return;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return setAuthMsg("⚠️ Enter your registered email address above first, then tap Forgot Password.");
+      }
+      try {
+        await cloud.sendCustomerPasswordRecovery(email);
+        setAuthMsg(`✓ Password reset link sent to ${email} via auth@yourhuckleberry.in!`, true);
+      } catch (err) {
+        setAuthMsg("⚠️ " + (err.message || "Could not send password recovery email."));
+      }
+    });
+
+    // Profile Save & Logout
+    dlg.querySelector("#prof-btn-save").addEventListener("click", async () => {
+      const btn = dlg.querySelector("#prof-btn-save");
+      const msg = dlg.querySelector("#prof-msg");
+      const cloud = getCloud();
+      if (!cloud) return;
+      btn.disabled = true;
+      msg.style.display = "none";
+      try {
+        const updated = await cloud.updateCustomerProfile({
+          fullName: dlg.querySelector("#prof-name").value.trim(),
+          phone: dlg.querySelector("#prof-phone").value.trim(),
+          address: dlg.querySelector("#prof-address").value.trim(),
+          pincode: dlg.querySelector("#prof-pincode").value.trim()
+        });
+        authState.profile = updated;
+        syncNavAccountDisplay();
+        msg.textContent = "✓ Delivery profile saved!";
+        msg.style.display = "block";
+        msg.style.background = "var(--color-veg-bg)";
+        msg.style.color = "var(--color-veg-green)";
+        document.dispatchEvent(new CustomEvent("yh:profile-updated"));
+      } catch (err) {
+        msg.textContent = "⚠️ " + (err.message || "Could not update profile.");
+        msg.style.display = "block";
+        msg.style.background = "var(--color-error-bg)";
+        msg.style.color = "var(--color-error)";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    dlg.querySelector("#prof-btn-logout").addEventListener("click", async () => {
+      const cloud = getCloud();
+      if (cloud) await cloud.signOutCustomer();
+      authState.user = null;
+      authState.profile = null;
+      syncNavAccountDisplay();
+      dlg.close();
+      showToast("Logged out");
+      document.dispatchEvent(new CustomEvent("yh:auth-changed"));
+    });
+
+    dlg._renderState = (gateReason = "") => {
+      const gateBanner = dlg.querySelector("#acc-gate-banner");
+      gateBanner.textContent = gateReason;
+      gateBanner.style.display = gateReason ? "block" : "none";
+      setAuthMsg("");
+      dupAlert.style.display = "none";
+
+      if (isCustomerSignedIn()) {
+        dlg.querySelector("#acc-modal-title").textContent = "My Profile & Coupons";
+        guestView.style.display = "none";
+        profView.style.display = "block";
+        const p = authState.profile;
+        dlg.querySelector("#prof-email-display").textContent = p.email;
+        dlg.querySelector("#prof-name").value = p.fullName || "";
+        dlg.querySelector("#prof-phone").value = p.phone || "";
+        dlg.querySelector("#prof-address").value = p.address || "";
+        dlg.querySelector("#prof-pincode").value = p.pincode || "";
+        const used = Array.isArray(p.usedCoupons) ? p.usedCoupons : [];
+        dlg.querySelector("#prof-coupons-row").innerHTML = ["TASTE39", "DROPATDOOR", "FIRSTTRY"].map((c) => {
+          const isUsed = used.includes(c);
+          return `<span style="font-size:0.72rem; font-weight:700; padding:3px 8px; border-radius:999px; background:${isUsed ? "#EFECE8" : "var(--color-veg-bg)"}; color:${isUsed ? "#574E5A" : "var(--color-veg-green)"};">${escapeHtml(c)}: ${isUsed ? "Used ✓" : "Available"}</span>`;
+        }).join("");
+      } else {
+        dlg.querySelector("#acc-modal-title").textContent = "Sign In or Create Account";
+        guestView.style.display = "block";
+        profView.style.display = "none";
+        dlg.querySelector("#acc-signup-step1").style.display = "block";
+        dlg.querySelector("#acc-signup-step2").style.display = "none";
+      }
+    };
+
+    return dlg;
+  }
+
+  function openAccountModal(gateReason = "") {
+    const dlg = ensureAccountModal();
+    dlg._renderState(gateReason);
+    dlg.showModal();
+  }
+
+  function requireAccountThen(gateReason, callback) {
+    if (isCustomerSignedIn()) {
+      callback();
+      return;
+    }
+    authState.pendingAction = callback;
+    openAccountModal(gateReason);
+  }
+
+  ensureNavAccountControls();
+  waitForCloud((cloud) => {
+    if (!cloud || !cloud.onCustomerAuthChange) {
+      authState.resolved = true;
+      document.dispatchEvent(new CustomEvent("yh:auth-changed"));
+      return;
+    }
+    cloud.onCustomerAuthChange((user, profile) => {
+      authState.resolved = true;
+      authState.user = user;
+      authState.profile = profile;
+      syncNavAccountDisplay();
+      document.dispatchEvent(new CustomEvent("yh:auth-changed"));
+    });
+  });
+
+  // ==========================================================================
+  // 2. Instant Chennai Delivery Pincode Checker
   // ==========================================================================
   const CHENNAI_ZONES_MAP = {
     "600006": { area: "Nungambakkam / Thousand Lights", fee: 120, zonePin: "600034" },
@@ -229,7 +909,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     return {
       ok: false,
-      msg: `Sorry, we only deliver inside Chennai right now so every cake reaches you fresh and chilled.`
+      msg: "Sorry, we only deliver inside Chennai right now so every cake reaches you fresh and chilled."
     };
   }
 
@@ -237,7 +917,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const input = form.querySelector(".pincode-input");
     const output = form.parentElement?.querySelector(".pincode-result-msg");
     if (input && savedCustomerPincode) input.value = savedCustomerPincode;
-
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!input || !output) return;
@@ -252,7 +931,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ==========================================================================
-  // 3. Multi-Item Simple Order Bag + Sticky Thumb Bar
+  // 3. Account-Gated Multi-Item Order Bag + Thumbnails
   // ==========================================================================
   function loadBag() {
     try {
@@ -273,39 +952,45 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function addToBag(item, triggerBtn) {
-    const key = `${item.title}__${item.price}`;
-    const existing = orderBag.find((x) => x.key === key);
-    if (existing) {
-      existing.qty = Math.min(50, existing.qty + (item.qty || 1));
-    } else {
-      if (orderBag.length >= 20) {
-        showToast("Bag limit is 20 different items per order. Please finish checkout first.", "⚠️");
-        return;
+    requireAccountThen("Create or sign in to your free Huckleberry account to unlock your Bag & Checkout.", () => {
+      const key = `${item.title}__${item.price}`;
+      const thumb = resolveProductImage(item.title, item.image);
+      const existing = orderBag.find((x) => x.key === key);
+      if (existing) {
+        existing.qty = Math.min(50, existing.qty + (item.qty || 1));
+        if (!existing.image) existing.image = thumb;
+      } else {
+        if (orderBag.length >= 20) {
+          showToast("Bag limit is 20 different items per order.", "⚠️");
+          return;
+        }
+        orderBag.push({
+          key,
+          title: item.title,
+          price: Number(item.price),
+          qty: item.qty || 1,
+          image: thumb,
+          orderType: item.orderType || "everyday"
+        });
       }
-      orderBag.push({
-        key,
-        title: item.title,
-        price: Number(item.price),
-        qty: item.qty || 1,
-        orderType: item.orderType || "everyday"
-      });
-    }
-    saveBag(true);
-    if (triggerBtn) {
-      const origText = triggerBtn.dataset.origLabel || "+ Bag";
-      triggerBtn.dataset.origLabel = origText;
-      triggerBtn.textContent = "✓ Added";
-      triggerBtn.classList.add("added");
-      clearTimeout(triggerBtn._addedTimer);
-      triggerBtn._addedTimer = setTimeout(() => {
-        triggerBtn.textContent = origText;
-        triggerBtn.classList.remove("added");
-      }, 900);
-    }
-    showToast(`Added ${item.title} to your bag`, "✓");
+      saveBag(true);
+      if (triggerBtn) {
+        const origText = triggerBtn.dataset.origLabel || "+ Bag";
+        triggerBtn.dataset.origLabel = origText;
+        triggerBtn.textContent = "✓ Added";
+        triggerBtn.classList.add("added");
+        clearTimeout(triggerBtn._addedTimer);
+        triggerBtn._addedTimer = setTimeout(() => {
+          triggerBtn.textContent = origText;
+          triggerBtn.classList.remove("added");
+        }, 900);
+      }
+      showToast(`Added ${item.title} to your bag`, "✓");
+    });
   }
 
   function ensureStickyBagBar() {
+    if (document.getElementById("yh-checkout-page-root")) return null;
     let bar = document.getElementById("sticky-bag-bar");
     if (bar) return bar;
     bar = document.createElement("div");
@@ -320,7 +1005,7 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <button type="button" id="btn-clear-bag" style="background:none; border:none; color:rgba(250,248,245,0.75); font-size:0.78rem; cursor:pointer; text-decoration:underline;">Clear</button>
-        <button type="button" id="btn-open-bag-checkout" class="btn-open-bag">Review &amp; Pay UPI ➔</button>
+        <button type="button" id="btn-open-bag-checkout" class="btn-open-bag">Go to Buy ➔</button>
       </div>
     `;
     document.body.appendChild(bar);
@@ -340,6 +1025,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderStickyBagBar(shouldBump = false) {
     const bar = ensureStickyBagBar();
+    if (!bar) return;
     const totalItems = orderBag.reduce((s, i) => s + i.qty, 0);
     const subtotal = orderBag.reduce((s, i) => s + i.price * i.qty, 0);
     if (totalItems > 0) {
@@ -357,639 +1043,46 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ==========================================================================
-  // 4. Unified 3-Step Direct UPI Checkout Modal (Single Item OR Multi-Item Bag)
+  // 4. Full-Page Checkout Navigation & Helpers
   // ==========================================================================
-  let uModalState = null;
-
-  function ensureUniversalModal() {
-    let dlg = document.getElementById("universal-checkout-dialog");
-    if (dlg) return dlg;
-
-    dlg = document.createElement("dialog");
-    dlg.id = "universal-checkout-dialog";
-    dlg.className = "order-dialog";
-    dlg.style.maxWidth = "550px";
-    dlg.style.width = "94%";
-    dlg.innerHTML = `
-      <div class="modal-dialog-header">
-        <div class="modal-dialog-title">
-          <span id="uc-modal-heading">Simple 3-Step UPI Checkout</span>
-        </div>
-        <button id="uc-btn-close" type="button" class="modal-close-button" aria-label="Close checkout">&times;</button>
-      </div>
-      <div class="modal-inner-content" id="uc-body">
-        <div id="uc-form-stage">
-          <!-- Beginner-Friendly 3-Step Progress Indicator -->
-          <div class="checkout-stepper" aria-label="Checkout steps">
-            <div class="checkout-step-pill active" id="uc-step-1">1. Your Details</div>
-            <div class="checkout-step-pill" id="uc-step-2">2. Scan &amp; Pay UPI</div>
-            <div class="checkout-step-pill" id="uc-step-3">3. Upload Proof</div>
-          </div>
-
-          <!-- Order Summary Card -->
-          <div style="background: var(--color-surface-subtle); border: 1px solid var(--color-border-gold); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;">
-            <div id="uc-single-item-box">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-                <div>
-                  <span id="uc-badge" style="display:inline-block; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--color-terracotta-dark); background:var(--color-terracotta-soft); border:1px solid var(--color-terracotta-border); padding:2px 8px; border-radius:5px; margin-bottom:4px;">Direct Order</span>
-                  <h3 id="uc-item-title" style="font-family:var(--font-editorial); font-size:1.18rem; color:var(--color-plum-royal); margin:0;"></h3>
-                  <p id="uc-item-sub" style="font-size:0.8rem; color:var(--color-text-muted); margin:2px 0 0;"></p>
-                </div>
-                <div style="text-align:right; white-space:nowrap;">
-                  <div id="uc-unit-price" style="font-size:1.08rem; font-weight:700; color:var(--color-plum-royal);"></div>
-                  <div id="uc-orig-price" style="font-size:0.76rem; color:var(--color-text-light); text-decoration:line-through;"></div>
-                </div>
-              </div>
-
-              <div id="uc-variant-wrap" style="display:none; margin-top:10px;">
-                <label for="uc-variant-select" style="display:block; font-size:0.78rem; font-weight:600; color:var(--color-plum-royal); margin-bottom:4px;">Choose Pack Size:</label>
-                <select id="uc-variant-select" name="variant" class="form-select" style="width:100%; padding:9px 10px; font-size:0.86rem;"></select>
-              </div>
-            </div>
-
-            <!-- Multi-Item Bag List (Shown in Bag Mode) -->
-            <div id="uc-bag-items-box" style="display:none; margin-bottom:8px;"></div>
-
-            <!-- Quantity & Delivery Zone -->
-            <div style="display:grid; grid-template-columns: 105px 1fr; gap:10px; margin-top:10px;">
-              <div id="uc-qty-wrap">
-                <label for="uc-qty" style="display:block; font-size:0.76rem; font-weight:600; color:var(--color-plum-royal); margin-bottom:4px;">Quantity</label>
-                <input type="number" id="uc-qty" name="qty" min="1" max="50" value="1" style="width:100%; padding:8px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem; background:#FFF;" />
-              </div>
-              <div id="uc-zone-wrap">
-                <label for="uc-zone" style="display:block; font-size:0.76rem; font-weight:600; color:var(--color-plum-royal); margin-bottom:4px;">Chennai Delivery or Pickup</label>
-                <select id="uc-zone" name="zone" class="form-select" style="width:100%; padding:8px 32px 8px 10px; font-size:0.84rem; background:#FFF; text-overflow:ellipsis;"></select>
-              </div>
-            </div>
-
-            <!-- Coupon Code Row -->
-            <div id="uc-coupon-wrap" style="display:flex; gap:8px; margin-top:10px;">
-              <input type="text" id="uc-coupon-input" name="coupon" placeholder="Have a coupon? Try TASTE39" style="flex:1; padding:8px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.84rem; text-transform:uppercase; background:#FFF;" />
-              <button type="button" id="uc-btn-apply-coupon" class="btn btn-secondary btn-sm" style="padding:7px 14px; font-size:0.8rem;">Apply</button>
-            </div>
-            <div id="uc-coupon-msg" style="font-size:0.78rem; font-weight:600; margin-top:6px; display:none;"></div>
-          </div>
-
-          <!-- Step 1: Customer Details -->
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin-bottom:8px;">
-            <div>
-              <label for="uc-name" style="display:block; font-size:0.76rem; font-weight:600; margin-bottom:3px; color:var(--color-plum-royal);">Your Name *</label>
-              <input type="text" id="uc-name" name="customerName" autocomplete="name" placeholder="Sneha Reddy" required style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem;" />
-            </div>
-            <div>
-              <label for="uc-phone" style="display:block; font-size:0.76rem; font-weight:600; margin-bottom:3px; color:var(--color-plum-royal);">WhatsApp Number *</label>
-              <input type="tel" id="uc-phone" name="customerPhone" autocomplete="tel" placeholder="10-digit mobile" required style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem;" />
-            </div>
-          </div>
-          <div style="display:grid; grid-template-columns: 1fr 115px; gap:8px; margin-bottom:8px;">
-            <div>
-              <label for="uc-email" style="display:block; font-size:0.76rem; font-weight:600; margin-bottom:3px; color:var(--color-plum-royal);">Email Address *</label>
-              <input type="email" id="uc-email" name="customerEmail" autocomplete="email" placeholder="you@example.com" required style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem;" />
-            </div>
-            <div>
-              <label for="uc-pincode" style="display:block; font-size:0.76rem; font-weight:600; margin-bottom:3px; color:var(--color-plum-royal);">Chennai PIN *</label>
-              <input type="text" id="uc-pincode" name="pincode" autocomplete="postal-code" placeholder="600006" maxlength="6" required style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem;" />
-            </div>
-          </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
-            <div>
-              <label for="uc-date" style="display:block; font-size:0.76rem; font-weight:600; margin-bottom:3px; color:var(--color-plum-royal);">Date *</label>
-              <input type="date" id="uc-date" name="deliveryDate" required style="width:100%; padding:8px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.84rem;" />
-            </div>
-            <div>
-              <label for="uc-slot" style="display:block; font-size:0.76rem; font-weight:600; margin-bottom:3px; color:var(--color-plum-royal);">Time Slot</label>
-              <select id="uc-slot" name="deliverySlot" style="width:100%; padding:8px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.82rem; background:#FFF;">
-                <option value="11:00 AM to 1:00 PM">11:00 AM to 1:00 PM</option>
-                <option value="1:00 PM to 4:00 PM">1:00 PM to 4:00 PM</option>
-                <option value="4:00 PM to 6:00 PM" selected>4:00 PM to 6:00 PM</option>
-                <option value="6:00 PM to 8:30 PM">6:00 PM to 8:30 PM</option>
-                <option value="8:00 PM to 9:00 PM Evening Saver">8:00 PM to 9:00 PM Evening Saver</option>
-              </select>
-            </div>
-          </div>
-          <div style="margin-bottom:12px;">
-            <label for="uc-address" style="display:block; font-size:0.76rem; font-weight:600; margin-bottom:3px; color:var(--color-plum-royal);">Delivery Address or Studio Pickup *</label>
-            <input type="text" id="uc-address" name="address" placeholder="Door No., Street, Area, Landmark" required style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem;" />
-          </div>
-
-          <!-- Step 2: UPI QR Card -->
-          <div class="modal-payment-qr-card" style="margin-bottom: 12px;">
-            <div class="qr-card-header">
-              <span class="qr-step-chip">Step 2: Scan &amp; Pay Direct via UPI • Zero Extra Fee</span>
-              <div id="uc-payable-amount" class="qr-advance-amount">Pay ₹0 via UPI</div>
-              <div id="uc-total-breakdown" style="font-size:0.78rem; color:var(--color-text-muted); margin-top:2px;"></div>
-            </div>
-            <div class="qr-image-wrapper">
-              <img id="uc-qr-img" src="assets/payment-qr.jpg" alt="Your Huckleberry UPI Payment QR" class="modal-qr-img" style="max-width: 145px;" />
-              <div class="qr-payee-info">
-                <span class="qr-payee-name" id="uc-payee-name">huckle berry</span>
-                <div class="qr-upi-pill">
-                  <span class="upi-id-code" id="uc-upi-id">eoteatop@okicici</span>
-                  <button type="button" class="btn-copy-upi" data-upi="eoteatop@okicici">Copy</button>
-                </div>
-              </div>
-            </div>
-            <div class="qr-direct-pay-action">
-              <a id="uc-upi-deeplink" href="#" class="btn-upi-app-link"><span>Open GPay / PhonePe / Paytm to Pay</span></a>
-            </div>
-          </div>
-
-          <!-- Step 3: Mandatory Payment Screenshot Gate -->
-          <div style="background: var(--color-terracotta-soft); border: 1.5px dashed var(--color-terracotta); border-radius: 12px; padding: 14px; margin-bottom: 12px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-              <label for="uc-proof-file" style="font-size:0.84rem; font-weight:700; color:var(--color-terracotta-dark);">Step 3: Upload UPI Payment Screenshot *</label>
-              <span style="font-size:0.68rem; font-weight:700; color:#FFF; background:var(--color-terracotta); padding:2px 7px; border-radius:4px;">REQUIRED</span>
-            </div>
-            <input type="file" id="uc-proof-file" name="paymentProof" accept="image/*" style="width:100%; font-size:0.82rem; padding:7px; background:#FFF; border:1px solid var(--color-terracotta-border); border-radius:6px; margin-bottom:8px; cursor:pointer;" />
-            <input type="text" id="uc-utr" name="utr" placeholder="UPI Reference or UTR Number, optional" style="width:100%; font-size:0.82rem; padding:8px 10px; background:#FFF; border:1px solid var(--color-terracotta-border); border-radius:6px;" />
-            <div id="uc-proof-preview" style="display:none; align-items:center; gap:10px; background:#FFF; padding:8px; border-radius:6px; border:1px solid var(--color-veg-green); margin-top:8px;">
-              <img id="uc-proof-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Payment Screenshot Preview" style="width:42px; height:42px; object-fit:cover; border-radius:4px;" />
-              <span id="uc-proof-status" style="font-size:0.8rem; color:var(--color-veg-green); font-weight:700;">✓ Screenshot Ready</span>
-            </div>
-          </div>
-
-          <div id="uc-error-box" role="alert" style="display:none; background:var(--color-error-bg); color:var(--color-error); font-size:0.82rem; font-weight:700; padding:10px 12px; border-radius:8px; margin-bottom:10px;"></div>
-
-          <button type="button" id="uc-btn-submit" class="btn btn-whatsapp-dispatch" style="width:100%;">
-            <span>Confirm &amp; Lock Baking Slot ➔</span>
-          </button>
-          <p style="font-size:0.76rem; color:var(--color-text-muted); text-align:center; margin-top:8px;">
-            By ordering you agree to our <a href="policies.html" target="_blank" rel="noopener" style="color:var(--color-plum-royal); font-weight:600; text-decoration:underline;">Booking &amp; Refund Policy</a>.
-          </p>
-        </div>
-
-        <!-- Confirmed Success Stage -->
-        <div id="uc-success-stage" style="display:none; text-align:center; padding:10px 4px;">
-          <div style="font-size:2.2rem; margin-bottom:6px; color:var(--color-veg-green);">✓</div>
-          <h3 style="font-family:var(--font-editorial); font-size:1.5rem; color:var(--color-plum-royal); margin:0 0 6px;">Order Received &amp; Slot Locked</h3>
-          <p id="uc-success-subtitle" style="font-size:0.88rem; color:var(--color-text-muted); margin-bottom:14px;"></p>
-          <div style="background:var(--color-surface-subtle); border:1.5px solid var(--color-border-gold); border-radius:12px; padding:14px; margin-bottom:16px;">
-            <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--color-gold-deep); font-weight:700;">Your Order Tracking Token</div>
-            <div id="uc-success-token" style="font-family:var(--font-sans); font-size:1.55rem; font-weight:800; color:var(--color-plum-royal); margin:4px 0;"></div>
-            <div id="uc-success-summary" style="font-size:0.82rem; color:var(--color-text-muted);"></div>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            <a id="uc-success-track" href="pipeline.html" class="btn btn-primary" style="text-decoration:none; width:100%; justify-content:center;">
-              <span>Track Live Kitchen &amp; Delivery Status ➔</span>
-            </a>
-            <a id="uc-success-wa" href="#" target="_blank" rel="noopener" class="btn btn-secondary" style="text-decoration:none; width:100%; justify-content:center;">
-              <span>Send a Copy on WhatsApp</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(dlg);
-
-    // Populate zones
-    const zSel = dlg.querySelector("#uc-zone");
-    if (zSel && typeof HUCKLEBERRY_DATA !== "undefined") {
-      zSel.innerHTML = HUCKLEBERRY_DATA.deliveryZones
-        .map((z) => `<option value="${escapeHtml(z.pin)}" data-fee="${z.fee || 0}">${escapeHtml(z.zone)}${z.fee > 0 ? ` (+₹${z.fee})` : ""}</option>`)
-        .join("");
-    }
-
-    dlg.querySelector("#uc-btn-close").addEventListener("click", () => dlg.close());
-    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-
-    const recalc = () => updateUniversalTotals(dlg);
-    dlg.querySelector("#uc-qty").addEventListener("input", recalc);
-    dlg.querySelector("#uc-zone").addEventListener("change", (e) => {
-      const pin = e.target.value;
-      const pinEl = dlg.querySelector("#uc-pincode");
-      if (pinEl && /^\d{6}$/.test(pin)) pinEl.value = pin;
-      recalc();
-    });
-    dlg.querySelector("#uc-variant-select").addEventListener("change", recalc);
-
-    // Highlight Step 2 pill when user taps Pay or enters details
-    ["#uc-name", "#uc-phone", "#uc-email", "#uc-address"].forEach((sel) => {
-      dlg.querySelector(sel)?.addEventListener("blur", () => {
-        if (dlg.querySelector("#uc-name").value.trim() && dlg.querySelector("#uc-phone").value.trim()) {
-          dlg.querySelector("#uc-step-2")?.classList.add("active");
-        }
-      });
-    });
-
-    // Multi-Item Bag qty controls inside modal
-    dlg.querySelector("#uc-bag-items-box").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-bag-action]");
-      if (!btn || !uModalState || !uModalState.isBagMode) return;
-      const idx = Number(btn.dataset.idx);
-      const act = btn.dataset.bagAction;
-      if (!orderBag[idx]) return;
-      if (act === "inc") orderBag[idx].qty = Math.min(50, orderBag[idx].qty + 1);
-      if (act === "dec") orderBag[idx].qty = Math.max(1, orderBag[idx].qty - 1);
-      if (act === "rem") orderBag.splice(idx, 1);
-      saveBag();
-      if (!orderBag.length) {
-        dlg.close();
-        showToast("Your bag is now empty");
-        return;
-      }
-      renderBagItemsInModal(dlg);
-      recalc();
-    });
-
-    // Coupon Apply
-    dlg.querySelector("#uc-btn-apply-coupon").addEventListener("click", () => {
-      const code = dlg.querySelector("#uc-coupon-input").value.trim().toUpperCase();
-      const msgEl = dlg.querySelector("#uc-coupon-msg");
-      if (!uModalState) return;
-      if (code === "TASTE39") {
-        if (uModalState.orderType === "trial") {
-          uModalState.couponCode = "TASTE39";
-          msgEl.style.display = "block";
-          msgEl.style.color = "var(--color-veg-green)";
-          msgEl.textContent = "✓ Coupon TASTE39 active! First-time Chennai buyer price: ₹39.";
-        } else {
-          msgEl.style.display = "block";
-          msgEl.style.color = "var(--color-terracotta-dark)";
-          msgEl.innerHTML = `Coupon <strong>TASTE39</strong> applies to our ₹39 First-Time Trial Treat! <button type="button" id="uc-switch-trial" style="background:none;border:none;color:var(--color-plum-royal);text-decoration:underline;font-weight:700;cursor:pointer;padding:0;">Switch to ₹39 Trial</button>`;
-          msgEl.querySelector("#uc-switch-trial")?.addEventListener("click", () => openTrialCheckout());
-        }
-      } else if (!code) {
-        uModalState.couponCode = "";
-        msgEl.style.display = "none";
-      } else {
-        uModalState.couponCode = "";
-        msgEl.style.display = "block";
-        msgEl.style.color = "var(--color-error)";
-        msgEl.textContent = `Coupon "${code}" is not active. Try TASTE39 for first-time Chennai trial treats.`;
-      }
-      recalc();
-    });
-
-    // Payment Screenshot Compression
-    dlg.querySelector("#uc-proof-file").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file || !uModalState) return;
-      const previewBox = dlg.querySelector("#uc-proof-preview");
-      const previewImg = dlg.querySelector("#uc-proof-img");
-      const statusTxt = dlg.querySelector("#uc-proof-status");
-      const errBox = dlg.querySelector("#uc-error-box");
-      errBox.style.display = "none";
-      previewBox.style.display = "flex";
-      statusTxt.textContent = "Preparing screenshot...";
+  function launchFullPageCheckout(config) {
+    requireAccountThen("Sign in or verify your Huckleberry account before proceeding to booking & payment.", () => {
+      const draft = {
+        isBagMode: Boolean(config.isBagMode),
+        orderType: config.orderType || "everyday",
+        title: config.title || "Atelier Treat",
+        subtitle: config.subtitle || "100% Pure Veg Eggless • Nungambakkam Kitchen",
+        price: Number(config.price || 0),
+        qty: Number(config.qty || 1),
+        image: resolveProductImage(config.title, config.image),
+        variants: config.variants || null,
+        couponCode: config.couponCode || "",
+        maxQty: Number(config.maxQty || 50),
+        flashItemId: config.flashItemId || ""
+      };
       try {
-        const cloud = getCloud();
-        const dataUrl = cloud
-          ? await cloud.compressImageToDataUrl(file, 960, 0.72)
-          : await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
-        uModalState.proofDataUrl = dataUrl;
-        previewImg.src = dataUrl;
-        statusTxt.textContent = `✓ Payment Screenshot Ready (${Math.round(dataUrl.length / 1024)} KB)`;
-        dlg.querySelector("#uc-step-2")?.classList.add("active");
-        dlg.querySelector("#uc-step-3")?.classList.add("active");
-        showToast("Payment screenshot attached", "📸");
-      } catch (err) {
-        uModalState.proofDataUrl = null;
-        previewBox.style.display = "none";
-        errBox.textContent = err.message || "Could not process image. Please upload a JPG or PNG screenshot.";
-        errBox.style.display = "block";
-      }
+        sessionStorage.setItem("yh_checkout_draft", JSON.stringify(draft));
+      } catch (_) {}
+      window.location.href = `checkout.html?mode=${encodeURIComponent(draft.isBagMode ? "bag" : draft.orderType)}`;
     });
-
-    // Submit Order
-    dlg.querySelector("#uc-btn-submit").addEventListener("click", async () => {
-      if (!uModalState) return;
-      const errBox = dlg.querySelector("#uc-error-box");
-      const submitBtn = dlg.querySelector("#uc-btn-submit");
-      errBox.style.display = "none";
-
-      const name = dlg.querySelector("#uc-name").value.trim();
-      const phone = dlg.querySelector("#uc-phone").value.trim();
-      const email = dlg.querySelector("#uc-email").value.trim();
-      const pincode = dlg.querySelector("#uc-pincode").value.trim();
-      const address = dlg.querySelector("#uc-address").value.trim();
-      const dateVal = dlg.querySelector("#uc-date").value;
-      const slotVal = dlg.querySelector("#uc-slot").value;
-      const utr = dlg.querySelector("#uc-utr").value.trim();
-
-      const digits = phone.replace(/\D/g, "");
-      if (!name) return showErr(errBox, "Please enter your name.");
-      if (digits.length < 10) return showErr(errBox, "Please enter a valid 10-digit WhatsApp number.");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr(errBox, "Please enter a valid email address.");
-      if (!/^\d{6}$/.test(pincode) || !pincode.startsWith("60")) return showErr(errBox, "We currently deliver only inside Chennai pincodes starting with 60.");
-      if (!address) return showErr(errBox, "Please enter your Chennai delivery address or type 'Studio Pickup'.");
-      if (!uModalState.proofDataUrl) return showErr(errBox, "Step 3 Required: Please upload your GPay / PhonePe / Paytm payment screenshot to confirm your baking slot.");
-
-      const totals = computeUniversalTotals(dlg);
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span>Confirming Order in Kitchen...</span>`;
-
-      try {
-        const cloud = getCloud();
-        const token = cloud ? cloud.generateOrderToken() : fallbackToken();
-
-        const orderPayload = {
-          id: token,
-          orderType: uModalState.orderType,
-          customerName: name,
-          customerEmail: email,
-          customerPhone: phone,
-          address,
-          pincode,
-          items: totals.itemsList,
-          itemSummary: totals.summaryText,
-          subtotal: totals.subtotal,
-          discount: totals.discount,
-          couponCode: uModalState.couponCode || "",
-          total: totals.total,
-          advanceAmount: totals.payableNow,
-          paymentMethod: uModalState.requireFullPayment ? "upi_full" : "upi_advance",
-          utr,
-          deliveryDate: dateVal,
-          deliverySlot: slotVal,
-          inscription: "",
-          isEggless: true,
-          flashItemId: uModalState.flashItemId || "",
-          flashQty: uModalState.orderType === "flash" ? totals.qty : 0
-        };
-
-        let cloudSaved = false;
-        if (cloud) {
-          const res = await cloud.submitOrder({ order: orderPayload, proofDataUrl: uModalState.proofDataUrl });
-          cloudSaved = res.cloudSaved;
-        }
-
-        if (uModalState.isBagMode) {
-          orderBag = [];
-          saveBag();
-        }
-
-        const waMsg = [
-          `*CONFIRMED ORDER SLIP: YOUR HUCKLEBERRY*`,
-          `Token: #${token}`,
-          `Order: ${orderPayload.itemSummary}`,
-          uModalState.couponCode ? `Offer: ${uModalState.couponCode}` : null,
-          `Total: ₹${totals.total.toLocaleString("en-IN")} | Paid via UPI: ₹${totals.payableNow.toLocaleString("en-IN")}`,
-          utr ? `UTR: ${utr}` : `Payment Screenshot: Uploaded on yourhuckleberry.in`,
-          `Buyer: ${name}, ${phone}, ${email}`,
-          `Delivery: ${address}, Chennai ${pincode}`,
-          `Date & Slot: ${dateVal} • ${slotVal}`,
-          `Track Live: https://yourhuckleberry.in/pipeline.html?token=${token}`
-        ].filter(Boolean).join("\n");
-
-        const waHref = `https://wa.me/${getPrimaryWhatsAppNumber()}?text=${encodeURIComponent(waMsg)}`;
-        const hasEmailRelay = Boolean((window.HUCKLEBERRY_CONFIG?.emailRelayUrl || "").trim());
-
-        dlg.querySelector("#uc-form-stage").style.display = "none";
-        dlg.querySelector("#uc-success-stage").style.display = "block";
-        dlg.querySelector("#uc-success-token").textContent = `#${token}`;
-        dlg.querySelector("#uc-success-summary").textContent = `${orderPayload.itemSummary} • Total ₹${totals.total.toLocaleString("en-IN")} • UPI ₹${totals.payableNow.toLocaleString("en-IN")}`;
-        dlg.querySelector("#uc-success-subtitle").textContent = cloudSaved
-          ? hasEmailRelay
-            ? "Your payment proof is live in Chef Ridha's Kitchen Command and a receipt is on its way to your email."
-            : "Your payment proof is live in Chef Ridha's Kitchen Command! Save your tracking token below or send a copy on WhatsApp."
-          : "Tap WhatsApp below to send your order slip directly to Chef Ridha.";
-        dlg.querySelector("#uc-success-wa").href = waHref;
-        dlg.querySelector("#uc-success-track").href = `pipeline.html?token=${encodeURIComponent(token)}`;
-        showToast(`Order #${token} confirmed!`, "✓");
-      } catch (err) {
-        showErr(errBox, err.message || "Could not submit order. Please retry or message us on WhatsApp.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = `<span>Confirm &amp; Lock Baking Slot ➔</span>`;
-      }
-    });
-
-    return dlg;
-  }
-
-  function showErr(el, msg) {
-    el.textContent = "⚠️ " + msg;
-    el.style.display = "block";
-    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  function renderBagItemsInModal(dlg) {
-    const box = dlg.querySelector("#uc-bag-items-box");
-    if (!box) return;
-    box.innerHTML = `
-      <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--color-gold-deep); margin-bottom:8px;">Your Selected Treats (${orderBag.reduce((s, i) => s + i.qty, 0)} items)</div>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        ${orderBag.map((item, idx) => `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#FFFFFF; padding:8px 10px; border-radius:8px; border:1px solid var(--color-border);">
-            <div style="font-size:0.84rem; font-weight:600; color:var(--color-plum-royal); flex:1;">
-              ${escapeHtml(item.title)}
-              <div style="font-size:0.76rem; color:var(--color-text-muted);">₹${item.price} × ${item.qty} = ₹${(item.price * item.qty).toLocaleString("en-IN")}</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:4px;">
-              <button type="button" data-bag-action="dec" data-idx="${idx}" aria-label="Decrease quantity" style="width:26px; height:26px; border-radius:6px; border:1px solid #D5C9BF; background:#FAF8F5; cursor:pointer; font-weight:700;">−</button>
-              <span style="min-width:20px; text-align:center; font-size:0.82rem; font-weight:700;">${item.qty}</span>
-              <button type="button" data-bag-action="inc" data-idx="${idx}" aria-label="Increase quantity" style="width:26px; height:26px; border-radius:6px; border:1px solid #D5C9BF; background:#FAF8F5; cursor:pointer; font-weight:700;">+</button>
-              <button type="button" data-bag-action="rem" data-idx="${idx}" aria-label="Remove item" style="width:26px; height:26px; border-radius:6px; border:none; background:#FEF2F2; color:#B91C1C; cursor:pointer; font-weight:700;">×</button>
-            </div>
-          </div>
-        `).join("")}
-      </div>`;
-  }
-
-  function computeUniversalTotals(dlg) {
-    const zSel = dlg.querySelector("#uc-zone");
-    const fee = Number(zSel?.selectedOptions?.[0]?.dataset?.fee || 0);
-
-    if (uModalState.isBagMode) {
-      const subtotal = orderBag.reduce((s, i) => s + Number(i.price) * Number(i.qty), 0);
-      const total = Math.max(1, subtotal + fee);
-      const payableNow = Math.max(1, Math.round(total * 0.5));
-      const summaryText = orderBag.map((i) => `${i.title} × ${i.qty}`).join(", ");
-      const itemsList = orderBag.map((i) => ({ name: i.title, qty: i.qty, price: i.price }));
-      return { qty: orderBag.reduce((s, i) => s + i.qty, 0), unitPrice: subtotal, fee, subtotal, discount: 0, total, payableNow, summaryText, itemsList };
-    }
-
-    const qtyInput = dlg.querySelector("#uc-qty");
-    const maxQty = uModalState.maxQty || 50;
-    const qty = Math.max(1, Math.min(maxQty, parseInt(qtyInput.value || 1, 10) || 1));
-
-    let unitPrice = Number(uModalState.unitPrice || 0);
-    let itemTitle = uModalState.title;
-
-    if (uModalState.variants && uModalState.variants.length) {
-      const sel = dlg.querySelector("#uc-variant-select");
-      const chosen = uModalState.variants[sel.selectedIndex] || uModalState.variants[0];
-      unitPrice = Number(chosen.price);
-      itemTitle = `${uModalState.title} (${chosen.label})`;
-      const subEl = dlg.querySelector("#uc-item-sub");
-      if (subEl) subEl.textContent = `${chosen.label} • ${uModalState.baseQuote || "100% Pure Veg Eggless"}`;
-    }
-
-    let subtotal = unitPrice * qty;
-    let discount = 0;
-    if (uModalState.orderType === "trial" && uModalState.couponCode === "TASTE39") {
-      const orig = Number(uModalState.originalPrice || 120) * qty;
-      subtotal = orig;
-      discount = Math.max(0, orig - unitPrice * qty);
-    }
-    const itemsNet = uModalState.orderType === "trial" ? unitPrice * qty : subtotal - discount;
-    const total = Math.max(1, itemsNet + fee);
-    const payableNow = uModalState.requireFullPayment ? total : Math.max(1, Math.round(total * 0.5));
-
-    return {
-      qty,
-      unitPrice,
-      fee,
-      subtotal,
-      discount,
-      total,
-      payableNow,
-      summaryText: `${itemTitle} × ${qty}`,
-      itemsList: [{ name: itemTitle, qty, price: unitPrice }]
-    };
-  }
-
-  function updateUniversalTotals(dlg) {
-    if (!uModalState) return;
-    const t = computeUniversalTotals(dlg);
-    const upi = getUpiInfo();
-
-    if (!uModalState.isBagMode) {
-      dlg.querySelector("#uc-unit-price").textContent = `₹${t.unitPrice.toLocaleString("en-IN")}`;
-    }
-    dlg.querySelector("#uc-payable-amount").textContent = uModalState.requireFullPayment
-      ? `Pay ₹${t.payableNow.toLocaleString("en-IN")} via UPI`
-      : `Pay 50% Advance ₹${t.payableNow.toLocaleString("en-IN")} via UPI`;
-    dlg.querySelector("#uc-total-breakdown").textContent = `Order Total: ₹${t.total.toLocaleString("en-IN")}${t.fee > 0 ? ` • includes ₹${t.fee} Chennai AC delivery` : " • Free studio pickup"}`;
-    dlg.querySelector("#uc-upi-deeplink").href = `upi://pay?pa=${encodeURIComponent(upi.upiId)}&pn=${encodeURIComponent(upi.payee)}&am=${t.payableNow}&cu=INR&tn=${encodeURIComponent("Your Huckleberry Order")}`;
-  }
-
-  function openUniversalCheckout(config) {
-    const dlg = ensureUniversalModal();
-    uModalState = {
-      isBagMode: Boolean(config.isBagMode),
-      orderType: config.orderType || "everyday",
-      title: config.title || "Atelier Creation",
-      subtitle: config.subtitle || "100% Pure Veg Eggless • Nungambakkam Kitchen",
-      baseQuote: config.baseQuote || "100% Pure Veg Eggless • Nungambakkam Kitchen",
-      badge: config.badge || "Direct Order",
-      unitPrice: Number(config.price || 0),
-      originalPrice: config.originalPrice ? Number(config.originalPrice) : null,
-      variants: config.variants || null,
-      requireFullPayment: Boolean(config.requireFullPayment),
-      couponCode: config.couponCode || "",
-      maxQty: config.maxQty || 50,
-      flashItemId: config.flashItemId || "",
-      proofDataUrl: null
-    };
-
-    dlg.querySelector("#uc-form-stage").style.display = "block";
-    dlg.querySelector("#uc-success-stage").style.display = "none";
-    dlg.querySelector("#uc-error-box").style.display = "none";
-    dlg.querySelector("#uc-proof-file").value = "";
-    dlg.querySelector("#uc-utr").value = "";
-    dlg.querySelector("#uc-proof-preview").style.display = "none";
-    dlg.querySelector("#uc-step-1")?.classList.add("active");
-    dlg.querySelector("#uc-step-2")?.classList.remove("active");
-    dlg.querySelector("#uc-step-3")?.classList.remove("active");
-
-    dlg.querySelector("#uc-modal-heading").textContent = config.modalHeading || "Simple 3-Step UPI Checkout";
-
-    const singleBox = dlg.querySelector("#uc-single-item-box");
-    const bagBox = dlg.querySelector("#uc-bag-items-box");
-    const qtyWrap = dlg.querySelector("#uc-qty-wrap");
-
-    if (uModalState.isBagMode) {
-      singleBox.style.display = "none";
-      bagBox.style.display = "block";
-      qtyWrap.style.display = "none";
-      dlg.querySelector("#uc-zone-wrap").style.gridColumn = "1 / -1";
-      renderBagItemsInModal(dlg);
-    } else {
-      singleBox.style.display = "block";
-      bagBox.style.display = "none";
-      qtyWrap.style.display = "block";
-      dlg.querySelector("#uc-zone-wrap").style.gridColumn = "";
-      dlg.querySelector("#uc-badge").textContent = uModalState.badge;
-      dlg.querySelector("#uc-item-title").textContent = uModalState.title;
-      dlg.querySelector("#uc-item-sub").textContent = uModalState.subtitle;
-      dlg.querySelector("#uc-orig-price").textContent = uModalState.originalPrice ? `₹${uModalState.originalPrice}` : "";
-
-      const qtyInput = dlg.querySelector("#uc-qty");
-      qtyInput.value = "1";
-      qtyInput.max = String(uModalState.maxQty);
-      qtyInput.disabled = uModalState.maxQty === 1;
-
-      const varWrap = dlg.querySelector("#uc-variant-wrap");
-      const varSel = dlg.querySelector("#uc-variant-select");
-      if (uModalState.variants && uModalState.variants.length) {
-        varWrap.style.display = "block";
-        varSel.innerHTML = uModalState.variants
-          .map((v) => `<option value="${escapeHtml(v.label)}">${escapeHtml(v.label)} • ₹${Number(v.price).toLocaleString("en-IN")}</option>`)
-          .join("");
-      } else {
-        varWrap.style.display = "none";
-      }
-    }
-
-    // Pre-fill pincode if checked earlier
-    if (savedCustomerPincode && !dlg.querySelector("#uc-pincode").value) {
-      dlg.querySelector("#uc-pincode").value = savedCustomerPincode;
-    }
-
-    const dEl = dlg.querySelector("#uc-date");
-    const sEl = dlg.querySelector("#uc-slot");
-    if (uModalState.orderType === "flash") {
-      dEl.min = getTodayDateString();
-      dEl.value = getTodayDateString();
-      sEl.value = "8:00 PM to 9:00 PM Evening Saver";
-    } else {
-      dEl.min = getTodayDateString();
-      dEl.value = getTomorrowDateString();
-      sEl.value = "4:00 PM to 6:00 PM";
-    }
-
-    const cInput = dlg.querySelector("#uc-coupon-input");
-    const cMsg = dlg.querySelector("#uc-coupon-msg");
-    cInput.value = uModalState.couponCode;
-    if (uModalState.couponCode === "TASTE39") {
-      cMsg.style.display = "block";
-      cMsg.style.color = "var(--color-veg-green)";
-      cMsg.textContent = "✓ Coupon TASTE39 applied! First-time Chennai buyer rate is ₹39, limit 1 per phone.";
-    } else {
-      cMsg.style.display = "none";
-    }
-
-    const upi = getUpiInfo();
-    dlg.querySelector("#uc-qr-img").src = upi.qrUrl;
-    dlg.querySelector("#uc-payee-name").textContent = upi.payee;
-    dlg.querySelector("#uc-upi-id").textContent = upi.upiId;
-    dlg.querySelector(".btn-copy-upi").dataset.upi = upi.upiId;
-
-    updateUniversalTotals(dlg);
-    if (window.HuckleberryCloud) {
-      window.HuckleberryCloud.trackPixelEvent("InitiateCheckout", {
-        content_name: uModalState.isBagMode ? "Multi-Item Bag" : uModalState.title,
-        currency: "INR"
-      });
-    }
-    dlg.showModal();
-    dlg.scrollTop = 0;
-    const modalBody = dlg.querySelector("#uc-body");
-    if (modalBody) modalBody.scrollTop = 0;
   }
 
   function openBagCheckout() {
     const hasFestive = orderBag.some((i) => i.orderType === "festive");
-    openUniversalCheckout({
+    launchFullPageCheckout({
       isBagMode: true,
-      orderType: hasFestive ? "festive" : "everyday",
-      modalHeading: "Review Your Bag & Pay via UPI",
-      requireFullPayment: false
+      orderType: hasFestive ? "festive" : "everyday"
     });
   }
 
   function openTrialCheckout() {
     const promo = window.HUCKLEBERRY_CONFIG?.promo || {};
-    openUniversalCheckout({
+    launchFullPageCheckout({
       orderType: "trial",
-      modalHeading: "₹39 First-Time Trial Treat",
-      badge: "COUPON TASTE39 • FIRST-TIME CHENNAI BUYER",
-      title: promo.trialItemName || "Artisan Mini Taster Treat",
-      subtitle: promo.trialPickupNote || "Free Nungambakkam pickup or Chennai AC delivery • Limit 1 per phone",
-      price: promo.trialPrice || 39,
-      originalPrice: promo.trialOriginalPrice || 120,
-      requireFullPayment: true,
+      title: promo.trialItemName || "Artisan Mini Taster Cupcake / Brownie Bite",
+      subtitle: "Verified first-time buyer treat • ₹39 credit applied via TASTE39",
+      price: 78, // ₹78 - ₹39 credit (TASTE39) = ₹39 net item rate
+      image: "assets/images/item-cupcake.jpg",
       couponCode: "TASTE39",
       maxQty: 1
     });
@@ -1003,118 +1096,133 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  if ((urlParams.get("offer") || "").toUpperCase() === "TASTE39") {
+  if ((urlParams.get("offer") || "").toUpperCase() === "TASTE39" && !document.getElementById("yh-checkout-page-root")) {
     setTimeout(() => openTrialCheckout(), 350);
   }
 
   // ==========================================================================
-  // 5. Live 7:00 to 7:30 PM Evening Saver (With Sold-Out Greying)
+  // 5. 7:00 PM – 7:30 PM Surplus / Leftover Rescue Slot (Preview + Live Countdown)
   // ==========================================================================
   const flashMount = document.getElementById("zero-waste-saver-mount");
   if (flashMount) {
     let latestFlash = { configured: false, active: false, items: [] };
 
-    function getCountdownLabel() {
+    function getIstClockState() {
       const now = new Date();
-      const istStr = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour12: false, hour: "2-digit", minute: "2-digit" });
-      const [h, m] = istStr.split(":").map(Number);
-      const totalMins = h * 60 + m;
-      const start = 19 * 60;
-      const end = 19 * 60 + 30;
-      if (totalMins >= start && totalMins < end) return `LIVE NOW • Closes in ${end - totalMins} min`;
-      const minsUntil = totalMins < start ? start - totalMins : 24 * 60 - totalMins + start;
-      return `Opens daily at 7:00 PM IST, in ${Math.floor(minsUntil / 60)}h ${minsUntil % 60}m`;
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }).formatToParts(now);
+      const map = Object.fromEntries(parts.map((p) => [p.type, Number(p.value)]));
+      const secsNow = map.hour * 3600 + map.minute * 60 + map.second;
+      const startSecs = 19 * 3600;       // 7:00:00 PM IST
+      const endSecs = 19 * 3600 + 1800;  // 7:30:00 PM IST
+      const isWindowOpen = secsNow >= startSecs && secsNow < endSecs;
+      const diffSecs = isWindowOpen
+        ? endSecs - secsNow
+        : (secsNow < startSecs ? startSecs - secsNow : 86400 - secsNow + startSecs);
+      const hh = String(Math.floor(diffSecs / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((diffSecs % 3600) / 60)).padStart(2, "0");
+      const ss = String(diffSecs % 60).padStart(2, "0");
+      return {
+        isWindowOpen,
+        label: isWindowOpen ? `LIVE NOW • Closes in ${mm}m ${ss}s` : `Opens at 7:00 PM IST • in ${hh}h ${mm}m ${ss}s`
+      };
     }
 
     function renderFlashMount() {
       const allItems = latestFlash.items || [];
       const hasAnyItems = allItems.length > 0;
-      const isLiveNow = Boolean(latestFlash.active && hasAnyItems);
-      const clockText = getCountdownLabel();
+      const clock = getIstClockState();
+      const canOrderNow = Boolean(clock.isWindowOpen && latestFlash.active && hasAnyItems);
 
-      if (isLiveNow) {
-        flashMount.innerHTML = `
-          <div style="background: var(--color-terracotta-soft); border: 1.5px solid var(--color-terracotta); border-radius: 18px; padding: 22px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
-              <div>
-                <div style="display:inline-flex; align-items:center; gap:6px; background:var(--color-terracotta); color:#FFF; font-size:0.72rem; font-weight:700; padding:3px 10px; border-radius:20px; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;">
-                  LIVE NOW • 7:00 TO 7:30 PM EVENING SAVER
-                </div>
-                <h2 style="font-family:var(--font-editorial); font-size:1.45rem; color:var(--color-plum-royal); margin:0;">Fresh Closing-Hour Treats at Near-Cost Price</h2>
-                <p style="font-size:0.88rem; color:var(--color-text-muted); margin:4px 0 0;">Baked fresh today in Nungambakkam. Order now for 8:00 to 9:00 PM Chennai delivery or free pickup.</p>
-              </div>
-              <span style="font-size:0.8rem; font-weight:700; color:var(--color-terracotta-dark); background:#FFFFFF; border:1px solid var(--color-terracotta-border); padding:6px 12px; border-radius:10px;">${escapeHtml(clockText)}</span>
-            </div>
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap:14px;">
-              ${allItems.map((item) => {
-                const soldOut = Number(item.qtyRemaining || 0) <= 0 || item.active === false;
-                return `
-                  <article class="${soldOut ? "flash-card-soldout" : ""}" style="background:#FFFFFF; border:1px solid var(--color-border-gold); border-radius:14px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+      const cardsHtml = hasAnyItems
+        ? `
+          <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap:14px; margin-top:16px;">
+            ${allItems.map((item) => {
+              const qtyLeft = Number(item.qtyRemaining || 0);
+              const soldOut = qtyLeft <= 0 || item.active === false;
+              const disabled = soldOut || !canOrderNow;
+              const thumb = resolveProductImage(item.name, item.image);
+              const btnText = soldOut ? "Sold Out" : canOrderNow ? "Order Surplus ➔" : "Unlocks 7:00 PM IST";
+              return `
+                <article class="${soldOut ? "flash-card-soldout" : ""}" style="background:#FFFFFF; border:1px solid var(--color-border-gold); border-radius:14px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                  <div style="display:flex; gap:12px; align-items:center;">
+                    <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name)}" style="width:60px; height:60px; object-fit:cover; border-radius:10px; border:1px solid var(--color-border-gold); flex-shrink:0;" />
                     <div>
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-                        <span style="font-size:0.72rem; font-weight:700; color:${soldOut ? "#574E5A" : "var(--color-veg-green)"}; background:${soldOut ? "#EFECE8" : "var(--color-veg-bg)"}; padding:2px 8px; border-radius:12px;">
-                          ${soldOut ? "Sold Out Today" : `Only ${Number(item.qtyRemaining)} left`}
+                      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+                        <span style="font-size:0.7rem; font-weight:700; color:${soldOut ? "#574E5A" : "var(--color-veg-green)"}; background:${soldOut ? "#EFECE8" : "var(--color-veg-bg)"}; padding:2px 7px; border-radius:10px;">
+                          ${soldOut ? "Sold Out" : `${qtyLeft} box${qtyLeft === 1 ? "" : "es"} ready`}
                         </span>
-                        <span style="font-size:0.72rem; font-weight:600; color:var(--color-terracotta);">8 to 9 PM Delivery</span>
                       </div>
-                      <h3 style="font-family:var(--font-editorial); font-size:1.12rem; color:var(--color-plum-royal); margin:0;">${escapeHtml(item.name)}</h3>
+                      <h3 style="font-family:var(--font-editorial); font-size:1.05rem; color:var(--color-plum-royal); margin:0;">${escapeHtml(item.name)}</h3>
                     </div>
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px dashed var(--color-border);">
-                      <div>
-                        <span style="font-size:1.15rem; font-weight:800; color:var(--color-terracotta);">₹${Number(item.flashPrice)}</span>
-                        <span style="font-size:0.8rem; color:var(--color-text-light); text-decoration:line-through; margin-left:6px;">₹${Number(item.originalPrice)}</span>
-                      </div>
-                      <button type="button" class="btn btn-sm btn-grab-flash" data-flash-id="${escapeHtml(item.id)}" ${soldOut ? "disabled" : ""} style="background:${soldOut ? "#CBD5E1" : "var(--color-terracotta)"}; color:#FFF; font-weight:700; padding:8px 14px; border-radius:8px; border:none; cursor:${soldOut ? "not-allowed" : "pointer"};">
-                        ${soldOut ? "Sold Out" : "Grab Now ➔"}
-                      </button>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px dashed var(--color-border);">
+                    <div>
+                      <span style="font-size:1.12rem; font-weight:800; color:var(--color-terracotta);">₹${Number(item.flashPrice)}</span>
+                      <span style="font-size:0.78rem; color:var(--color-text-light); text-decoration:line-through; margin-left:6px;">₹${Number(item.originalPrice)}</span>
                     </div>
-                  </article>`;
-              }).join("")}
-            </div>
-          </div>`;
-      } else {
-        flashMount.innerHTML = `
-          <div style="background: var(--color-surface); border: 1px solid var(--color-border-gold); border-radius: 16px; padding: 20px 22px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; box-shadow: var(--shadow-subtle);">
+                    <button type="button" class="btn btn-sm btn-grab-flash" data-flash-id="${escapeHtml(item.id)}" ${disabled ? "disabled" : ""} style="background:${disabled ? "#E2D9CE" : "var(--color-terracotta)"}; color:${disabled ? "#574E5A" : "#FFF"}; font-weight:700; padding:8px 13px; border-radius:8px; border:none; cursor:${disabled ? "not-allowed" : "pointer"};">
+                      ${btnText}
+                    </button>
+                  </div>
+                </article>`;
+            }).join("")}
+          </div>`
+        : `<p style="font-size:0.86rem; color:var(--color-text-muted); margin:12px 0 0; padding:12px; background:#FFF; border-radius:10px; border:1px dashed var(--color-border-gold);">
+             Tonight's surplus batch is updated by Chef Ridha shortly before <strong>7:00 PM IST</strong>. Preview available boxes right here once listed!
+           </p>`;
+
+      flashMount.innerHTML = `
+        <div style="background:${canOrderNow ? "var(--color-terracotta-soft)" : "var(--color-surface)"}; border: 1.5px solid ${canOrderNow ? "var(--color-terracotta)" : "var(--color-border-gold)"}; border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow-subtle);">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
             <div style="max-width:650px;">
-              <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--color-terracotta-dark); background:var(--color-terracotta-soft); border:1px solid var(--color-terracotta-border); padding:3px 10px; border-radius:6px; margin-bottom:6px;">
-                Evening Saver • Daily 7:00 to 7:30 PM
+              <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:${canOrderNow ? "#FFF" : "var(--color-terracotta-dark)"}; background:${canOrderNow ? "var(--color-terracotta)" : "var(--color-terracotta-soft)"}; border:1px solid var(--color-terracotta-border); padding:3px 10px; border-radius:999px; margin-bottom:6px;">
+                ${canOrderNow ? "⚡ LIVE NOW • 7:00 TO 7:30 PM SURPLUS RESCUE" : "⏳ WAITING BANNER • OPENS DAILY 7:00 TO 7:30 PM IST"}
               </div>
-              <h2 style="font-family:var(--font-editorial); font-size:1.35rem; color:var(--color-plum-royal); margin:0 0 4px;">Fresh Closing-Hour Pastries at Near-Cost Price</h2>
-              <p style="font-size:0.88rem; color:var(--color-text-muted); margin:0; line-height:1.55;">
-                Whenever freshly baked pastries are left over at closing, Chef Ridha lists them right here between <strong>7:00 PM and 7:30 PM</strong> for 8:00 to 9:00 PM Chennai delivery so nothing goes to waste.
+              <h2 style="font-family:var(--font-editorial); font-size:1.38rem; color:var(--color-plum-royal); margin:0 0 4px;">
+                ${canOrderNow ? "Fresh Closing-Hour Surplus Treats Ready Now" : "Preview Tonight's Surplus & Leftover Cake Rescue"}
+              </h2>
+              <p style="font-size:0.86rem; color:var(--color-text-muted); margin:0; line-height:1.5;">
+                Sold at near-cost price between <strong>7:00 PM and 7:30 PM IST</strong> for 8:00–9:00 PM Chennai delivery. Mandatory delivery fee applies • Verified accounts can claim <strong>FIRSTTRY</strong> once.
               </p>
             </div>
-            <div style="display:flex; flex-direction:column; align-items:flex-start; gap:8px;">
-              <span style="font-size:0.8rem; font-weight:700; color:var(--color-plum-royal); background:var(--color-surface-subtle); border:1px solid var(--color-border); padding:7px 12px; border-radius:10px;">${escapeHtml(clockText)}</span>
-              <button type="button" class="btn btn-sm btn-open-trial-checkout" style="background:var(--color-plum-royal); color:#FAF8F5; padding:9px 16px; border-radius:8px; border:none; cursor:pointer; font-weight:600;">
-                Try Our ₹39 Tasting Treat ➔
-              </button>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+              <span id="flash-live-countdown" style="font-size:0.84rem; font-weight:800; color:${canOrderNow ? "var(--color-terracotta-dark)" : "var(--color-plum-royal)"}; background:#FFF; border:1.5px solid var(--color-terracotta-border); padding:8px 14px; border-radius:10px; white-space:nowrap;">${escapeHtml(clock.label)}</span>
             </div>
-          </div>`;
-      }
+          </div>
+          ${cardsHtml}
+        </div>`;
     }
 
     flashMount.addEventListener("click", (e) => {
       const btn = e.target.closest(".btn-grab-flash");
       if (!btn || btn.disabled) return;
+      const clock = getIstClockState();
+      if (!clock.isWindowOpen || !latestFlash.active) {
+        showToast("Surplus Rescue unlocks strictly between 7:00 PM and 7:30 PM IST", "⏳");
+        return;
+      }
       const item = (latestFlash.items || []).find((i) => i.id === btn.dataset.flashId);
       if (!item || Number(item.qtyRemaining || 0) <= 0) return;
-      openUniversalCheckout({
+
+      launchFullPageCheckout({
         orderType: "flash",
-        modalHeading: "Evening Saver Checkout",
-        badge: "7:00 TO 7:30 PM SAVER • 8 TO 9 PM DELIVERY",
         title: item.name,
-        subtitle: `Only ${item.qtyRemaining} left • 8:00 to 9:00 PM Chennai delivery or pickup`,
+        subtitle: `7 PM Surplus Rescue • Only ${item.qtyRemaining} left • Mandatory delivery fee applies`,
         price: Number(item.flashPrice),
-        originalPrice: Number(item.originalPrice),
-        requireFullPayment: true,
+        image: resolveProductImage(item.name, item.image),
         maxQty: Number(item.qtyRemaining || 1),
         flashItemId: item.id
       });
     });
 
     renderFlashMount();
-    setInterval(renderFlashMount, 30000);
+    setInterval(renderFlashMount, 1000);
     waitForCloud((cloud) => {
       if (cloud) {
         cloud.subscribeFlashSale((s) => { latestFlash = s; renderFlashMount(); });
@@ -1141,6 +1249,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const query = collectionSearchInput ? collectionSearchInput.value.trim().toLowerCase() : "";
     let visibleCount = 0;
 
+    if (activeCategory === "flash") {
+      coutureCards.forEach((c) => c.classList.add("is-filtered-out"));
+      const promoCard = document.querySelector(".everyday-promo-card");
+      if (promoCard) promoCard.style.display = "none";
+      const festivePromoCard = document.querySelector(".festive-promo-card");
+      if (festivePromoCard) festivePromoCard.style.display = "none";
+      if (searchEmptyState) searchEmptyState.style.display = "none";
+      if (searchCounterChip) searchCounterChip.textContent = "7:00 PM Surplus Rescue Slot";
+      flashMount?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+
     coutureCards.forEach((card) => {
       const category = card.dataset.category || "";
       const title = (card.dataset.title || "").toLowerCase();
@@ -1158,7 +1278,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (searchCounterChip) searchCounterChip.textContent = `Showing ${visibleCount} Creation${visibleCount === 1 ? "" : "s"}`;
-
     const promoCard = document.querySelector(".everyday-promo-card");
     if (promoCard) promoCard.style.display = (activeCategory === "all" || activeCategory === "everyday") && !query ? "flex" : "none";
     const festivePromoCard = document.querySelector(".festive-promo-card");
@@ -1200,10 +1319,10 @@ document.addEventListener("DOMContentLoaded", () => {
     applyCollectionFilters();
   });
 
-  // Wire Collection Cards: Ready-to-order items get (+ Bag & Order Now); Custom Tiered cakes link cleanly to Chef Consultation!
   coutureCards.forEach((card) => {
     const category = card.dataset.category || "";
     const cardImg = card.querySelector(".couture-card-img");
+    const imgSrc = cardImg?.querySelector("img")?.getAttribute("src") || cardImg?.dataset.img || "";
     const footer = card.querySelector(".couture-card-footer");
     const actionLink = footer?.querySelector("a.btn, a[href]");
     const atelierLink = footer?.querySelector("a[href*='atelier.html']");
@@ -1215,7 +1334,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const weight = cardImg?.dataset.weight || "";
       const quote = cardImg?.dataset.quote || "";
 
-      // Only convert priced ready-to-order items (skip flavor cards with "+₹200" add-ons)
       if (priceNum > 0) {
         let variants = null;
         if (title.toLowerCase().includes("plum cake")) {
@@ -1225,18 +1343,17 @@ document.addEventListener("DOMContentLoaded", () => {
           ];
         }
 
+        const thumb = resolveProductImage(title, imgSrc);
+
         const launchSingleCheckout = (e) => {
           e.preventDefault();
-          openUniversalCheckout({
+          launchFullPageCheckout({
             orderType: category === "festive" ? "festive" : "everyday",
-            modalHeading: category === "festive" ? "Festive Hamper Direct Booking" : "Simple 3-Step UPI Checkout",
-            badge: category === "festive" ? "DECEMBER FESTIVE • 50% UPI ADVANCE" : "READY-TO-ORDER • 50% UPI ADVANCE",
             title,
             subtitle: `${weight ? weight + " • " : ""}${quote || "100% Pure Veg Eggless"}`,
-            baseQuote: quote || "100% Pure Veg Eggless",
             price: priceNum,
-            variants,
-            requireFullPayment: false
+            image: thumb,
+            variants
           });
         };
 
@@ -1254,7 +1371,7 @@ document.addEventListener("DOMContentLoaded", () => {
           addBtn.setAttribute("aria-label", `Add ${bagTitle} to Order Bag`);
           addBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
-            addToBag({ title: bagTitle, price: bagPrice, qty: 1, orderType: category === "festive" ? "festive" : "everyday" }, addBtn);
+            addToBag({ title: bagTitle, price: bagPrice, qty: 1, image: thumb, orderType: category === "festive" ? "festive" : "everyday" }, addBtn);
           });
           group.appendChild(addBtn);
 
@@ -1273,7 +1390,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     } else if (atelierLink) {
-      // Custom celebration tiers / flavor inspiration cards route cleanly to Chef Consultation
       atelierLink.textContent = "Book Chef Call ➔";
       atelierLink.href = "atelier.html";
       if (cardImg) {
@@ -1284,26 +1400,464 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ==========================================================================
-  // 7. Real Custom & Wedding Cake Voice Consultation Form (atelier.html)
+  // 7. Full-Page Booking & Checkout Controller (checkout.html)
+  // ==========================================================================
+  const checkoutRoot = document.getElementById("yh-checkout-page-root");
+  if (checkoutRoot) {
+    let draft = null;
+    try {
+      draft = JSON.parse(sessionStorage.getItem("yh_checkout_draft") || "null");
+    } catch (_) {}
+
+    if (!draft && orderBag.length > 0) {
+      const hasFestive = orderBag.some((i) => i.orderType === "festive");
+      draft = { isBagMode: true, orderType: hasFestive ? "festive" : "everyday", couponCode: "" };
+    }
+
+    const authGateCard = document.getElementById("co-auth-gate-card");
+    const emptyCard = document.getElementById("co-empty-card");
+    const mainShell = document.getElementById("co-main-shell");
+    const stickyBar = document.getElementById("co-sticky-rate-bar");
+    const successCard = document.getElementById("co-success-card");
+
+    let proofDataUrl = null;
+    let appliedCoupon = draft?.couponCode || "";
+
+    document.getElementById("co-btn-open-auth")?.addEventListener("click", () => {
+      openAccountModal("Sign in or create your verified Huckleberry account to complete checkout.");
+    });
+
+    function getActiveItems() {
+      if (!draft) return [];
+      if (draft.isBagMode) return orderBag;
+      let p = Number(draft.price || 0);
+      let label = draft.title;
+      if (draft.variants && draft.variants.length) {
+        const sel = document.getElementById("co-variant-select");
+        const chosen = draft.variants[sel?.selectedIndex || 0] || draft.variants[0];
+        p = Number(chosen.price);
+        label = `${draft.title} (${chosen.label})`;
+      }
+      return [{
+        title: label,
+        price: p,
+        qty: Math.max(1, Number(draft.qty || 1)),
+        image: resolveProductImage(draft.title, draft.image),
+        orderType: draft.orderType
+      }];
+    }
+
+    function populateZoneSelector() {
+      const zSel = document.getElementById("co-zone");
+      const flashNote = document.getElementById("co-flash-delivery-note");
+      if (!zSel || typeof HUCKLEBERRY_DATA === "undefined") return;
+      const isFlash = draft?.orderType === "flash";
+      const zones = isFlash
+        ? HUCKLEBERRY_DATA.deliveryZones.filter((z) => Number(z.fee || 0) > 0)
+        : HUCKLEBERRY_DATA.deliveryZones;
+      zSel.innerHTML = zones
+        .map((z) => `<option value="${escapeHtml(z.pin)}" data-fee="${z.fee || 0}">${escapeHtml(z.zone)}${z.fee > 0 ? ` (+₹${z.fee})` : " (Free)"}</option>`)
+        .join("");
+      if (flashNote) flashNote.style.display = isFlash ? "block" : "none";
+    }
+
+    function syncZoneWithPincode(pin) {
+      const zSel = document.getElementById("co-zone");
+      if (!zSel || !/^\d{6}$/.test(pin)) return;
+      const match = Array.from(zSel.options).find((o) => o.value === pin);
+      if (match) {
+        zSel.value = pin;
+      } else {
+        const standard = Array.from(zSel.options).find((o) => Number(o.dataset.fee || 0) > 0);
+        if (standard && Number(zSel.selectedOptions?.[0]?.dataset?.fee || 0) === 0) {
+          zSel.value = standard.value;
+        }
+      }
+    }
+
+    function prefillFromProfile() {
+      const p = authState.profile;
+      if (!p) return;
+      const nameEl = document.getElementById("co-name");
+      const phoneEl = document.getElementById("co-phone");
+      const emailEl = document.getElementById("co-email");
+      const pinEl = document.getElementById("co-pincode");
+      const addrEl = document.getElementById("co-address");
+      if (nameEl && !nameEl.value) nameEl.value = p.fullName || "";
+      if (phoneEl && !phoneEl.value) phoneEl.value = p.phone || "";
+      if (emailEl) emailEl.value = p.email || "";
+      if (pinEl && !pinEl.value) {
+        pinEl.value = p.pincode || savedCustomerPincode || "";
+        if (pinEl.value) syncZoneWithPincode(pinEl.value);
+      }
+      if (addrEl && !addrEl.value) addrEl.value = p.address || "";
+    }
+
+    function renderCouponWalletChips() {
+      const box = document.getElementById("co-coupon-chips");
+      if (!box || !draft) return;
+      const used = authState.profile?.usedCoupons || [];
+      const isFlash = draft.orderType === "flash";
+      const candidates = isFlash
+        ? [{ code: "FIRSTTRY", label: "FIRSTTRY · Surplus Rescue Saver" }]
+        : [
+            { code: "TASTE39", label: "TASTE39 · ₹39 Off" },
+            { code: "DROPATDOOR", label: "DROPATDOOR · Free Delivery" }
+          ];
+
+      box.innerHTML = candidates.map((c) => {
+        const isUsed = used.includes(c.code);
+        const isActive = appliedCoupon.toUpperCase() === c.code;
+        return `<button type="button" class="coupon-chip-btn ${isActive ? "is-active" : ""}" data-coupon="${c.code}" ${isUsed ? "disabled" : ""}>${c.label}${isUsed ? " (Used)" : ""}</button>`;
+      }).join("");
+    }
+
+    function refreshCheckoutUI() {
+      if (!draft || (draft.isBagMode && !orderBag.length)) {
+        stickyBar.style.display = "none";
+        authGateCard.style.display = "none";
+        mainShell.style.display = "none";
+        emptyCard.style.display = "block";
+        return;
+      }
+
+      if (!isCustomerSignedIn()) {
+        stickyBar.style.display = "none";
+        emptyCard.style.display = "none";
+        mainShell.style.display = "none";
+        authGateCard.style.display = "block";
+        return;
+      }
+
+      authGateCard.style.display = "none";
+      emptyCard.style.display = "none";
+      mainShell.style.display = "grid";
+      stickyBar.style.display = "block";
+
+      const zSel = document.getElementById("co-zone");
+      const rawFee = Number(zSel?.selectedOptions?.[0]?.dataset?.fee || 0);
+      const calc = PricingEngine.compute({
+        items: getActiveItems(),
+        orderType: draft.orderType,
+        deliveryFee: rawFee,
+        couponCode: appliedCoupon,
+        isLoggedIn: isCustomerSignedIn(),
+        usedCoupons: authState.profile?.usedCoupons || []
+      });
+
+      // Update Persistent Sticky Banner & Inline Badges
+      document.getElementById("co-sticky-mode-label").textContent =
+        draft.orderType === "flash" ? "⚡ 7:00 PM Surplus Rescue • Mandatory Delivery"
+          : draft.orderType === "trial" ? "✨ Trial Treat • TASTE39 ₹39 Credit"
+            : "Official Direct UPI Checkout";
+      document.getElementById("co-sticky-breakdown").textContent =
+        `Items ₹${calc.subtotal.toLocaleString("en-IN")}${calc.discount > 0 ? ` • Coupon -₹${calc.discount}` : ""} • Delivery ${calc.netDelivery > 0 ? `₹${calc.netDelivery}` : "₹0"}`;
+      document.getElementById("co-sticky-total").textContent = `₹${calc.payableNow.toLocaleString("en-IN")}`;
+      document.querySelectorAll(".co-live-total-inline").forEach((el) => {
+        el.textContent = `₹${calc.payableNow.toLocaleString("en-IN")}`;
+      });
+
+      // Render Product Thumbnails & Line Details in Final Review Panel
+      const reviewWrap = document.getElementById("co-review-items");
+      reviewWrap.innerHTML = calc.items.map((it, idx) => `
+        <div class="review-item-row">
+          <img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.title)}" class="review-item-thumb" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:0.86rem; font-weight:700; color:var(--color-plum-royal); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(it.title)}</div>
+            <div style="font-size:0.78rem; color:var(--color-text-muted);">₹${it.price.toLocaleString("en-IN")} × ${it.qty} = <strong>₹${(it.price * it.qty).toLocaleString("en-IN")}</strong></div>
+          </div>
+          ${draft.orderType !== "trial" ? `
+            <div style="display:flex; align-items:center; gap:4px;">
+              <button type="button" data-co-qty="dec" data-idx="${idx}" style="width:26px; height:26px; border-radius:6px; border:1px solid #D5C9BF; background:#FFF; font-weight:700; cursor:pointer;">−</button>
+              <span style="min-width:18px; text-align:center; font-size:0.82rem; font-weight:700;">${it.qty}</span>
+              <button type="button" data-co-qty="inc" data-idx="${idx}" style="width:26px; height:26px; border-radius:6px; border:1px solid #D5C9BF; background:#FFF; font-weight:700; cursor:pointer;">+</button>
+            </div>` : `<span style="font-size:0.74rem; font-weight:700; color:var(--color-gold-deep);">Limit 1</span>`}
+        </div>`).join("");
+
+      // Update Price Breakdown Card
+      document.getElementById("co-sum-subtotal").textContent = `₹${calc.subtotal.toLocaleString("en-IN")}`;
+      const discRow = document.getElementById("co-sum-discount-row");
+      if (calc.discount > 0) {
+        discRow.style.display = "flex";
+        document.getElementById("co-sum-discount-label").textContent = `Coupon (${calc.coupon.code})`;
+        document.getElementById("co-sum-discount").textContent = `-₹${calc.discount.toLocaleString("en-IN")}`;
+      } else {
+        discRow.style.display = "none";
+      }
+      document.getElementById("co-sum-delivery").textContent =
+        calc.deliveryDiscount > 0 ? "₹0 (Free via DROPATDOOR)" : (calc.netDelivery > 0 ? `₹${calc.netDelivery}` : "₹0 (Pickup)");
+      document.getElementById("co-sum-grand-total").textContent = `₹${calc.payableNow.toLocaleString("en-IN")}`;
+      document.getElementById("co-submit-price-tag").textContent = `₹${calc.payableNow.toLocaleString("en-IN")}`;
+
+      // Update UPI QR & Deep-Link
+      const upi = getUpiInfo();
+      document.getElementById("co-qr-img").src = upi.qrUrl;
+      document.getElementById("co-payee-name").textContent = upi.payee;
+      document.getElementById("co-upi-id").textContent = upi.upiId;
+      document.querySelector(".btn-copy-upi").dataset.upi = upi.upiId;
+      document.getElementById("co-upi-payable-label").textContent = `Pay ₹${calc.payableNow.toLocaleString("en-IN")} via UPI`;
+      document.getElementById("co-upi-breakdown").textContent =
+        `Grand Total: ₹${calc.payableNow.toLocaleString("en-IN")} (Matches Review Panel 100%)`;
+      const deepLink = `upi://pay?pa=${encodeURIComponent(upi.upiId)}&pn=${encodeURIComponent(upi.payee)}&am=${calc.payableNow}&cu=INR&tn=${encodeURIComponent("Your Huckleberry Order")}`;
+      document.getElementById("co-upi-deeplink").href = deepLink;
+      document.getElementById("co-upi-deeplink").innerHTML = `<span>Open GPay / PhonePe / Paytm to Pay ₹${calc.payableNow.toLocaleString("en-IN")}</span>`;
+
+      // Coupon Banner Status
+      const cInput = document.getElementById("co-coupon-input");
+      const cMsg = document.getElementById("co-coupon-msg");
+      const clearBtn = document.getElementById("co-btn-clear-coupon");
+      cInput.value = appliedCoupon;
+      clearBtn.style.display = appliedCoupon ? "inline-flex" : "none";
+      if (appliedCoupon) {
+        cMsg.style.display = "block";
+        cMsg.style.color = calc.coupon.valid ? "var(--color-veg-green)" : "var(--color-error)";
+        cMsg.textContent = calc.coupon.msg;
+      } else {
+        cMsg.style.display = "none";
+      }
+      renderCouponWalletChips();
+    }
+
+    if (draft) {
+      populateZoneSelector();
+      const dEl = document.getElementById("co-date");
+      const sEl = document.getElementById("co-slot");
+      if (draft.orderType === "flash") {
+        dEl.min = getTodayDateString();
+        dEl.value = getTodayDateString();
+        sEl.value = "8:00 PM to 9:00 PM Evening Saver";
+      } else {
+        dEl.min = getTodayDateString();
+        dEl.value = getTomorrowDateString();
+        sEl.value = "4:00 PM to 6:00 PM";
+      }
+      if (!draft.isBagMode && draft.variants && draft.variants.length) {
+        const varWrap = document.getElementById("co-variant-wrap");
+        const varSel = document.getElementById("co-variant-select");
+        varWrap.style.display = "block";
+        varSel.innerHTML = draft.variants
+          .map((v) => `<option value="${escapeHtml(v.label)}">${escapeHtml(v.label)} • ₹${Number(v.price).toLocaleString("en-IN")}</option>`)
+          .join("");
+        varSel.addEventListener("change", refreshCheckoutUI);
+      }
+    }
+
+    document.getElementById("co-zone")?.addEventListener("change", (e) => {
+      const pin = e.target.value;
+      const pinEl = document.getElementById("co-pincode");
+      if (pinEl && /^\d{6}$/.test(pin)) pinEl.value = pin;
+      refreshCheckoutUI();
+    });
+
+    document.getElementById("co-pincode")?.addEventListener("input", (e) => {
+      const pin = e.target.value.trim();
+      if (/^\d{6}$/.test(pin)) {
+        syncZoneWithPincode(pin);
+        refreshCheckoutUI();
+      }
+    });
+
+    document.getElementById("co-review-items")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-co-qty]");
+      if (!btn || !draft) return;
+      const idx = Number(btn.dataset.idx);
+      const dir = btn.dataset.coQty;
+      const maxQ = draft.maxQty || 50;
+      if (draft.isBagMode) {
+        if (!orderBag[idx]) return;
+        if (dir === "inc") orderBag[idx].qty = Math.min(maxQ, orderBag[idx].qty + 1);
+        if (dir === "dec") orderBag[idx].qty = Math.max(1, orderBag[idx].qty - 1);
+        saveBag();
+      } else {
+        if (dir === "inc") draft.qty = Math.min(maxQ, Number(draft.qty || 1) + 1);
+        if (dir === "dec") draft.qty = Math.max(1, Number(draft.qty || 1) - 1);
+        sessionStorage.setItem("yh_checkout_draft", JSON.stringify(draft));
+      }
+      refreshCheckoutUI();
+    });
+
+    document.getElementById("co-btn-apply-coupon")?.addEventListener("click", () => {
+      appliedCoupon = document.getElementById("co-coupon-input").value.trim().toUpperCase();
+      refreshCheckoutUI();
+    });
+    document.getElementById("co-btn-clear-coupon")?.addEventListener("click", () => {
+      appliedCoupon = "";
+      refreshCheckoutUI();
+    });
+    document.getElementById("co-coupon-chips")?.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-coupon]");
+      if (!chip || chip.disabled) return;
+      appliedCoupon = chip.dataset.coupon;
+      refreshCheckoutUI();
+    });
+
+    document.getElementById("co-proof-file")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const previewBox = document.getElementById("co-proof-preview");
+      const previewImg = document.getElementById("co-proof-img");
+      const statusTxt = document.getElementById("co-proof-status");
+      const errBox = document.getElementById("co-error-box");
+      errBox.style.display = "none";
+      previewBox.style.display = "flex";
+      statusTxt.textContent = "Preparing screenshot...";
+      try {
+        const cloud = getCloud();
+        proofDataUrl = cloud
+          ? await cloud.compressImageToDataUrl(file, 960, 0.72)
+          : await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+        previewImg.src = proofDataUrl;
+        statusTxt.textContent = `✓ Payment Screenshot Ready (${Math.round(proofDataUrl.length / 1024)} KB)`;
+        showToast("Payment screenshot attached", "📸");
+      } catch (err) {
+        proofDataUrl = null;
+        previewBox.style.display = "none";
+        errBox.textContent = "⚠️ " + (err.message || "Could not process image.");
+        errBox.style.display = "block";
+      }
+    });
+
+    document.getElementById("co-btn-submit")?.addEventListener("click", async () => {
+      const errBox = document.getElementById("co-error-box");
+      const btn = document.getElementById("co-btn-submit");
+      errBox.style.display = "none";
+      const showCoErr = (msg) => {
+        errBox.textContent = "⚠️ " + msg;
+        errBox.style.display = "block";
+        errBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+
+      if (!isCustomerSignedIn()) return openAccountModal("Sign in to finish your order.");
+      const name = document.getElementById("co-name").value.trim();
+      const phone = document.getElementById("co-phone").value.trim();
+      const email = document.getElementById("co-email").value.trim();
+      const pincode = document.getElementById("co-pincode").value.trim();
+      const address = document.getElementById("co-address").value.trim();
+      const dateVal = document.getElementById("co-date").value;
+      const slotVal = document.getElementById("co-slot").value;
+      const utr = document.getElementById("co-utr").value.trim();
+
+      if (!name) return showCoErr("Please enter your full name.");
+      if (phone.replace(/\D/g, "").length < 10) return showCoErr("Please enter a valid 10-digit WhatsApp number.");
+      if (!/^\d{6}$/.test(pincode) || !pincode.startsWith("60")) return showCoErr("Delivery is inside Chennai (60xxxx pincodes).");
+      if (address.length < 3) return showCoErr("Please enter your Chennai delivery address.");
+      if (!proofDataUrl) return showCoErr("Please upload your UPI payment screenshot in Step 3 to lock your baking slot.");
+
+      const zSel = document.getElementById("co-zone");
+      const rawFee = Number(zSel?.selectedOptions?.[0]?.dataset?.fee || 0);
+      const calc = PricingEngine.compute({
+        items: getActiveItems(),
+        orderType: draft.orderType,
+        deliveryFee: rawFee,
+        couponCode: appliedCoupon,
+        isLoggedIn: isCustomerSignedIn(),
+        usedCoupons: authState.profile?.usedCoupons || []
+      });
+
+      if (appliedCoupon && !calc.coupon.valid) {
+        return showCoErr(calc.coupon.msg);
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span>Confirming Order in Kitchen...</span>`;
+      try {
+        const cloud = getCloud();
+        const token = cloud ? cloud.generateOrderToken() : fallbackToken();
+        const orderPayload = {
+          id: token,
+          orderType: draft.orderType,
+          customerName: name,
+          customerEmail: email,
+          customerPhone: phone,
+          address,
+          pincode,
+          items: calc.items.map((i) => ({ name: i.title, qty: i.qty, price: i.price, image: i.image })),
+          itemSummary: calc.summaryText,
+          subtotal: calc.subtotal,
+          discount: calc.discount,
+          couponCode: calc.coupon.valid ? calc.coupon.code : "",
+          total: calc.total,
+          advanceAmount: calc.payableNow,
+          paymentMethod: "upi_full",
+          utr,
+          deliveryDate: dateVal,
+          deliverySlot: slotVal,
+          inscription: "",
+          isEggless: true,
+          flashItemId: draft.flashItemId || "",
+          flashQty: draft.orderType === "flash" ? calc.totalQty : 0
+        };
+
+        let cloudSaved = false;
+        if (cloud) {
+          const res = await cloud.submitOrder({ order: orderPayload, proofDataUrl });
+          cloudSaved = res.cloudSaved;
+          if (orderPayload.couponCode && authState.profile) {
+            authState.profile.usedCoupons = [...new Set([...(authState.profile.usedCoupons || []), orderPayload.couponCode])];
+          }
+        }
+
+        if (draft.isBagMode) {
+          orderBag = [];
+          saveBag();
+        }
+        sessionStorage.removeItem("yh_checkout_draft");
+
+        const waMsg = [
+          `*CONFIRMED ORDER SLIP: YOUR HUCKLEBERRY*`,
+          `Token: #${token}`,
+          `Order: ${orderPayload.itemSummary}`,
+          orderPayload.couponCode ? `Coupon: ${orderPayload.couponCode} (-₹${calc.discount})` : null,
+          `Total Paid via UPI: ₹${calc.payableNow.toLocaleString("en-IN")}`,
+          utr ? `UTR: ${utr}` : `Payment Screenshot: Uploaded on yourhuckleberry.in`,
+          `Buyer: ${name}, ${phone}, ${email}`,
+          `Delivery: ${address}, Chennai ${pincode}`,
+          `Date & Slot: ${dateVal} • ${slotVal}`,
+          `Track Live: https://yourhuckleberry.in/pipeline.html?token=${token}`
+        ].filter(Boolean).join("\n");
+
+        stickyBar.style.display = "none";
+        mainShell.style.display = "none";
+        successCard.style.display = "block";
+        document.getElementById("co-success-token").textContent = `#${token}`;
+        document.getElementById("co-success-summary").textContent = `${orderPayload.itemSummary} • Paid ₹${calc.payableNow.toLocaleString("en-IN")}`;
+        document.getElementById("co-success-subtitle").textContent = cloudSaved
+          ? "Your payment proof is live in Chef Ridha's Kitchen Command and an email receipt is on its way via orders@yourhuckleberry.in."
+          : "Tap WhatsApp below to send your order slip directly to Chef Ridha.";
+        document.getElementById("co-success-wa").href = `https://wa.me/${getPrimaryWhatsAppNumber()}?text=${encodeURIComponent(waMsg)}`;
+        document.getElementById("co-success-track").href = `pipeline.html?token=${encodeURIComponent(token)}`;
+        showToast(`Order #${token} confirmed!`, "✓");
+      } catch (err) {
+        showCoErr(err.message || "Could not submit order.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Go to Buy • Lock Slot <span id="co-submit-price-tag">₹${calc.payableNow.toLocaleString("en-IN")}</span> ➔</span>`;
+      }
+    });
+
+    document.addEventListener("yh:auth-changed", () => { prefillFromProfile(); refreshCheckoutUI(); });
+    document.addEventListener("yh:profile-updated", () => { prefillFromProfile(); refreshCheckoutUI(); });
+    refreshCheckoutUI();
+  }
+
+  // ==========================================================================
+  // 8. Real Custom & Wedding Cake Voice Consultation Form (atelier.html)
   // ==========================================================================
   const consultForm = document.getElementById("form-consultation-quick");
   if (consultForm) {
     consultForm.removeAttribute("onsubmit");
     let consultPhotos = [];
-
     const photoInput = document.getElementById("consult-photos");
     const photoPreviewWrap = document.getElementById("consult-photo-previews");
     const consultStatusBox = document.getElementById("consult-submit-status");
 
     function renderConsultThumbs() {
       if (!photoPreviewWrap) return;
-      photoPreviewWrap.innerHTML = consultPhotos
-        .map((src, idx) => `
-          <div style="position:relative; display:inline-block;">
-            <img src="${src}" alt="Dream Cake Ref ${idx + 1}" style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--color-border-gold);" />
-            <button type="button" data-remove-idx="${idx}" aria-label="Remove photo" style="position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:#B91C1C; color:#FFF; border:none; font-size:11px; cursor:pointer; line-height:1;">&times;</button>
-          </div>`)
-        .join("");
+      photoPreviewWrap.innerHTML = consultPhotos.map((src, idx) => `
+        <div style="position:relative; display:inline-block;">
+          <img src="${src}" alt="Dream Cake Ref ${idx + 1}" style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--color-border-gold);" />
+          <button type="button" data-remove-idx="${idx}" aria-label="Remove photo" style="position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:#B91C1C; color:#FFF; border:none; font-size:11px; cursor:pointer; line-height:1;">&times;</button>
+        </div>`).join("");
     }
 
     photoPreviewWrap?.addEventListener("click", (e) => {
@@ -1344,24 +1898,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const notes = document.getElementById("consult-notes")?.value.trim() || "";
 
       if (btn) { btn.disabled = true; btn.textContent = "Scheduling Voice Call..."; }
-
       try {
         const cloud = getCloud();
-        if (cloud) {
-          await cloud.submitConsultation({ name, phone, email, eventDate, guestCount, preferredCallSlot, notes, referencePhotos: consultPhotos });
-        }
+        if (cloud) await cloud.submitConsultation({ name, phone, email, eventDate, guestCount, preferredCallSlot, notes, referencePhotos: consultPhotos });
         const waMsg = `Hello Chef Ridha! I just booked a 10-Min Custom Cake Voice Call on yourhuckleberry.in.\nName: ${name}\nDate: ${eventDate}\nGuests: ${guestCount}\nCall Window: ${preferredCallSlot}\nNotes: ${notes}`;
         const waHref = `https://wa.me/${getPrimaryWhatsAppNumber()}?text=${encodeURIComponent(waMsg)}`;
-
         if (consultStatusBox) {
           consultStatusBox.style.display = "block";
           consultStatusBox.style.background = "var(--color-veg-bg)";
           consultStatusBox.style.color = "var(--color-veg-green)";
           consultStatusBox.style.border = "1px solid var(--color-veg-border)";
-          consultStatusBox.innerHTML = `
-            <strong>✓ Voice Call Booked with Chef Ridha!</strong><br />
-            Your details ${consultPhotos.length ? `and ${consultPhotos.length} dream cake photo(s) ` : ""}are in our studio schedule for <strong>${escapeHtml(preferredCallSlot)}</strong>.
-            <div style="margin-top:8px;"><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" style="color:var(--color-plum-royal); font-weight:700; text-decoration:underline;">Also send a quick WhatsApp hello ➔</a></div>`;
+          consultStatusBox.innerHTML = `<strong>✓ Voice Call Booked with Chef Ridha!</strong><br />Your details are in our studio schedule for <strong>${escapeHtml(preferredCallSlot)}</strong>.<div style="margin-top:8px;"><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" style="color:var(--color-plum-royal); font-weight:700; text-decoration:underline;">Also send a quick WhatsApp hello ➔</a></div>`;
         }
         consultForm.reset();
         consultPhotos = [];
@@ -1382,7 +1929,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ==========================================================================
-  // 8. Global 1-Click Copy UPI & FAQ Exclusive Accordion
+  // 9. Global 1-Click Copy UPI, FAQ Exclusive Accordion & Token Tracker
   // ==========================================================================
   document.addEventListener("click", (e) => {
     const copyBtn = e.target.closest(".btn-copy-upi");
@@ -1404,49 +1951,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // ==========================================================================
-  // 9. Live Real Order Token Tracker (pipeline.html)
-  // ==========================================================================
   const tokenForm = document.getElementById("form-token-tracker");
   const tokenInput = document.getElementById("input-track-token");
   const tokenResult = document.getElementById("token-status-result");
 
   async function runTokenLookup(rawInput) {
     const raw = String(rawInput || "").trim().toUpperCase().replace(/^#/, "");
-    if (!raw) {
-      showToast("Please enter your booking token (e.g. HK-7K4M9P)", "ℹ️");
-      return;
-    }
+    if (!raw) return showToast("Please enter your booking token (e.g. HK-7K4M9P)", "ℹ️");
     const fullToken = raw.startsWith("HK-") ? raw : `HK-${raw}`;
     if (!tokenResult) return;
 
     tokenResult.style.display = "block";
     tokenResult.innerHTML = `<div class="order-pipeline-card" style="padding: 20px; text-align:center;">Checking kitchen board for <strong>#${escapeHtml(fullToken)}</strong>...</div>`;
-
-    const waMsg = `Hello Your Huckleberry! Checking live status for order token #${fullToken}.`;
-    const waHref = `https://wa.me/${getPrimaryWhatsAppNumber()}?text=${encodeURIComponent(waMsg)}`;
+    const waHref = `https://wa.me/${getPrimaryWhatsAppNumber()}?text=${encodeURIComponent(`Hello Your Huckleberry! Checking live status for order token #${fullToken}.`)}`;
 
     try {
       const cloud = getCloud();
       const res = cloud ? await cloud.lookupOrderTracking(fullToken) : { configured: false, found: false, token: fullToken };
-
       if (!res.configured) {
-        tokenResult.innerHTML = `
-          <div class="order-pipeline-card" style="border: 1.5px solid var(--color-border-gold); padding: 22px;">
-            <div style="font-weight:700; color:var(--color-plum-royal); margin-bottom:8px;">Token #${escapeHtml(fullToken)} • WhatsApp Status Check</div>
-            <p style="font-size:0.88rem; color:var(--color-text-muted); margin-bottom:14px;">Tap below to ask our kitchen directly for a live update.</p>
-            <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Check Status on WhatsApp ➔</a>
-          </div>`;
+        tokenResult.innerHTML = `<div class="order-pipeline-card" style="border: 1.5px solid var(--color-border-gold); padding: 22px;"><div style="font-weight:700; color:var(--color-plum-royal); margin-bottom:8px;">Token #${escapeHtml(fullToken)} • WhatsApp Status Check</div><a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Check Status on WhatsApp ➔</a></div>`;
         return;
       }
-
       if (!res.found) {
-        tokenResult.innerHTML = `
-          <div class="order-pipeline-card" style="border: 1.5px solid var(--color-error); padding: 22px;">
-            <div style="font-weight:700; color:var(--color-error); margin-bottom:6px;">Token #${escapeHtml(fullToken)} Not Found</div>
-            <p style="font-size:0.88rem; color:var(--color-text-muted); margin-bottom:14px;">We couldn't find an active order matching <strong>#${escapeHtml(fullToken)}</strong>. Please double-check the token from your order confirmation screen or WhatsApp slip.</p>
-            <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Verify with Kitchen on WhatsApp ➔</a>
-          </div>`;
+        tokenResult.innerHTML = `<div class="order-pipeline-card" style="border: 1.5px solid var(--color-error); padding: 22px;"><div style="font-weight:700; color:var(--color-error); margin-bottom:6px;">Token #${escapeHtml(fullToken)} Not Found</div><p style="font-size:0.88rem; color:var(--color-text-muted); margin-bottom:14px;">Please double-check the token from your order confirmation screen.</p><a href="${waHref}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Verify on WhatsApp ➔</a></div>`;
         return;
       }
 
@@ -1458,7 +1985,6 @@ document.addEventListener("DOMContentLoaded", () => {
         { key: "delivered", label: "4. Delivered" }
       ];
       const activeIdx = Math.max(0, stages.findIndex((s) => s.key === d.status));
-
       tokenResult.innerHTML = `
         <div class="order-pipeline-card" style="border: 1.5px solid var(--color-border-gold); box-shadow: var(--shadow-card); padding: 22px;">
           <div class="order-card-top" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
@@ -1468,19 +1994,16 @@ document.addEventListener("DOMContentLoaded", () => {
           <div style="font-family:var(--font-editorial); font-size:1.3rem; color:var(--color-plum-royal); font-weight:600; margin-bottom:4px;">${escapeHtml(d.itemSummary || "Your Huckleberry Order")}</div>
           <p style="font-size:0.86rem; color:var(--color-text-muted); margin-bottom:16px;">Scheduled: <strong>${escapeHtml(d.deliveryDate || "Confirmed")}</strong> • ${escapeHtml(d.deliverySlot || "")}</p>
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:6px; margin-bottom:18px;">
-            ${stages.map((st, idx) => `
-              <div style="text-align:center; padding:9px 6px; border-radius:8px; font-size:0.76rem; font-weight:700; background:${idx <= activeIdx ? "var(--color-plum-royal)" : "var(--color-surface-subtle)"}; color:${idx <= activeIdx ? "#FAF8F5" : "var(--color-text-muted)"};">
-                ${idx <= activeIdx ? "✓ " : ""}${st.label}
-              </div>`).join("")}
+            ${stages.map((st, idx) => `<div style="text-align:center; padding:9px 6px; border-radius:8px; font-size:0.76rem; font-weight:700; background:${idx <= activeIdx ? "var(--color-plum-royal)" : "var(--color-surface-subtle)"}; color:${idx <= activeIdx ? "#FAF8F5" : "var(--color-text-muted)"};">${idx <= activeIdx ? "✓ " : ""}${st.label}</div>`).join("")}
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1; min-width:190px; text-align:center; justify-content:center;">Message Kitchen Concierge ➔</a>
+            <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1; min-width:190px; justify-content:center;">Message Kitchen Concierge ➔</a>
             <a href="tel:+918511839668" class="btn btn-secondary btn-sm">Call Kitchen</a>
           </div>
         </div>`;
       tokenResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (err) {
-      tokenResult.innerHTML = `<div class="order-pipeline-card" style="padding:20px; color:var(--color-error);">Could not verify token right now (${escapeHtml(err.message)}). <a href="${waHref}" target="_blank" rel="noopener">Check via WhatsApp ➔</a></div>`;
+      tokenResult.innerHTML = `<div class="order-pipeline-card" style="padding:20px; color:var(--color-error);">Could not verify token right now (${escapeHtml(err.message)}).</div>`;
     }
   }
 
@@ -1493,6 +2016,5 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Render sticky bag bar on load if user has items in session bag
   renderStickyBagBar();
 });

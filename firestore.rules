@@ -283,7 +283,7 @@ service cloud.firestore {
 
     function orderRequiredFields() {
       return [
-        'id', 'orderType', 'customerName', 'customerEmail', 'customerPhone',
+        'id', 'userId', 'orderType', 'customerName', 'customerEmail', 'customerPhone',
         'normalizedPhone', 'address', 'pincode', 'items', 'itemSummary',
         'subtotal', 'discount', 'couponCode', 'total', 'advanceAmount',
         'paymentMethod', 'utr', 'hasProof', 'deliveryDate', 'deliverySlot',
@@ -294,7 +294,7 @@ service cloud.firestore {
 
     function orderUpdateAllowedFields() {
       return [
-        'id', 'orderType', 'customerName', 'customerEmail', 'customerPhone',
+        'id', 'userId', 'orderType', 'customerName', 'customerEmail', 'customerPhone',
         'normalizedPhone', 'address', 'pincode', 'items', 'itemSummary',
         'subtotal', 'discount', 'couponCode', 'total', 'advanceAmount',
         'paymentMethod', 'utr', 'hasProof', 'deliveryDate', 'deliverySlot',
@@ -308,6 +308,7 @@ service cloud.firestore {
       return hasRequiredFields(orderRequiredFields()) &&
         isValidOrderId(orderId) &&
         data.id == orderId &&
+        isValidString(data.userId, 10, 64) &&
         isValidOrderType(data.orderType) &&
         isValidString(data.customerName, 1, 120) &&
         isValidEmail(data.customerEmail) &&
@@ -339,7 +340,10 @@ service cloud.firestore {
     }
 
     function isValidOrderCreate(data, orderId) {
-      return hasOnlyAllowedFields(orderRequiredFields()) &&
+      return isAuthenticated() &&
+        data.userId == request.auth.uid &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        hasOnlyAllowedFields(orderRequiredFields()) &&
         isValidOrderCore(data, orderId) &&
         data.hasProof == true &&
         data.status == 'pending' &&
@@ -348,12 +352,19 @@ service cloud.firestore {
         data.updatedAt == request.time &&
         // Atomic batch integrity: enforce mandatory screenshot proof doc in the same batch
         existsAfter(/databases/$(database)/documents/order_proofs/$(orderId)) &&
-        // Atomic batch integrity: if TASTE39 coupon is used, require matching fresh 1-per-phone claim
+        // Surplus / Flash rescue rules: disallow TASTE39 and DROPATDOOR (mandatory delivery fee)
         (
-          data.couponCode.upper() != 'TASTE39' ||
+          data.orderType != 'flash' ||
           (
-            existsAfter(/databases/$(database)/documents/coupon_claims/$('TASTE39_' + data.normalizedPhone)) &&
-            getAfter(/databases/$(database)/documents/coupon_claims/$('TASTE39_' + data.normalizedPhone)).data.orderId == orderId
+            !(data.couponCode.upper() in ['TASTE39', 'DROPATDOOR'])
+          )
+        ) &&
+        // Atomic batch integrity: one-time coupon claims locked per verified account UID
+        (
+          !(data.couponCode.upper() in ['TASTE39', 'FIRSTTRY', 'DROPATDOOR']) ||
+          (
+            existsAfter(/databases/$(database)/documents/coupon_claims/$(request.auth.uid + '_' + data.couponCode.upper())) &&
+            getAfter(/databases/$(database)/documents/coupon_claims/$(request.auth.uid + '_' + data.couponCode.upper())).data.orderId == orderId
           )
         );
     }
@@ -425,20 +436,65 @@ service cloud.firestore {
         ]);
     }
 
-    // Validator for coupon_claims/{claimId} (create only; enforces 1-per-phone TASTE39)
+    // Validator for coupon_claims/{claimId} (create only; enforces 1-per-account claim for TASTE39, FIRSTTRY, DROPATDOOR)
     function isValidCouponClaimCreate(data, claimId) {
-      let allowed = ['coupon', 'orderId', 'createdAt'];
-      return hasOnlyAllowedFields(allowed) &&
+      let allowed = ['uid', 'coupon', 'orderId', 'createdAt'];
+      return isAuthenticated() &&
+        hasOnlyAllowedFields(allowed) &&
         hasRequiredFields(allowed) &&
-        isValidString(claimId, 18, 23) &&
-        claimId.matches('^TASTE39_[0-9]{10,15}$') &&
-        data.coupon == 'TASTE39' &&
+        isValidString(claimId, 15, 90) &&
+        data.uid == request.auth.uid &&
+        data.coupon in ['TASTE39', 'FIRSTTRY', 'DROPATDOOR'] &&
+        claimId == request.auth.uid + '_' + data.coupon &&
         isValidOrderId(data.orderId) &&
         data.createdAt == request.time &&
-        // Bind claim atomically to a backing order with matching TASTE39 coupon & phone
+        // Bind claim atomically to a backing order with matching coupon & user
         existsAfter(/databases/$(database)/documents/orders/$(data.orderId)) &&
-        getAfter(/databases/$(database)/documents/orders/$(data.orderId)).data.couponCode.upper() == 'TASTE39' &&
-        claimId == 'TASTE39_' + getAfter(/databases/$(database)/documents/orders/$(data.orderId)).data.normalizedPhone;
+        getAfter(/databases/$(database)/documents/orders/$(data.orderId)).data.couponCode.upper() == data.coupon &&
+        getAfter(/databases/$(database)/documents/orders/$(data.orderId)).data.userId == request.auth.uid;
+    }
+
+    // Validators for Customer Profiles (users/{uid}) and Pre-OTP Email Duplicate Registry
+    function customerProfileFields() {
+      return [
+        'uid', 'fullName', 'email', 'phone', 'normalizedPhone',
+        'address', 'pincode', 'usedCoupons', 'emailVerified', 'createdAt', 'updatedAt'
+      ];
+    }
+
+    function isValidCustomerCreate(data, uid) {
+      return isOwner(uid) &&
+        hasOnlyAllowedFields(customerProfileFields()) &&
+        hasRequiredFields(customerProfileFields()) &&
+        data.uid == uid &&
+        isValidString(data.fullName, 1, 120) &&
+        isValidEmail(data.email) &&
+        isValidString(data.phone, 8, 24) &&
+        isValidNormalizedPhone(data.normalizedPhone) &&
+        isValidString(data.address, 3, 500) &&
+        isValidString(data.pincode, 6, 12) &&
+        data.usedCoupons is list &&
+        data.usedCoupons.size() == 0 &&
+        data.emailVerified == true &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidCustomerUpdate(data, prevData, uid) {
+      return isOwner(uid) &&
+        hasOnlyAllowedFields(customerProfileFields()) &&
+        hasRequiredFields(customerProfileFields()) &&
+        areImmutableFieldsUnchanged(['uid', 'email', 'emailVerified', 'createdAt']) &&
+        isValidString(data.fullName, 1, 120) &&
+        isValidString(data.phone, 8, 24) &&
+        isValidNormalizedPhone(data.normalizedPhone) &&
+        isValidString(data.address, 3, 500) &&
+        isValidString(data.pincode, 6, 12) &&
+        data.usedCoupons is list &&
+        data.usedCoupons.size() >= prevData.usedCoupons.size() &&
+        data.usedCoupons.size() <= 10 &&
+        data.usedCoupons.hasAll(prevData.usedCoupons) &&
+        data.updatedAt == request.time;
     }
 
     // Shared core schema validator for consultations/{consultationId} (used on both create & update)
@@ -533,6 +589,29 @@ service cloud.firestore {
       allow get: if isOwner(uid);
       allow list: if false;
       allow create, update, delete: if false;
+    }
+
+    // 0b. Customer Account Profiles (authenticated owner read/update, Admin directory export)
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidCustomerCreate(request.resource.data, uid);
+      allow update: if isValidCustomerUpdate(request.resource.data, resource.data, uid);
+      allow delete: if isAdmin();
+    }
+
+    // 0c. Pre-OTP Duplicate Email Registry (strict single-doc `get` only; `list` denied to block scraping)
+    match /email_registry/{emailHash} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAuthenticated() &&
+        emailHash.matches('^[a-f0-9]{64}$') &&
+        hasOnlyAllowedFields(['uid', 'exists', 'createdAt']) &&
+        hasRequiredFields(['uid', 'exists', 'createdAt']) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.exists == true &&
+        request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
     }
 
     // 1. Private Full Orders (contains customer PII; public checkout create, Admin-only operations)

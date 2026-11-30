@@ -5396,3 +5396,205 @@ dialog.order-dialog::backdrop {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   Account Button, Full-Page Checkout & Surplus Preview UI (v5.4.0)
+   ========================================================================== */
+.nav-account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-plum-royal);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-gold);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-account-btn:hover {
+  background: var(--color-surface-subtle);
+  border-color: var(--color-plum-royal);
+}
+
+.nav-account-btn.is-signed-in {
+  background: var(--color-plum-royal);
+  color: #FAF8F5;
+  border-color: var(--color-plum-royal);
+}
+
+.checkout-sticky-rate-bar {
+  position: sticky;
+  top: 72px;
+  z-index: 45;
+  background: var(--color-plum-deep);
+  color: #FAF8F5;
+  border-bottom: 2px solid var(--color-gold-champagne);
+  box-shadow: 0 8px 22px -6px rgba(36, 14, 43, 0.28);
+}
+
+.checkout-sticky-rate-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.checkout-page-shell {
+  max-width: 1200px;
+  margin: 24px auto 64px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1.18fr 0.92fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.checkout-section-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-gold);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow-subtle);
+  margin-bottom: 18px;
+}
+
+.checkout-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.checkout-inline-rate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-plum-royal);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-gold);
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.checkout-review-sticky {
+  position: sticky;
+  top: 138px;
+}
+
+.review-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.review-item-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border-gold);
+  background: #FFF;
+}
+
+.coupon-chip-btn {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-gold);
+  background: #FFFFFF;
+  color: var(--color-plum-royal);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.coupon-chip-btn:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+  border-color: var(--color-plum-royal);
+}
+
+.coupon-chip-btn.is-active {
+  background: var(--color-plum-royal);
+  color: #FAF8F5;
+  border-color: var(--color-plum-royal);
+}
+
+.coupon-chip-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.auth-tabs-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  background: var(--color-surface-subtle);
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.auth-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.auth-tab-btn.active {
+  background: var(--color-surface);
+  color: var(--color-plum-royal);
+  box-shadow: 0 2px 6px rgba(55, 26, 64, 0.08);
+}
+
+@media (max-width: 900px) {
+  .checkout-sticky-rate-bar {
+    top: 64px;
+  }
+  .checkout-page-shell {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 0 14px;
+    margin-top: 16px;
+  }
+  .checkout-section-card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .checkout-review-sticky {
+    position: static;
+  }
+  .nav-account-btn {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+  }
+}

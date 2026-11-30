@@ -22,11 +22,14 @@ import {
   onSnapshot,
   writeBatch,
   serverTimestamp,
-  increment
+  increment,
+  arrayUnion
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import {
   getAuth,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
@@ -205,9 +208,208 @@ async function notifyEmailRelay(endpointPath, payload) {
 }
 
 // ============================================================================
+// Customer Accounts, Pre-OTP Duplicate Check, Email OTP & Profile Persistence
+// ============================================================================
+async function sha256Hex(raw) {
+  const normalized = String(raw || "").trim().toLowerCase();
+  const buf = new TextEncoder().encode(normalized);
+  const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function getRelayBaseUrl() {
+  return (cfg.emailRelayUrl || "").trim().replace(/\/$/, "");
+}
+
+async function callRelayStrict(endpointPath, payload) {
+  const baseUrl = getRelayBaseUrl();
+  if (!baseUrl) {
+    throw new Error("Email OTP relay (emailRelayUrl) is not connected yet in firebase-config.js.");
+  }
+  const res = await fetch(`${baseUrl}${endpointPath}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  let data = {};
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || `Email service returned ${res.status}`);
+  }
+  return data;
+}
+
+async function checkEmailExists(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!isValidEmail(clean)) throw new Error("Please enter a valid email address.");
+  if (!cloudReady || !db) return false;
+  const emailHash = await sha256Hex(clean);
+  const snap = await getDoc(doc(db, "email_registry", emailHash));
+  return snap.exists();
+}
+
+async function sendSignupOtp(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!isValidEmail(clean)) throw new Error("Please enter a valid email address.");
+  return callRelayStrict("/api/send-otp", { email: clean });
+}
+
+async function verifySignupOtp(email, code, challenge) {
+  const clean = String(email || "").trim().toLowerCase();
+  return callRelayStrict("/api/verify-otp", { email: clean, code: String(code || "").trim(), challenge });
+}
+
+async function registerCustomerAccount({ fullName, email, password, phone, address, pincode, otpCode, otpChallenge }) {
+  if (!cloudReady || !auth || !db) throw new Error("Cloud service is unavailable right now.");
+
+  const cleanName = String(fullName || "").trim().slice(0, 120);
+  const cleanEmail = String(email || "").trim().toLowerCase().slice(0, 160);
+  const cleanPhone = String(phone || "").trim().slice(0, 24);
+  const normPhone = normalizeIndianPhone(cleanPhone);
+  const cleanAddr = String(address || "").trim().slice(0, 500);
+  const cleanPin = String(pincode || "").replace(/\D/g, "").slice(0, 6);
+
+  if (!cleanName) throw new Error("Please enter your full name.");
+  if (!isValidEmail(cleanEmail)) throw new Error("Please enter a valid email address.");
+  if (!password || String(password).length < 6) throw new Error("Please choose a password of at least 6 characters.");
+  if (normPhone.length < 10) throw new Error("Please enter a valid 10-digit WhatsApp mobile number.");
+  if (!/^\d{6}$/.test(cleanPin) || !cleanPin.startsWith("60")) throw new Error("Please enter a valid 6-digit Chennai pincode starting with 60.");
+  if (cleanAddr.length < 3) throw new Error("Please enter your Chennai delivery address.");
+
+  // Check duplicate BEFORE consuming OTP / creating user
+  const exists = await checkEmailExists(cleanEmail);
+  if (exists) {
+    const dupErr = new Error("An account already exists with this email address.");
+    dupErr.code = "EMAIL_EXISTS";
+    throw dupErr;
+  }
+
+  // Verify 4-digit OTP issued by auth@yourhuckleberry.in
+  await verifySignupOtp(cleanEmail, otpCode, otpChallenge);
+
+  let cred;
+  try {
+    cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+  } catch (err) {
+    if (err && err.code === "auth/email-already-in-use") {
+      const dupErr = new Error("An account already exists with this email address.");
+      dupErr.code = "EMAIL_EXISTS";
+      throw dupErr;
+    }
+    throw err;
+  }
+
+  const uid = cred.user.uid;
+  const emailHash = await sha256Hex(cleanEmail);
+  const now = serverTimestamp();
+
+  const profileData = {
+    uid,
+    fullName: cleanName,
+    email: cleanEmail,
+    phone: cleanPhone,
+    normalizedPhone: normPhone,
+    address: cleanAddr,
+    pincode: cleanPin,
+    usedCoupons: [],
+    emailVerified: true,
+    createdAt: now,
+    updatedAt: now
+  };
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, "users", uid), profileData);
+  batch.set(doc(db, "email_registry", emailHash), { uid, exists: true, createdAt: now });
+  await batch.commit();
+
+  return {
+    user: cred.user,
+    profile: { ...profileData, createdAt: null, updatedAt: null }
+  };
+}
+
+async function signInCustomer(email, password) {
+  if (!cloudReady || !auth || !db) throw new Error("Cloud service is unavailable right now.");
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+  const profile = await getCustomerProfile(cred.user.uid);
+  return { user: cred.user, profile };
+}
+
+async function sendCustomerPasswordRecovery(email) {
+  if (!cloudReady || !auth) throw new Error("Cloud service is unavailable right now.");
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  if (!isValidEmail(cleanEmail)) throw new Error("Please enter a valid registered email address.");
+  await sendPasswordResetEmail(auth, cleanEmail);
+  // Also send branded reminder from auth@yourhuckleberry.in via Worker if configured (non-blocking)
+  notifyEmailRelay("/api/notify-recovery", { email: cleanEmail });
+  return { ok: true };
+}
+
+async function getCustomerProfile(uid) {
+  if (!cloudReady || !db || !uid) return null;
+  try {
+    const snap = await getDoc(doc(db, "users", uid));
+    return snap.exists() ? snap.data() : null;
+  } catch (err) {
+    console.warn("[HuckleberryCloud] Profile fetch warning:", err.code);
+    return null;
+  }
+}
+
+async function updateCustomerProfile({ fullName, phone, address, pincode }) {
+  if (!cloudReady || !auth || !db || !auth.currentUser) {
+    throw new Error("Please sign in to update your profile.");
+  }
+  const uid = auth.currentUser.uid;
+  const cleanName = String(fullName || "").trim().slice(0, 120);
+  const cleanPhone = String(phone || "").trim().slice(0, 24);
+  const normPhone = normalizeIndianPhone(cleanPhone);
+  const cleanAddr = String(address || "").trim().slice(0, 500);
+  const cleanPin = String(pincode || "").replace(/\D/g, "").slice(0, 6);
+
+  if (!cleanName || normPhone.length < 10 || cleanAddr.length < 3 || !/^\d{6}$/.test(cleanPin) || !cleanPin.startsWith("60")) {
+    throw new Error("Please enter valid name, 10-digit WhatsApp number, Chennai pincode, and address.");
+  }
+
+  await updateDoc(doc(db, "users", uid), {
+    fullName: cleanName,
+    phone: cleanPhone,
+    normalizedPhone: normPhone,
+    address: cleanAddr,
+    pincode: cleanPin,
+    updatedAt: serverTimestamp()
+  });
+  return getCustomerProfile(uid);
+}
+
+function getCurrentCustomerUser() {
+  return auth ? auth.currentUser : null;
+}
+
+function onCustomerAuthChange(cb) {
+  if (!cloudReady || !auth) {
+    cb(null, null);
+    return () => {};
+  }
+  return onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      cb(null, null);
+      return;
+    }
+    const profile = await getCustomerProfile(user.uid);
+    cb(user, profile);
+  });
+}
+
+// ============================================================================
 // Customer Storefront Cloud Operations
 // ============================================================================
 async function submitOrder({ order, proofDataUrl }) {
+  if (!cloudReady || !auth || !db || !auth.currentUser) {
+    throw new Error("Please sign in or create your Huckleberry account before placing an order.");
+  }
+  const uid = auth.currentUser.uid;
   const token = order.id || generateOrderToken();
   const normalizedPhone = normalizeIndianPhone(order.customerPhone);
   const couponCode = String(order.couponCode || "").trim().toUpperCase();
@@ -219,8 +421,18 @@ async function submitOrder({ order, proofDataUrl }) {
     throw new Error("Mandatory UPI payment screenshot is missing.");
   }
 
+  const sanitizedItems = Array.isArray(order.items) && order.items.length
+    ? order.items.slice(0, 20).map((it) => ({
+        name: String(it.name || it.title || "Atelier Creation").slice(0, 140),
+        qty: Math.max(1, Number(it.qty || 1)),
+        price: Math.max(0, Number(it.price || 0)),
+        image: String(it.image || "").slice(0, 300)
+      }))
+    : [{ name: String(order.itemSummary || "Atelier Creation").slice(0, 140), qty: 1, price: Number(order.total || 0), image: "" }];
+
   const sanitizedOrder = {
     id: token,
+    userId: uid,
     orderType: order.orderType || "custom",
     customerName: String(order.customerName).trim().slice(0, 120),
     customerEmail: String(order.customerEmail).trim().toLowerCase().slice(0, 160),
@@ -228,7 +440,7 @@ async function submitOrder({ order, proofDataUrl }) {
     normalizedPhone: normalizedPhone.slice(0, 15),
     address: String(order.address || "").trim().slice(0, 500),
     pincode: String(order.pincode || "").trim().slice(0, 12),
-    items: Array.isArray(order.items) ? order.items.slice(0, 20) : [{ name: String(order.itemSummary || "Atelier Creation").slice(0, 140), qty: 1, price: Number(order.total || 0) }],
+    items: sanitizedItems,
     itemSummary: String(order.itemSummary || "Atelier Order").trim().slice(0, 300),
     subtotal: Math.max(0, Number(order.subtotal ?? order.total ?? 0)),
     discount: Math.max(0, Number(order.discount ?? 0)),
@@ -248,52 +460,55 @@ async function submitOrder({ order, proofDataUrl }) {
     statusLabel: "Payment Audit Required"
   };
 
-  if (cloudReady && db) {
-    const batch = writeBatch(db);
-    const now = serverTimestamp();
+  const batch = writeBatch(db);
+  const now = serverTimestamp();
 
-    batch.set(doc(db, "orders", token), {
-      ...sanitizedOrder,
-      createdAt: now,
-      updatedAt: now
-    });
+  batch.set(doc(db, "orders", token), {
+    ...sanitizedOrder,
+    createdAt: now,
+    updatedAt: now
+  });
 
-    batch.set(doc(db, "order_proofs", token), {
+  batch.set(doc(db, "order_proofs", token), {
+    orderId: token,
+    proofDataUrl,
+    utr: sanitizedOrder.utr,
+    createdAt: now
+  });
+
+  batch.set(doc(db, "order_tracking", token), {
+    token,
+    itemSummary: sanitizedOrder.itemSummary,
+    orderType: sanitizedOrder.orderType,
+    deliveryDate: sanitizedOrder.deliveryDate,
+    deliverySlot: sanitizedOrder.deliverySlot,
+    status: "pending",
+    statusLabel: "Payment Audit Required",
+    createdAt: now,
+    updatedAt: now
+  });
+
+  if (["TASTE39", "FIRSTTRY", "DROPATDOOR"].includes(couponCode)) {
+    const claimId = `${uid}_${couponCode}`;
+    batch.set(doc(db, "coupon_claims", claimId), {
+      uid,
+      coupon: couponCode,
       orderId: token,
-      proofDataUrl,
-      utr: sanitizedOrder.utr,
       createdAt: now
     });
-
-    batch.set(doc(db, "order_tracking", token), {
-      token,
-      itemSummary: sanitizedOrder.itemSummary,
-      orderType: sanitizedOrder.orderType,
-      deliveryDate: sanitizedOrder.deliveryDate,
-      deliverySlot: sanitizedOrder.deliverySlot,
-      status: "pending",
-      statusLabel: "Payment Audit Required",
-      createdAt: now,
+    batch.update(doc(db, "users", uid), {
+      usedCoupons: arrayUnion(couponCode),
       updatedAt: now
     });
+  }
 
-    if (couponCode === "TASTE39") {
-      const claimId = `TASTE39_${sanitizedOrder.normalizedPhone}`;
-      batch.set(doc(db, "coupon_claims", claimId), {
-        coupon: "TASTE39",
-        orderId: token,
-        createdAt: now
-      });
+  try {
+    await batch.commit();
+  } catch (err) {
+    if (["TASTE39", "FIRSTTRY", "DROPATDOOR"].includes(couponCode) && err && (err.code === "permission-denied" || String(err.message).includes("permission"))) {
+      throw new Error(`Coupon ${couponCode} has already been redeemed on your account. Each account can claim one-time offers once.`);
     }
-
-    try {
-      await batch.commit();
-    } catch (err) {
-      if (couponCode === "TASTE39" && err && (err.code === "permission-denied" || String(err.message).includes("permission"))) {
-        throw new Error("Coupon TASTE39 has already been redeemed for this phone number. Each Chennai buyer can redeem the ₹39 Trial Hook once!");
-      }
-      throw err;
-    }
+    throw err;
   }
 
   // Trigger automated email receipt + instant kitchen alert (non-blocking)
@@ -602,6 +817,19 @@ async function removeFlashItem(itemId) {
   await deleteDoc(doc(db, "flash_items", itemId));
 }
 
+function subscribeUsers(callback, onError) {
+  if (!cloudReady || !db) return () => {};
+  const q = query(collection(db, "users"), orderBy("createdAt", "desc"), limit(500));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => onError && onError(err)
+  );
+}
+
 // ============================================================================
 // Expose Global API & Emit Ready Event
 // ============================================================================
@@ -612,6 +840,19 @@ window.HuckleberryCloud = {
   isValidEmail,
   compressImageToDataUrl,
   trackPixelEvent,
+  // Customer Auth & Profile
+  checkEmailExists,
+  sendSignupOtp,
+  verifySignupOtp,
+  registerCustomerAccount,
+  signInCustomer,
+  sendCustomerPasswordRecovery,
+  getCustomerProfile,
+  updateCustomerProfile,
+  getCurrentCustomerUser,
+  onCustomerAuthChange,
+  signOutCustomer: signOutAdmin,
+  // Orders, Tracker, Consultations, Flash
   submitOrder,
   lookupOrderTracking,
   submitConsultation,
@@ -622,6 +863,7 @@ window.HuckleberryCloud = {
   signOutAdmin,
   checkIsAdmin,
   subscribeOrders,
+  subscribeUsers,
   getOrderProof,
   updateOrderStatus,
   subscribeConsultations,
