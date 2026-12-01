@@ -3,10 +3,11 @@
  *
  * Keeps RESEND_API_KEY 100% server-side. Sends:
  *  - POST /api/notify-order        -> Customer receipt (orders@) + Kitchen alert (corporate@)
+ *  - POST /api/notify-status       -> Customer live status update (orders@) when Admin advances an order
  *  - POST /api/notify-consultation -> Customer confirmation (orders@) + Chef Ridha alert (corporate@)
- *  - POST /api/send-otp            -> 4-digit verification code (auth@) + signed stateless token
+ *  - POST /api/send-otp            -> 4-digit verification code (orders@) + signed stateless token
  *  - POST /api/verify-otp          -> Verifies 4-digit code against signed token
- *  - POST /api/notify-recovery     -> Branded password/login recovery notice (auth@)
+ *  - POST /api/notify-recovery     -> Branded password/login recovery notice (orders@)
  */
 
 function corsHeaders(origin, allowedOrigin) {
@@ -90,7 +91,7 @@ export default {
     }
 
     const ordersFrom = env.ORDERS_FROM || "Your Huckleberry Orders <orders@yourhuckleberry.in>";
-    const authFrom = env.AUTH_FROM || "Your Huckleberry Auth <auth@yourhuckleberry.in>";
+    const authFrom = env.AUTH_FROM || "Your Huckleberry <orders@yourhuckleberry.in>";
     const kitchenTo = env.KITCHEN_ALERT_TO || "corporate@yourhuckleberry.in";
 
     try {
@@ -164,6 +165,68 @@ export default {
         return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
       }
 
+      // 1b. Live Order Status Progress Update (triggered from admin.html)
+      if (url.pathname === "/api/notify-status") {
+        const { token, customerName, customerEmail, itemSummary, status, deliveryDate, deliverySlot } = body;
+        const STATUS_COPY = {
+          baking: {
+            subject: `Payment Verified & Baking Started #${esc(token)} — Your Huckleberry`,
+            heading: "Your Payment Is Verified — Baking Has Begun!",
+            body: "Chef Ridha's kitchen has verified your UPI payment and started freshly preparing your 100% Pure Veg Eggless creation."
+          },
+          delivery: {
+            subject: `Out for Delivery #${esc(token)} — Your Huckleberry Chennai`,
+            heading: "Your Creation Is On Its Way!",
+            body: "Your order has left our Nungambakkam kitchen in zero-melt cold packaging and is heading to your Chennai address."
+          },
+          delivered: {
+            subject: `Order Delivered #${esc(token)} — Enjoy Your Huckleberry!`,
+            heading: "Delivered — Made to Be Savoured Slowly",
+            body: "We hope your celebration is unforgettable! Keep chilled at 4°C–8°C and bring to room temperature 15 minutes before slicing."
+          },
+          cancelled: {
+            subject: `Order Update #${esc(token)} — Your Huckleberry Chennai`,
+            heading: "Order Status Update",
+            body: "Your order has been marked cancelled. If you have any questions or need to reschedule your slot, reply directly to this email or WhatsApp us at +91 85118 39668."
+          }
+        };
+        const copy = STATUS_COPY[status];
+        if (!token || !customerEmail || !copy) {
+          return new Response(JSON.stringify({ ok: false, error: "Invalid status notification payload" }), { status: 400, headers });
+        }
+        const trackUrl = `https://yourhuckleberry.in/pipeline.html?token=${encodeURIComponent(token)}`;
+        await sendResendEmail(env, {
+          from: ordersFrom,
+          to: customerEmail,
+          replyTo: kitchenTo,
+          subject: copy.subject,
+          html: `
+            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #2D1820; border: 1px solid #EFE4D8; border-radius: 14px; overflow: hidden;">
+              <div style="background: #3E1929; color: #FAF7F2; padding: 22px 24px;">
+                <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E2C088;">Your Huckleberry • Nungambakkam, Chennai</div>
+                <h1 style="margin: 6px 0 0; font-size: 19px;">${copy.heading}</h1>
+              </div>
+              <div style="padding: 22px 24px; background: #FFFFFF;">
+                <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.6;">Hi ${esc(customerName || "there")},</p>
+                <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6;">${copy.body}</p>
+                <div style="background: #FAF7F2; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px;">
+                  <div><strong>Order Token:</strong> #${esc(token)}</div>
+                  ${itemSummary ? `<div><strong>Selection:</strong> ${esc(itemSummary)}</div>` : ""}
+                  ${deliveryDate ? `<div><strong>Slot:</strong> ${esc(deliveryDate)} ${deliverySlot ? `• ${esc(deliverySlot)}` : ""}</div>` : ""}
+                </div>
+                <p style="text-align: center; margin: 18px 0;">
+                  <a href="${trackUrl}" style="background: #3E1929; color: #FFFFFF; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">View Live Order Tracker ➔</a>
+                </p>
+                <p style="font-size: 12px; color: #6B5C61; margin-top: 16px;">
+                  Your Huckleberry • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
+                  WhatsApp Concierge: +91 85118 39668
+                </p>
+              </div>
+            </div>`
+        });
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+      }
+
       // 2. Wedding & Milestone Consultation Alert
       if (url.pathname === "/api/notify-consultation") {
         const { name, phone, email, eventDate, guestCount, preferredCallSlot, notes, photoCount } = body;
@@ -207,7 +270,7 @@ export default {
         return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
       }
 
-      // 3. Stateless 4-Digit Email OTP (auth@yourhuckleberry.in)
+      // 3. Stateless 4-Digit Email OTP (orders@yourhuckleberry.in)
       if (url.pathname === "/api/send-otp") {
         const email = String(body.email || "").trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -253,7 +316,7 @@ export default {
         return new Response(JSON.stringify({ ok: true, verified: true }), { status: 200, headers });
       }
 
-      // 4. Registered Customer Password / Login Recovery Reminder (auth@yourhuckleberry.in)
+      // 4. Registered Customer Password / Login Recovery Reminder (orders@yourhuckleberry.in)
       if (url.pathname === "/api/notify-recovery") {
         const email = String(body.email || "").trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

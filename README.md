@@ -343,7 +343,21 @@ _Dispatched via yourhuckleberry.in (@huckleberry.inn)_
 14. **Universal UPI Checkout, `TASTE39` Trial Hook & Zero-Waste Storefront (`app.js`, `index.html`, `collection.html`)**:
    - Unified Festive Hampers (with Plum Cake 500g/1kg picker), Everyday Desserts, ₹39 Trial Cake Magnet (`TASTE39` with atomic 1-per-phone Firestore claim lock), and 7:00–7:30 PM Zero-Waste Flash Deals into a direct UPI QR + compressed screenshot checkout flow.
 15. **Cloudflare Worker Email Relay (`worker/email-relay.js`) & Technical SEO/AI Pack (`robots.txt`, `sitemap.xml`, `llms.txt`, `policies.html`)**:
-   - Added zero-cost server-side Resend relay for `orders@`, `auth@`, and `corporate@yourhuckleberry.in`, complete JSON-LD structured data (`Bakery`, `ItemList`, `FAQPage`), Meta Pixel auto-loader, and store refund/privacy policy page.
+   - Added zero-cost server-side Resend relay using `orders@yourhuckleberry.in` (customer receipts, live order status progress via `/api/notify-status`, 4-digit Email OTPs via `/api/send-otp`, and account recovery via `/api/notify-recovery`) + `corporate@yourhuckleberry.in` (instant kitchen & consultation alerts), complete JSON-LD structured data (`Bakery`, `ItemList`, `FAQPage`), Meta Pixel auto-loader, and store refund/privacy policy page.
+16. **Batch 1 Full-Page Checkout, Verified Account OTP & Coupon Gating (`checkout.html`, `app.js`, `firebase-service.js`, `firestore.rules`)**:
+   - Added dedicated full-page `checkout.html`, `PricingEngine`, 7 PM Surplus countdown, verified customer accounts with 4-digit Email OTP signup & password recovery, and 1-time-per-account coupon locks (`TASTE39`, `FIRSTTRY`, `DROPATDOOR`).
+17. **Custom Domain Email & Anti-Spam DNS Shield (`yourhuckleberry.in` — Dec 1, 2026)**:
+   - Verified `yourhuckleberry.in` on **Zoho Mail India** (`mailadmin.zoho.in`) with primary mailbox `orders@yourhuckleberry.in` and free aliases `corporate@yourhuckleberry.in` and `hello@yourhuckleberry.in`.
+   - Configured and verified all BigRock DNS email authentication locks across 16/16 authoritative nameservers: MX (`mx.zoho.in`, `mx2.zoho.in`, `mx3.zoho.in`), SPF (`v=spf1 include:zoho.in ~all`), DKIM (`zmail._domainkey`), and DMARC (`_dmarc`).
+   - Removed temporary HTML verification artifact (`zohoverify/`) after CNAME verification succeeded.
+
+### Live Email & Automation Rollout Status
+| Phase | Scope | Status |
+| :--- | :--- | :--- |
+| **Phase 1** | Website UI/UX, full-page `checkout.html`, OTP auth code, GitHub Pages (`yourhuckleberry.in`), HTTPS, Firebase Firestore (`your-huckleberry`), Admin (`admin.html`) | ✅ **LIVE** |
+| **Phase 2** | Zoho Mail India (`orders@`, `corporate@`, `hello@`) + BigRock MX / SPF / DKIM / DMARC anti-spam records (16/16 verified) | ✅ **LIVE** |
+| **Phase 3** | Resend domain verification + Cloudflare Worker (`worker/email-relay.js`) deploy + paste Worker URL into `emailRelayUrl` in `firebase-config.js` *(unlocks live Email OTP signup, Order Booked receipts, Consultations & Order Status updates!)* | ⏳ **NEXT** |
+| **Phase 4** | Separate **private** GitHub repo running daily 50/day corporate pitching via Ridha's Gmail SMTP App Password (`Reply-To: corporate@yourhuckleberry.in`) | ⏳ **PLANNED** |
 
 ---
 

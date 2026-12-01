@@ -185,7 +185,7 @@ function compressImageToDataUrl(file, maxDim = 960, quality = 0.72, maxChars = 3
 }
 
 // ============================================================================
-// Optional Cloudflare Email Relay (orders@, auth@, corporate@)
+// Optional Cloudflare Email Relay (orders@ & corporate@)
 // ============================================================================
 async function notifyEmailRelay(endpointPath, payload) {
   const baseUrl = (cfg.emailRelayUrl || "").trim().replace(/\/$/, "");
@@ -747,6 +747,29 @@ async function updateOrderStatus(orderId, newStatus, extra = {}) {
   }
 
   await batch.commit();
+
+  // Trigger non-blocking customer status progress email if Email Relay is active
+  if ((cfg.emailRelayUrl || "").trim() && ["baking", "delivery", "delivered", "cancelled"].includes(newStatus)) {
+    try {
+      const orderSnap = await getDoc(doc(db, "orders", orderId));
+      if (orderSnap.exists()) {
+        const ord = orderSnap.data();
+        if (ord.customerEmail && isValidEmail(ord.customerEmail)) {
+          notifyEmailRelay("/api/notify-status", {
+            token: ord.token || orderId,
+            customerName: ord.customerName || "",
+            customerEmail: ord.customerEmail,
+            itemSummary: ord.itemSummary || "",
+            status: newStatus,
+            deliveryDate: ord.deliveryDate || "",
+            deliverySlot: ord.deliverySlot || ""
+          });
+        }
+      }
+    } catch (err) {
+      console.warn("[HuckleberryCloud] Status email lookup skipped:", err);
+    }
+  }
 }
 
 function subscribeConsultations(callback, onError) {

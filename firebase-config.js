@@ -5,7 +5,7 @@
  * 1. Paste your Firebase Web App config values below (Firebase Console -> Project Settings -> Your apps -> Web).
  *    Note: Firebase Web config keys are safe to expose publicly; all access is strictly enforced by `firestore.rules` + Firebase Auth.
  * 2. Optional: Paste your deployed Cloudflare Worker URL into `emailRelayUrl` to enable automatic
- *    `orders@yourhuckleberry.in` receipts, `auth@` OTPs, and instant `corporate@` alerts to Ridha's phone.
+ *    `orders@yourhuckleberry.in` receipts, status updates, 4-digit OTPs, and instant `corporate@` alerts to Ridha's phone.
  * 3. Optional: Paste your Meta Pixel ID into `metaPixelId` once Ridha completes Meta Partner access.
  */
 
