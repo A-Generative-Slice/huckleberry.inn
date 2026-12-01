@@ -472,7 +472,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div id="acc-dup-alert" style="display:none; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:12px; padding:14px; margin-top:10px;">
               <div style="font-weight:700; color:#991B1B; font-size:0.88rem; margin-bottom:4px;">Account Already Registered</div>
               <p style="font-size:0.8rem; color:#7F1D1D; margin:0 0 10px;">
-                An account with <strong id="acc-dup-email-label"></strong> already exists. Duplicate registration is blocked—please sign in or reset your password via <strong>auth@yourhuckleberry.in</strong>.
+                An account with <strong id="acc-dup-email-label"></strong> already exists. Duplicate registration is blocked—please sign in or reset your password via <strong>orders@yourhuckleberry.in</strong>.
               </p>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" id="acc-btn-dup-forgot" class="btn btn-primary btn-sm">Forgot Password? Send Email Reset</button>
@@ -483,7 +483,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <!-- Step 2: 4-Digit Email OTP Input -->
             <div id="acc-signup-step2" style="display:none; background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:14px; margin-top:10px;">
               <div style="font-weight:700; color:var(--color-plum-royal); font-size:0.9rem; margin-bottom:4px;">Enter 4-Digit Verification Code</div>
-              <p style="font-size:0.8rem; color:var(--color-text-muted); margin:0 0 10px;">Sent via <strong>auth@yourhuckleberry.in</strong> to <strong id="su-otp-email-lbl"></strong>.</p>
+              <p style="font-size:0.8rem; color:var(--color-text-muted); margin:0 0 10px;">Sent via <strong>orders@yourhuckleberry.in</strong> to <strong id="su-otp-email-lbl"></strong>.</p>
               <input type="text" id="su-otp-code" maxlength="4" inputmode="numeric" placeholder="4-digit code" style="width:100%; text-align:center; letter-spacing:8px; font-size:1.35rem; font-weight:800; padding:10px; border:1px solid #D5C9BF; border-radius:8px; background:#FFF; margin-bottom:10px;" />
               <div style="display:flex; gap:8px;">
                 <button type="button" id="su-btn-verify-create" class="btn btn-primary" style="flex:1; justify-content:center;">Verify &amp; Activate Account ➔</button>
@@ -504,7 +504,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <button type="button" id="si-btn-submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;">Sign In to Your Account ➔</button>
             <div style="text-align:center;">
-              <button type="button" id="si-btn-forgot" style="background:none; border:none; color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:700; text-decoration:underline; cursor:pointer;">Forgot Password? Send Reset Email via auth@yourhuckleberry.in</button>
+              <button type="button" id="si-btn-forgot" style="background:none; border:none; color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:700; text-decoration:underline; cursor:pointer;">Forgot Password? Send Reset Email via orders@yourhuckleberry.in</button>
             </div>
           </div>
 
@@ -629,7 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        btn.textContent = "Sending OTP via auth@yourhuckleberry.in...";
+        btn.textContent = "Sending OTP via orders@yourhuckleberry.in...";
         const res = await cloud.sendSignupOtp(email);
         activeChallenge = res.challenge || "";
         dlg.querySelector("#acc-signup-step1").style.display = "none";
@@ -656,7 +656,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!cloud) return;
       try {
         await cloud.sendCustomerPasswordRecovery(email);
-        setAuthMsg(`✓ Password reset & login recovery email sent to ${email} via auth@yourhuckleberry.in!`, true);
+        setAuthMsg(`✓ Password reset & login recovery email sent to ${email} via orders@yourhuckleberry.in!`, true);
       } catch (err) {
         setAuthMsg("⚠️ " + (err.message || "Could not send recovery email."));
       }
@@ -747,7 +747,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       try {
         await cloud.sendCustomerPasswordRecovery(email);
-        setAuthMsg(`✓ Password reset link sent to ${email} via auth@yourhuckleberry.in!`, true);
+        setAuthMsg(`✓ Password reset link sent to ${email} via orders@yourhuckleberry.in!`, true);
       } catch (err) {
         setAuthMsg("⚠️ " + (err.message || "Could not send password recovery email."));
       }

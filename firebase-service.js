@@ -284,7 +284,7 @@ async function registerCustomerAccount({ fullName, email, password, phone, addre
     throw dupErr;
   }
 
-  // Verify 4-digit OTP issued by auth@yourhuckleberry.in
+  // Verify 4-digit OTP issued by orders@yourhuckleberry.in
   await verifySignupOtp(cleanEmail, otpCode, otpChallenge);
 
   let cred;
@@ -341,7 +341,7 @@ async function sendCustomerPasswordRecovery(email) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   if (!isValidEmail(cleanEmail)) throw new Error("Please enter a valid registered email address.");
   await sendPasswordResetEmail(auth, cleanEmail);
-  // Also send branded reminder from auth@yourhuckleberry.in via Worker if configured (non-blocking)
+  // Also send branded reminder from orders@yourhuckleberry.in via Worker if configured (non-blocking)
   notifyEmailRelay("/api/notify-recovery", { email: cleanEmail });
   return { ok: true };
 }
