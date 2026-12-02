@@ -34,30 +34,33 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="stylesheet" href="style.css?v=5.4.0" />
+  <link rel="stylesheet" href="atelier-theme.css?v=8.1.0" />
 </head>
 <body>
-  <!-- Main Navigation Bar -->
+  <div class="yh-scroll-progress" aria-hidden="true"></div>
+
+  <!-- Minimalist Sticky Header -->
   <header class="site-navbar">
     <div class="navbar-inner">
       <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Crest" class="brand-arch-logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="" class="yh-brand-arch-mark" />
         <div class="brand-meta">
           <span class="brand-name">Your Huckleberry</span>
-          <span class="brand-locale">@huckleberry.inn • Chennai</span>
+          <span class="brand-locale">Nungambakkam • Chennai</span>
         </div>
       </a>
       <nav aria-label="Main Navigation">
         <ul class="nav-menu">
           <li><a href="index.html">Home</a></li>
-          <li><a href="collection.html">Menu &amp; Order</a></li>
-          <li><a href="collection.html?category=festive" style="color: var(--color-terracotta); font-weight: 700;">Festive Hampers</a></li>
+          <li><a href="collection.html">Menu</a></li>
+          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
           <li><a href="atelier.html">Custom Cakes</a></li>
-          <li><a href="pipeline.html">Track Order</a></li>
+          <li><a href="pipeline.html">Track</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li><a href="location.html" class="active">Studio &amp; Maps</a></li>
+          <li><a href="location.html" class="active">Studio</a></li>
           <li><a href="faq.html">FAQs</a></li>
         </ul>
       </nav>
@@ -130,42 +133,42 @@
       </div>
 
       <div class="location-grid-two">
-        <!-- Address & Details Card (Glassmorphic) -->
-        <div class="location-card" style="background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); border: 1.5px solid rgba(212,175,55,0.35); border-radius: 20px; padding: 32px; box-shadow: 0 16px 40px -12px rgba(44,17,51,0.1);">
+        <!-- Address & Details Card -->
+        <div class="location-card" style="padding: 32px;">
           <div class="section-label-chip">Visiting Guidance</div>
-          <h2 style="font-family: var(--font-editorial); font-size: 1.75rem; color: var(--color-plum-royal); margin: 8px 0 16px;">Atelier Coordinates</h2>
+          <h2 style="font-family: var(--font-editorial); font-size: 1.9rem; color: var(--yh-ink); margin: 8px 0 16px; font-weight: 400;">Atelier Coordinates</h2>
           
           <div class="coord-block" style="margin-bottom: 20px;">
-            <div style="font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gold-deep); font-weight: 700;">Our Studio Address</div>
-            <p style="font-size: 1.05rem; font-weight: 600; color: var(--color-plum-royal); margin-top: 4px; line-height: 1.4;">
+            <div style="font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yh-oat-gold); font-weight: 600;">Our Studio Address</div>
+            <p style="font-size: 1.05rem; font-weight: 600; color: var(--yh-ink); margin-top: 4px; line-height: 1.4;">
               Shafee Mohammed Road, Thousand Lights West, Nungambakkam, Chennai 600006
             </p>
-            <div style="font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gold-deep); font-weight: 700; margin-top: 12px;">Everyday Bakes Kitchen &amp; Dispatch</div>
-            <p style="font-size: 0.95rem; color: var(--color-plum-royal); margin-top: 4px; line-height: 1.4;">
+            <div style="font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yh-oat-gold); font-weight: 600; margin-top: 12px;">Everyday Bakes Kitchen &amp; Dispatch</div>
+            <p style="font-size: 0.95rem; color: var(--yh-muted); margin-top: 4px; line-height: 1.4;">
               13/5 Gulam Abbas Ali Khan 4th Street, Thousand Lights, Chennai
             </p>
           </div>
 
           <div class="coord-block" style="margin-bottom: 20px;">
-            <div style="font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gold-deep); font-weight: 700;">Atelier Kitchen Hours</div>
-            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 4px;">
+            <div style="font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yh-oat-gold); font-weight: 600;">Atelier Kitchen Hours</div>
+            <p style="font-size: 0.95rem; color: var(--yh-muted); margin-top: 4px;">
               Tuesday to Sunday • 11:00 AM to 9:00 PM<br />
-              <span style="font-size: 0.82rem; color: var(--color-gold-deep); font-weight: 500;">Bespoke pickups scheduled by appointment.</span>
+              <span style="font-size: 0.82rem; color: var(--yh-ink); font-weight: 500;">Bespoke pickups scheduled by appointment.</span>
             </p>
           </div>
 
           <div class="coord-block" style="margin-bottom: 24px;">
-            <div style="font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gold-deep); font-weight: 700;">Direct Kitchen Concierge &amp; Order Lines</div>
-            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 4px; line-height: 1.6;">
-              Bespoke Cake Atelier: <a href="https://wa.me/918511839668" target="_blank" rel="noopener" style="color: var(--color-plum-royal); font-weight: 600; text-decoration: none;">+91 8511839668</a><br />
-              Everyday Dessert Hotline: <a href="https://wa.me/917338777927" target="_blank" rel="noopener" style="color: var(--color-plum-royal); font-weight: 600; text-decoration: none;">+91 7338777927</a><br />
-              Instagram: <a href="https://www.instagram.com/huckleberry.inn" target="_blank" rel="noopener" style="color: var(--color-plum-royal); font-weight: 600; text-decoration: none;">@huckleberry.inn</a>
+            <div style="font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yh-oat-gold); font-weight: 600;">Direct Kitchen Concierge &amp; Order Lines</div>
+            <p style="font-size: 0.95rem; color: var(--yh-muted); margin-top: 4px; line-height: 1.6;">
+              Bespoke Cake Atelier: <a href="https://wa.me/918511839668" target="_blank" rel="noopener" style="color: var(--yh-ink); font-weight: 600; text-decoration: underline;">+91 8511839668</a><br />
+              Everyday Dessert Hotline: <a href="https://wa.me/917338777927" target="_blank" rel="noopener" style="color: var(--yh-ink); font-weight: 600; text-decoration: underline;">+91 7338777927</a><br />
+              Instagram: <a href="https://www.instagram.com/huckleberry.inn" target="_blank" rel="noopener" style="color: var(--yh-ink); font-weight: 600; text-decoration: underline;">@huckleberry.inn</a>
             </p>
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <a href="https://www.google.com/maps/dir/?api=1&destination=Shafee+Mohammed+Road,+Thousand+Lights+West,+Nungambakkam,+Chennai+600006" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration: none; text-align: center;">
-              <span>Open in Google Maps ➔</span>
+              <span>Open in Google Maps ↳</span>
             </a>
             <a href="atelier.html" class="btn btn-secondary" style="text-decoration: none; text-align: center;">
               <span>Book 10-Min Custom Cake Call</span>
@@ -174,27 +177,27 @@
         </div>
 
         <!-- Atelier Collection Protocol & Climate Advisory -->
-        <div class="location-card" style="background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); border: 1.5px solid rgba(212,175,55,0.35); border-radius: 20px; padding: 32px; box-shadow: 0 16px 40px -12px rgba(44,17,51,0.1);">
+        <div class="location-card" style="padding: 32px;">
           <div class="section-label-chip">Easy Pickup Guide</div>
-          <h2 style="font-family: var(--font-editorial); font-size: 1.75rem; color: var(--color-plum-royal); margin: 8px 0 16px;">Studio Pickup Guide</h2>
+          <h2 style="font-family: var(--font-editorial); font-size: 1.9rem; color: var(--yh-ink); margin: 8px 0 16px; font-weight: 400;">Studio Pickup Guide</h2>
           
           <div class="coord-block" style="margin-bottom: 18px;">
-            <div style="font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gold-deep); font-weight: 700;">Scheduled Time Windows</div>
-            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 4px;">
+            <div style="font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yh-oat-gold); font-weight: 600;">Scheduled Time Windows</div>
+            <p style="font-size: 0.95rem; color: var(--yh-muted); margin-top: 4px;">
               All direct pickups are calibrated to your requested baking slot to ensure the cake is retrieved directly from our temperature-controlled setting cold room.
             </p>
           </div>
 
           <div class="coord-block" style="margin-bottom: 18px;">
-            <div style="font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gold-deep); font-weight: 700;">Air-Conditioned Transit Advisory</div>
-            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 4px;">
+            <div style="font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yh-oat-gold); font-weight: 600;">Air-Conditioned Transit Advisory</div>
+            <p style="font-size: 0.95rem; color: var(--yh-muted); margin-top: 4px;">
               When picking up delicate multi-tiered or Lambeth piped cakes in Chennai, we strictly advise transporting the cake on a flat, level surface like the car floor with full vehicle air conditioning active.
             </p>
           </div>
 
           <div class="coord-block" style="margin-bottom: 24px;">
-            <div style="font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gold-deep); font-weight: 700;">Concierge Coordination</div>
-            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 4px;">
+            <div style="font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yh-oat-gold); font-weight: 600;">Concierge Coordination</div>
+            <p style="font-size: 0.95rem; color: var(--yh-muted); margin-top: 4px;">
               Inform our kitchen 15 minutes before arrival at Shafee Mohammed Road via WhatsApp, and our concierge will have your secured presentation box prepared.
             </p>
           </div>
@@ -267,5 +270,11 @@
   <script type="module" src="firebase-service.js?v=5.4.0"></script>
   <script src="data.js?v=5.4.0"></script>
   <script src="app.js?v=5.4.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" defer></script>
+  <script src="motion.js?v=8.1.0" defer></script>
 </body>
 </html>

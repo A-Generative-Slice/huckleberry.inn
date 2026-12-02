@@ -29,30 +29,33 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="stylesheet" href="style.css?v=5.4.0" />
+  <link rel="stylesheet" href="atelier-theme.css?v=8.1.0" />
 </head>
 <body>
-  <!-- Main Navigation Bar -->
+  <div class="yh-scroll-progress" aria-hidden="true"></div>
+
+  <!-- Minimalist Sticky Header -->
   <header class="site-navbar">
     <div class="navbar-inner">
       <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Crest" class="brand-arch-logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="" class="yh-brand-arch-mark" />
         <div class="brand-meta">
           <span class="brand-name">Your Huckleberry</span>
-          <span class="brand-locale">@huckleberry.inn • Chennai</span>
+          <span class="brand-locale">Nungambakkam • Chennai</span>
         </div>
       </a>
       <nav aria-label="Main Navigation">
         <ul class="nav-menu">
           <li><a href="index.html">Home</a></li>
-          <li><a href="collection.html" class="active">Menu &amp; Order</a></li>
-          <li><a href="collection.html?category=festive" style="color: var(--color-terracotta); font-weight: 700;">Festive Hampers</a></li>
+          <li><a href="collection.html" class="active">Menu</a></li>
+          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
           <li><a href="atelier.html">Custom Cakes</a></li>
-          <li><a href="pipeline.html">Track Order</a></li>
+          <li><a href="pipeline.html">Track</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li><a href="location.html">Studio &amp; Maps</a></li>
+          <li><a href="location.html">Studio</a></li>
           <li><a href="faq.html">FAQs</a></li>
         </ul>
       </nav>
@@ -149,15 +152,15 @@
       <!-- Category Filter Pills (Clean horizontal swipe row on mobile) -->
       <div class="couture-filter-bar" id="couture-filter-bar">
         <button class="filter-pill active" data-filter="all">All Items</button>
-        <button class="filter-pill" data-filter="festive" style="background: var(--color-terracotta-soft); border-color: var(--color-terracotta); color: var(--color-terracotta-dark); font-weight: 700;">🎄 Festive Hampers</button>
+        <button class="filter-pill" data-filter="festive" style="border-color: var(--yh-clay) !important; color: var(--yh-clay) !important;">🎄 Festive Hampers</button>
         <button class="filter-pill" data-filter="everyday">Daily Desserts • 10% Off</button>
         <button class="filter-pill" data-filter="miniature">Mini Cakes</button>
         <button class="filter-pill" data-filter="tiered">Custom Tiers</button>
         <button class="filter-pill" data-filter="bento">Bento Cakes</button>
         <button class="filter-pill" data-filter="tarts">Tarts</button>
         <button class="filter-pill" data-filter="flavour">Flavours</button>
-        <button class="filter-pill" data-filter="flash" style="background: var(--color-terracotta-soft); border-color: var(--color-terracotta); color: var(--color-terracotta-dark); font-weight: 700;">⚡ 7 PM Surplus</button>
-        <button type="button" class="filter-pill btn-open-trial-checkout" style="background: var(--color-plum-royal); border-color: var(--color-gold-champagne); color: #F5DFC0; font-weight: 700;">✨ ₹39 Trial</button>
+        <button class="filter-pill" data-filter="flash" style="border-color: var(--yh-clay) !important; color: var(--yh-clay) !important;">⚡ 7 PM Surplus</button>
+        <button type="button" class="filter-pill btn-open-trial-checkout" style="border-color: var(--yh-ink) !important; color: var(--yh-ink) !important; font-weight: 600;">✨ ₹39 Trial</button>
       </div>
 
     </div>
@@ -187,17 +190,17 @@
       <div class="couture-grid" id="couture-grid">
 
         <!-- ==================== PROMO BANNER: FESTIVE HAMPERS & PLUM CAKES ==================== -->
-        <div class="festive-promo-card" data-category="festive" style="grid-column: 1 / -1; background: var(--color-terracotta-soft); border: 1.5px solid var(--color-terracotta-border); border-radius: 16px; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: var(--shadow-subtle); margin-bottom: 8px;">
+        <div class="festive-promo-card" data-category="festive" style="grid-column: 1 / -1; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 8px;">
           <div style="max-width: 600px;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
               <span style="font-size: 1.15rem;">🎄</span>
-              <span style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-terracotta-dark); background: rgba(168,62,28,0.1); padding: 3px 9px; border-radius: 6px;">December Corporate &amp; Festive Collection</span>
+              <span class="section-label-chip">December Corporate &amp; Festive Collection</span>
             </div>
-            <h3 style="font-family: var(--font-editorial); font-size: 1.38rem; color: var(--color-plum-royal); margin: 0 0 6px; font-weight: 600;">Artisanal Holiday Hampers &amp; Traditional Plum Cakes</h3>
-            <p style="font-size: 0.88rem; color: var(--color-text-muted); margin: 0; line-height: 1.55;">Handcrafted scratch-baked celebration hampers for Chennai companies, festive family dinners, and year-end client gifting. Custom company branding is available on bulk orders of 10 or more boxes.</p>
+            <h3 style="font-family: var(--font-editorial); font-size: 1.48rem; color: var(--yh-ink); margin: 0 0 6px; font-weight: 400;">Artisanal Holiday Hampers &amp; Traditional Plum Cakes</h3>
+            <p class="product-desc" style="font-size: 0.88rem; margin: 0; line-height: 1.55;">Handcrafted scratch-baked celebration hampers for Chennai companies, festive family dinners, and year-end client gifting. Custom company branding is available on bulk orders of 10 or more boxes.</p>
           </div>
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <a href="https://wa.me/918511839668?text=Hello%20Your%20Huckleberry%21%20I%20am%20inquiring%20about%20Corporate%20Christmas%20%26%20New%20Year%20Hampers%20bulk%20orders%20for%20our%20company.%20Please%20share%20the%20corporate%20catalogue%20and%20pincode%20delivery%20details." target="_blank" rel="noopener" class="btn-terracotta">
+            <a href="https://wa.me/918511839668?text=Hello%20Your%20Huckleberry%21%20I%20am%20inquiring%20about%20Corporate%20Christmas%20%26%20New%20Year%20Hampers%20bulk%20orders%20for%20our%20company.%20Please%20share%20the%20corporate%20catalogue%20and%20pincode%20delivery%20details." target="_blank" rel="noopener" class="btn-terracotta btn-sm" style="padding:10px 18px; text-decoration:none;">
               <span>Ask About Bulk Orders ➔</span>
             </a>
           </div>
@@ -205,7 +208,7 @@
 
         <!-- ==================== CATEGORY: FESTIVE HAMPERS & PLUM CAKES (4 ITEMS) ==================== -->
         <!-- Festive Item 1: Traditional Christmas Plum Cake Tin -->
-        <article class="couture-item-card" data-category="festive" data-title="Traditional Christmas Plum Cake (Vintage Tin)" data-keywords="traditional christmas plum cake vintage tin fruit nut spices rum raisin festive holiday 500g 1kg">
+        <article class="couture-item-card yh-spotlight-card" data-category="festive" data-title="Traditional Christmas Plum Cake (Vintage Tin)" data-keywords="traditional christmas plum cake vintage tin fruit nut spices rum raisin festive holiday 500g 1kg">
           <div class="couture-card-img" data-title="Traditional Christmas Plum Cake (Vintage Tin)" data-price="₹650" data-weight="500g • Vintage Tin" data-allergens="Wheat (Gluten), Dairy (Milk), Tree Nuts" data-storage="Room temperature in airtight tin for up to 30 days." data-img="assets/images/love-letter-swirls.jpg" data-quote="Macerated spiced fruit, roasted cashews, candied citrus, and warm holiday aroma." data-badge="FESTIVE CLASSIC" data-desc="Authentic holiday recipe loaded with black currants, raisins, candied peels, and warming winter spices. Presented in a collectible matte gold tin with holiday ribbon." data-tier="festive">
             <img src="assets/images/love-letter-swirls.jpg" alt="Traditional Christmas Plum Cake in Vintage Tin" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-terracotta); color: #FFFFFF;">FESTIVE CLASSIC</span>
@@ -233,7 +236,7 @@
         </article>
 
         <!-- Festive Item 2: Corporate Executive Celebration Hamper -->
-        <article class="couture-item-card" data-category="festive" data-title="Corporate Executive Celebration Hamper" data-keywords="corporate executive celebration hamper luxury gift box plum cake brownies puffs spiced hot chocolate client gifting chennai">
+        <article class="couture-item-card yh-spotlight-card" data-category="festive" data-title="Corporate Executive Celebration Hamper" data-keywords="corporate executive celebration hamper luxury gift box plum cake brownies puffs spiced hot chocolate client gifting chennai">
           <div class="couture-card-img" data-title="Corporate Executive Celebration Hamper" data-price="₹1,450" data-weight="Curated 6-Item Luxury Box" data-allergens="Wheat (Gluten), Dairy (Milk), Tree Nuts" data-storage="Store in cool, dry place. Best enjoyed within 14 days." data-img="assets/images/tier-mini-couture.jpg" data-quote="The definitive corporate holiday gifting hamper designed for Chennai's premier teams." data-badge="CORPORATE BESTSELLER" data-desc="Includes 1 Rich Plum Cake (350g), 2 Fudgy Belgian Chocolate Brownies, 4 Savory Herb Puff Crisps, 1 Artisanal Spiced Hot Chocolate Jar, and custom corporate greeting cards." data-tier="festive">
             <img src="assets/images/tier-mini-couture.jpg" alt="Corporate Executive Celebration Hamper" loading="lazy" />
             <span class="couture-tag-badge" style="background: #1E293B; color: #FFFFFF;">CORPORATE LUXURY</span>
@@ -245,7 +248,7 @@
             </div>
             <div class="card-weight-row">
               <span class="weight-badge">6-Item Curated Box</span>
-              <span style="font-size: 0.72rem; color: #1E293B; font-weight: 600; background: rgba(30, 41, 59, 0.12); padding: 2px 6px; border-radius: 4px;">MOQ 10 for Co-Branding</span>
+              <span style="font-size: 0.72rem; color: var(--yh-ink-soft); font-weight: 600; background: var(--yh-canvas-alt); padding: 2px 6px; border: 1px solid var(--yh-rule);">MOQ 10 for Co-Branding</span>
             </div>
             <p class="couture-card-quote">“Rich plum cake, Belgian brownies, savory herb puffs, and artisan hot chocolate jar.”</p>
             <div class="couture-card-footer">
@@ -261,7 +264,7 @@
         </article>
 
         <!-- Festive Item 3: Mini Couture Luxe Trunk (4-Piece Set) -->
-        <article class="couture-item-card" data-category="festive" data-title="Mini Couture Luxe Trunk (4-Piece Set)" data-keywords="mini couture luxe trunk 4 piece set designer cakes keepsake box holiday celebration gift">
+        <article class="couture-item-card yh-spotlight-card" data-category="festive" data-title="Mini Couture Luxe Trunk (4-Piece Set)" data-keywords="mini couture luxe trunk 4 piece set designer cakes keepsake box holiday celebration gift">
           <div class="couture-card-img" data-title="Mini Couture Luxe Trunk (4-Piece Set)" data-price="₹1,200" data-weight="4 Petite Couture Cakes" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Refrigerate at 4°C to 8°C. Best within 48 hours." data-img="assets/images/mini-couture-clean.jpg" data-quote="Four miniature Lambeth couture cakes nestled in an exquisite velvet-lined keepsake trunk." data-badge="LIMITED EDITION" data-desc="Features 4 bespoke mini cakes: Pink Lambeth, Vintage Velvet Noir, Pistachio Rosebud, and Salted Caramel Truffle. Tied with French satin bow." data-tier="festive">
             <img src="assets/images/mini-couture-clean.jpg" alt="Mini Couture Luxe Trunk 4-Piece Set" loading="lazy" />
             <span class="couture-tag-badge" style="background: #9D174D; color: #FFFFFF;">LIMITED EDITION</span>
@@ -273,7 +276,7 @@
             </div>
             <div class="card-weight-row">
               <span class="weight-badge">4-Piece Designer Trunk</span>
-              <span style="font-size: 0.72rem; color: #9D174D; font-weight: 600; background: rgba(157, 23, 77, 0.12); padding: 2px 6px; border-radius: 4px;">Silk Ribbon Box</span>
+              <span style="font-size: 0.72rem; color: var(--yh-plum-muted); font-weight: 600; background: var(--yh-canvas-alt); padding: 2px 6px; border: 1px solid var(--yh-rule);">Silk Ribbon Box</span>
             </div>
             <p class="couture-card-quote">“Four bespoke Lambeth mini cakes nestled in an exquisite keepsake box.”</p>
             <div class="couture-card-footer">
@@ -289,7 +292,7 @@
         </article>
 
         <!-- Festive Item 4: Artisanal Office Party Snack & Savory Platter -->
-        <article class="couture-item-card" data-category="festive" data-title="Artisanal Office Party Snack &amp; Savory Platter" data-keywords="office party snack savory platter team celebration holiday gathering 10-12 people puffs brownies tarts bites">
+        <article class="couture-item-card yh-spotlight-card" data-category="festive" data-title="Artisanal Office Party Snack &amp; Savory Platter" data-keywords="office party snack savory platter team celebration holiday gathering 10-12 people puffs brownies tarts bites">
           <div class="couture-card-img" data-title="Artisanal Office Party Snack &amp; Savory Platter" data-price="₹2,200" data-weight="Feeds 10 to 12 Guests • 24 Pcs" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Serve warm or at room temperature on delivery day." data-img="assets/images/atelier-kitchen-craft.jpg" data-quote="The ultimate festive party snack board: buttery savory puffs, fudge brownies, and mini tarts." data-badge="FEEDS 10 TO 12" data-desc="Includes 8 Paneer &amp; Caramelized Onion Herb Puffs, 8 Fudgy Walnut Brownie Cubes, 4 French Chocolate Tartlets, and 4 Spiced Fruit Turnovers." data-tier="festive">
             <img src="assets/images/atelier-kitchen-craft.jpg" alt="Artisanal Office Party Snack Platter" loading="lazy" />
             <span class="couture-tag-badge" style="background: #047857; color: #FFFFFF;">TEAM PLATTER</span>
@@ -301,7 +304,7 @@
             </div>
             <div class="card-weight-row">
               <span class="weight-badge">24 Pcs • Feeds 10 to 12</span>
-              <span style="font-size: 0.72rem; color: #047857; font-weight: 600; background: rgba(4, 120, 87, 0.12); padding: 2px 6px; border-radius: 4px;">Sweet &amp; Savory</span>
+              <span style="font-size: 0.72rem; color: var(--yh-veg); font-weight: 600; background: var(--yh-veg-bg); padding: 2px 6px; border: 1px solid rgba(45,106,79,0.28);">Sweet &amp; Savory</span>
             </div>
             <p class="couture-card-quote">“8 Gourmet puffs, 8 fudge brownie cubes, 4 chocolate tartlets, 4 fruit turnovers.”</p>
             <div class="couture-card-footer">
@@ -317,14 +320,14 @@
         </article>
 
         <!-- ==================== PROMO BANNER: GOURMET EVERYDAY HAPPINESS (10% OFF) ==================== -->
-        <div class="everyday-promo-card" data-category="everyday" style="grid-column: 1 / -1; background: linear-gradient(135deg, #FAF7F2 0%, #F5EFEB 100%); border: 1.5px solid rgba(194,149,87,0.35); border-radius: 16px; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: 0 4px 20px -4px rgba(74,20,32,0.06); margin-bottom: 8px;">
+        <div class="everyday-promo-card" data-category="everyday" style="grid-column: 1 / -1; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 8px;">
           <div>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-              <span style="font-family: var(--font-accent); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-gold-deep); font-weight: 600;">Menu Flyer Special</span>
-              <span style="background: var(--color-plum-deep); color: #FFFFFF; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; letter-spacing: 0.04em;">10% OFF ALL ORDERS</span>
+              <span class="section-label-chip">Menu Flyer Special</span>
+              <span style="background: var(--yh-ink); color: var(--yh-canvas); font-size: 0.7rem; padding: 3px 10px; font-weight: 600; letter-spacing: 0.06em;">10% OFF ALL ORDERS</span>
             </div>
-            <h2 style="font-family: var(--font-editorial); font-size: 1.5rem; color: var(--color-plum-deep); margin: 0 0 4px; font-weight: 500;">Gourmet Desserts for Everyday Happiness ♡</h2>
-            <p style="font-size: 0.86rem; color: var(--color-text-muted); margin: 0; max-width: 620px;">
+            <h2 style="font-family: var(--font-editorial); font-size: 1.55rem; color: var(--yh-ink); margin: 0 0 4px; font-weight: 400;">Gourmet Desserts for Everyday Happiness ♡</h2>
+            <p class="product-desc" style="font-size: 0.86rem; margin: 0; max-width: 620px;">
               Sweet moments for a sweeter you. Fresh daily bakes from our Thousand Lights / Nungambakkam scratch kitchen. Same great desserts, now at 10% sweeter direct pricing.
             </p>
           </div>
@@ -337,7 +340,7 @@
 
         <!-- ==================== CATEGORY: GOURMET DESSERTS FOR EVERYDAY HAPPINESS (15 ITEMS) ==================== -->
         <!-- Everyday Item: Ferrero Rocher Pastry -->
-        <article class="couture-item-card" data-category="everyday" data-title="Ferrero Rocher Pastry" data-keywords="ferrero rocher hazelnut chocolate pastry crunch praline everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Ferrero Rocher Pastry" data-keywords="ferrero rocher hazelnut chocolate pastry crunch praline everyday menu 10% off">
           <div class="couture-card-img" data-title="Ferrero Rocher Pastry" data-price="₹216" data-weight="1 pc • 160g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy, Tree Nuts (Hazelnut)" data-storage="Keep refrigerated at 4°C to 8°C. Best within 48 hours." data-img="assets/images/item-ferrero-rocher.jpg" data-quote="Layered gianduja hazelnut mousse, crispy praline wafer, and whole Ferrero Rocher." data-badge="10% OFF" data-desc="Decadent square-cut hazelnut pastry layered with 70% Callebaut dark ganache, crunchy wafer feuilletine, and roasted hazelnuts, crowned with an artisan Ferrero Rocher truffle orb." data-tier="everyday">
             <img src="assets/images/item-ferrero-rocher.jpg" alt="Ferrero Rocher Pastry" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -365,7 +368,7 @@
         </article>
 
         <!-- Everyday Item: Classic Baked Cheesecake -->
-        <article class="couture-item-card" data-category="everyday" data-title="Classic Baked Cheesecake" data-keywords="cheesecake baked new york basque slice creamy everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Classic Baked Cheesecake" data-keywords="cheesecake baked new york basque slice creamy everyday menu 10% off">
           <div class="couture-card-img" data-title="Classic Baked Cheesecake" data-price="₹198" data-weight="1 pc • 150g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep chilled at 4°C to 8°C. Rest 10 mins before enjoying." data-img="assets/images/item-cheesecake.jpg" data-quote="Caramelized golden top, dense velvety custard center, and buttery graham crust." data-badge="10% OFF" data-desc="Pure eggless New York style baked cheesecake crafted with rich Philadelphia cream cheese, Madagascar vanilla bean, and a slow-baked caramelized top." data-tier="everyday">
             <img src="assets/images/item-cheesecake.jpg" alt="Classic Baked Cheesecake" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -393,7 +396,7 @@
         </article>
 
         <!-- Everyday Item: Raspberry Layered Cake -->
-        <article class="couture-item-card" data-category="everyday" data-title="Raspberry Layered Cake" data-keywords="raspberry layered cake gateau fruit fresh coulis everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Raspberry Layered Cake" data-keywords="raspberry layered cake gateau fruit fresh coulis everyday menu 10% off">
           <div class="couture-card-img" data-title="Raspberry Layered Cake" data-price="₹180" data-weight="1 pc • 140g" data-allergens="Wheat (Gluten), Dairy (Milk), Tree Nuts (Almond)" data-storage="Keep refrigerated. Best enjoyed chilled." data-img="assets/images/item-raspberry-cake.jpg" data-quote="Vibrant ruby raspberry coulis, light almond sponge, and fresh wild berries." data-badge="10% OFF" data-desc="Artisan layered gateau featuring light vanilla almond genois sponge, tangy wild raspberry compote, whipped mascarpone cream, and fresh whole raspberries." data-tier="everyday">
             <img src="assets/images/item-raspberry-cake.jpg" alt="Raspberry Layered Cake" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -421,7 +424,7 @@
         </article>
 
         <!-- Everyday Item: Crunch Parfait Tub -->
-        <article class="couture-item-card" data-category="everyday" data-title="Crunch Parfait Tub" data-keywords="crunch tub parfait mousse biscuit salted caramel everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Crunch Parfait Tub" data-keywords="crunch tub parfait mousse biscuit salted caramel everyday menu 10% off">
           <div class="couture-card-img" data-title="Crunch Parfait Tub" data-price="₹180" data-weight="1 tub • 200g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Keep chilled in airtight dessert tub. Ready to spoon-dive." data-img="assets/images/item-crunch-tub.jpg" data-quote="Layers of velvety chocolate mousse, butter biscuit crunch, and praline pearls." data-badge="10% OFF" data-desc="Crystal dessert tub loaded with alternating layers of whipped Belgian chocolate mousse, toasted sable crumble, salted caramel drizzle, and golden crunchy pearls." data-tier="everyday">
             <img src="assets/images/item-crunch-tub.jpg" alt="Crunch Parfait Tub" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -449,7 +452,7 @@
         </article>
 
         <!-- Everyday Item: Milo Tres Leches Tub -->
-        <article class="couture-item-card" data-category="everyday" data-title="Milo Tres Leches Tub" data-keywords="milo tres leches milk cake tub malt chocolate everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Milo Tres Leches Tub" data-keywords="milo tres leches milk cake tub malt chocolate everyday menu 10% off">
           <div class="couture-card-img" data-title="Milo Tres Leches Tub" data-price="₹162" data-weight="1 tub • 180g" data-allergens="Wheat (Gluten), Dairy (Milk), Malt (Barley)" data-storage="Serve ice-cold directly from refrigerator." data-img="assets/images/item-milo-tres-leches.jpg" data-quote="Slow-soaked malt milk sponge drenched in Milo cream and rich cocoa dust." data-badge="10% OFF" data-desc="Ultra-moist Mexican tres leches sponge soaked in creamy evaporated and condensed milk infused with malt chocolate Milo, topped with velvet cream and heavy Milo dusting." data-tier="everyday">
             <img src="assets/images/item-milo-tres-leches.jpg" alt="Milo Tres Leches Tub" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -477,7 +480,7 @@
         </article>
 
         <!-- Everyday Item: Swiss Roll Chocolate -->
-        <article class="couture-item-card" data-category="everyday" data-title="Swiss Roll Chocolate" data-keywords="swiss roll chocolate cocoa spiral chantilly cream everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Swiss Roll Chocolate" data-keywords="swiss roll chocolate cocoa spiral chantilly cream everyday menu 10% off">
           <div class="couture-card-img" data-title="Swiss Roll Chocolate" data-price="₹108" data-weight="1 pc • 120g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Keep chilled. Consume within 48 hours." data-img="assets/images/item-swiss-roll-chocolate.jpg" data-quote="Soft dark cocoa roll with a spiral swirl of silky vanilla Chantilly cream." data-badge="10% OFF" data-desc="Tender dark chocolate chiffon cake tightly rolled around fresh whipped vanilla cream, glazed with dark chocolate ganache lines and cocoa crisp nibs." data-tier="everyday">
             <img src="assets/images/item-swiss-roll-chocolate.jpg" alt="Swiss Roll Chocolate" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -505,7 +508,7 @@
         </article>
 
         <!-- Everyday Item: Swiss Roll Strawberry -->
-        <article class="couture-item-card" data-category="everyday" data-title="Swiss Roll Strawberry" data-keywords="swiss roll strawberry pink berry roll cream everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Swiss Roll Strawberry" data-keywords="swiss roll strawberry pink berry roll cream everyday menu 10% off">
           <div class="couture-card-img" data-title="Swiss Roll Strawberry" data-price="₹108" data-weight="1 pc • 120g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep refrigerated at 4°C to 8°C." data-img="assets/images/item-swiss-roll-strawberry.jpg" data-quote="Polka-dot pink strawberry roll with fresh whipped berry Chantilly cream." data-badge="10% OFF" data-desc="Delicate pink sponge patterned with natural strawberry puree, rolled with whipped strawberry cream and topped with fresh sliced strawberries and glaze." data-tier="everyday">
             <img src="assets/images/item-swiss-roll-strawberry.jpg" alt="Swiss Roll Strawberry" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -533,7 +536,7 @@
         </article>
 
         <!-- Everyday Item: Molten Chocolate Lava Cake -->
-        <article class="couture-item-card" data-category="everyday" data-title="Molten Chocolate Lava Cake" data-keywords="lava cake molten chocolate oozing warm cake everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Molten Chocolate Lava Cake" data-keywords="lava cake molten chocolate oozing warm cake everyday menu 10% off">
           <div class="couture-card-img" data-title="Molten Chocolate Lava Cake" data-price="₹63" data-weight="1 pc • 110g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Refrigerate. Microwave for 15 to 20 seconds before serving warm." data-img="assets/images/item-lava-cake.jpg" data-quote="Warm chocolate bundt cake with an oozing molten Belgian chocolate ganache river." data-badge="10% OFF" data-desc="Warm for 15 seconds in the microwave to release an irresistible, warm, flowing center of liquid dark chocolate ganache. Pure heaven for chocolate lovers." data-tier="everyday">
             <img src="assets/images/item-lava-cake.jpg" alt="Molten Chocolate Lava Cake" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -561,7 +564,7 @@
         </article>
 
         <!-- Everyday Item: London Caramel Gateau -->
-        <article class="couture-item-card" data-category="everyday" data-title="London Caramel Gateau" data-keywords="london caramel gateau sable dulce de leche ganache everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="London Caramel Gateau" data-keywords="london caramel gateau sable dulce de leche ganache everyday menu 10% off">
           <div class="couture-card-img" data-title="London Caramel Gateau" data-price="₹198" data-weight="1 pc • 150g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Keep refrigerated. Rest 10 mins before enjoying." data-img="assets/images/item-london-caramel.jpg" data-quote="Buttery sable layers, rich dulce de leche caramel, and glossy mirror ganache." data-badge="10% OFF" data-desc="Luxurious London-style layered caramel gateau with crisp French butter sable, slow-cooked dulce de leche, and mirror-finish Valrhona dark chocolate glaze with chocolate pearls." data-tier="everyday">
             <img src="assets/images/item-london-caramel.jpg" alt="London Caramel Gateau" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -589,7 +592,7 @@
         </article>
 
         <!-- Everyday Item: Brownie Tub Mini -->
-        <article class="couture-item-card" data-category="everyday" data-title="Brownie Tub Mini" data-keywords="brownie tub mini fudgy chocolate bites fudge everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Brownie Tub Mini" data-keywords="brownie tub mini fudgy chocolate bites fudge everyday menu 10% off">
           <div class="couture-card-img" data-title="Brownie Tub Mini" data-price="₹198" data-weight="1 tub • 180g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Enjoy at room temperature or warm slightly for molten fudge bliss." data-img="assets/images/item-brownie-tub-mini.jpg" data-quote="Bite-sized fudgy dark brownie cubes smothered in rich chocolate fudge sauce." data-badge="10% OFF" data-desc="Heaped tub of moist, fudgy, crackly-crust dark chocolate brownie bites drenched in warm Belgian fudge sauce and sprinkled with dark chocolate chips." data-tier="everyday">
             <img src="assets/images/item-brownie-tub-mini.jpg" alt="Brownie Tub Mini" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -617,7 +620,7 @@
         </article>
 
         <!-- Everyday Item: Large Sharing Brownie Tub -->
-        <article class="couture-item-card" data-category="everyday" data-title="Large Sharing Brownie Tub" data-keywords="brownie tub big sharing walnuts hazelnuts chocolate fudge party everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Large Sharing Brownie Tub" data-keywords="brownie tub big sharing walnuts hazelnuts chocolate fudge party everyday menu 10% off">
           <div class="couture-card-img" data-title="Large Sharing Brownie Tub" data-price="₹495" data-weight="1 tub • 450g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy, Tree Nuts (Walnut, Hazelnut)" data-storage="Keep sealed at room temperature or refrigerated." data-img="assets/images/item-brownie-tub-big.jpg" data-quote="Abundant sharing tub of fudgy brownies, roasted nuts, and chocolate ganache." data-badge="10% OFF" data-desc="The ultimate party dessert tub loaded with over 450g of rich dark chocolate fudge brownies, toasted walnuts and hazelnuts, and double chocolate drizzle." data-tier="everyday">
             <img src="assets/images/item-brownie-tub-big.jpg" alt="Large Sharing Brownie Tub" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -645,7 +648,7 @@
         </article>
 
         <!-- Everyday Item: Dark Chocolate Cupcake -->
-        <article class="couture-item-card" data-category="everyday" data-title="Dark Chocolate Cupcake" data-keywords="cupcake chocolate fudge buttercream swirl sprinkles everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Dark Chocolate Cupcake" data-keywords="cupcake chocolate fudge buttercream swirl sprinkles everyday menu 10% off">
           <div class="couture-card-img" data-title="Dark Chocolate Cupcake" data-price="₹58" data-weight="1 pc • 90g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Store at cool room temperature. Best fresh." data-img="assets/images/item-cupcake.jpg" data-quote="Velvety cocoa sponge crowned with a sky-high swirl of chocolate fudge buttercream." data-badge="10% OFF" data-desc="Classic dark cocoa cupcake in fluted paper casing, piped with an indulgent tower of whipped chocolate buttercream and delicate chocolate vermicelli." data-tier="everyday">
             <img src="assets/images/item-cupcake.jpg" alt="Dark Chocolate Cupcake" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -673,7 +676,7 @@
         </article>
 
         <!-- Everyday Item: Gourmet Nutella Cookie -->
-        <article class="couture-item-card" data-category="everyday" data-title="Gourmet Nutella Cookie" data-keywords="nutella cookie giant levain chunky hazelnut chocolate chip everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Gourmet Nutella Cookie" data-keywords="nutella cookie giant levain chunky hazelnut chocolate chip everyday menu 10% off">
           <div class="couture-card-img" data-title="Gourmet Nutella Cookie" data-price="₹89" data-weight="1 pc • 110g" data-allergens="Wheat (Gluten), Dairy (Milk), Tree Nuts (Hazelnut), Soy" data-storage="Warm in oven or microwave for 10 seconds for gooey molten center." data-img="assets/images/item-nutella-cookie.jpg" data-quote="Chunky Levain-style artisan cookie with roasted hazelnuts and molten Nutella core." data-badge="10% OFF" data-desc="Thick, chewy, golden-brown cookie loaded with chocolate chips and roasted hazelnuts, baked with a gooey heart of pure Nutella that oozes when broken open." data-tier="everyday">
             <img src="assets/images/item-nutella-cookie.jpg" alt="Gourmet Nutella Cookie" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -701,7 +704,7 @@
         </article>
 
         <!-- Everyday Item: Classic Italian Tiramisu Tub -->
-        <article class="couture-item-card" data-category="everyday" data-title="Classic Italian Tiramisu Tub" data-keywords="tiramisu tub italian mascarpone espresso savoiardi cocoa everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Classic Italian Tiramisu Tub" data-keywords="tiramisu tub italian mascarpone espresso savoiardi cocoa everyday menu 10% off">
           <div class="couture-card-img" data-title="Classic Italian Tiramisu Tub" data-price="₹225" data-weight="1 tub • 200g" data-allergens="Wheat (Gluten), Dairy (Milk), Coffee" data-storage="Keep chilled at 4°C. Serve cold." data-img="assets/images/item-tiramisu-tub.jpg" data-quote="Espresso-soaked savoiardi ladyfingers, whipped mascarpone cream, and Dutch cocoa." data-badge="10% OFF" data-desc="Authentic eggless Venetian recipe crafted with freshly pulled espresso-soaked biscuits, fluffy Italian mascarpone cream, and a rich velvet blanket of dark cocoa powder." data-tier="everyday">
             <img src="assets/images/item-tiramisu-tub.jpg" alt="Classic Italian Tiramisu Tub" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -729,7 +732,7 @@
         </article>
 
         <!-- Everyday Item: Vanilla Cake Pops Duo -->
-        <article class="couture-item-card" data-category="everyday" data-title="Vanilla Cake Pops Duo" data-keywords="cake pops vanilla duo pops pink white ribbon gift everyday menu 10% off">
+        <article class="couture-item-card yh-spotlight-card" data-category="everyday" data-title="Vanilla Cake Pops Duo" data-keywords="cake pops vanilla duo pops pink white ribbon gift everyday menu 10% off">
           <div class="couture-card-img" data-title="Vanilla Cake Pops Duo" data-price="₹45" data-weight="2 pcs • 80g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep chilled in cool dry place." data-img="assets/images/item-cake-pops-vanilla.jpg" data-quote="Festive duo of pink and white glazed vanilla cake pops tied with satin ribbon." data-badge="10% OFF" data-desc="Two artisanal spherical vanilla sponge cake pops coated in glossy pastel raspberry and white chocolate candy shells with sprinkles, hand-tied with a lovely satin ribbon." data-tier="everyday">
             <img src="assets/images/item-cake-pops-vanilla.jpg" alt="Vanilla Cake Pops Duo" loading="lazy" />
             <span class="couture-tag-badge" style="background: var(--color-plum-deep); color: #FFFFFF;">10% OFF</span>
@@ -759,7 +762,7 @@
         <!-- ==================== CATEGORY: MINIATURE COUTURE (8 ITEMS) ==================== -->
         
         <!-- Item 1: Full Collection Quad Box -->
-        <article class="couture-item-card" data-category="miniature" data-title="Mini Couture Quad Box" data-keywords="miniature couture quad box four designer gift set satin ribbon">
+        <article class="couture-item-card yh-spotlight-card" data-category="miniature" data-title="Mini Couture Quad Box" data-keywords="miniature couture quad box four designer gift set satin ribbon">
           <div class="couture-card-img" data-title="Mini Couture Quad Box" data-price="₹1,200" data-weight="Box of 4 • 600g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Keep chilled at 4°C to 8°C. Best within 48h" data-img="assets/images/mini-couture-collection.jpg" data-quote="Four individual designer cakes presented in a luxury crystal display box with satin silk ribbons." data-badge="Signature Set" data-desc="Four individual miniature designer cakes (150g each) featuring four distinct artisanal flavor profiles: Valrhona Noir, Pistachio Rose, Vanilla Chantilly, and Salted Caramel. Perfect for luxury gifting." data-tier="mini-couture">
             <img src="assets/images/mini-couture-collection.jpg" alt="Mini Couture Quad Box" loading="lazy" />
             <span class="couture-tag-badge">Signature Set</span>
@@ -781,7 +784,7 @@
         </article>
 
         <!-- Item 2: The Pink Ballgown -->
-        <article class="couture-item-card" data-category="miniature" data-title="The Pink Ballgown" data-keywords="pink ballgown ruffled mini couture petite lambeth pearls rose">
+        <article class="couture-item-card yh-spotlight-card" data-category="miniature" data-title="The Pink Ballgown" data-keywords="pink ballgown ruffled mini couture petite lambeth pearls rose">
           <div class="couture-card-img" data-title="The Pink Ballgown" data-price="₹350" data-weight="Individual Petite 150g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/mini-pink-ballgown.jpg" data-quote="Sculpted pink Lambeth ruffles with delicate ivory sugar pearls." data-badge="Petite Mini" data-desc="Delicate blush pink buttercream spirals sculpted with master Victorian Lambeth ruffles, luster sugar pearls, and white chocolate genois sponge." data-tier="mini-couture">
             <img src="assets/images/mini-pink-ballgown.jpg" alt="The Pink Ballgown Mini Cake" loading="lazy" />
             <span class="couture-tag-badge">Petite Mini</span>
@@ -803,7 +806,7 @@
         </article>
 
         <!-- Item 3: Candle Bliss -->
-        <article class="couture-item-card" data-category="miniature" data-title="Candle Bliss" data-keywords="candle bliss minimalist white drop line pearls petite">
+        <article class="couture-item-card yh-spotlight-card" data-category="miniature" data-title="Candle Bliss" data-keywords="candle bliss minimalist white drop line pearls petite">
           <div class="couture-card-img" data-title="Candle Bliss" data-price="₹350" data-weight="Individual Petite 150g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/mini-white-candle.jpg" data-quote="Sweetly minimal, pure ivory buttercream with delicate drop-lines." data-badge="Petite Mini" data-desc="Porcelain white buttercream dome crowned with delicate drop-line piping, heirloom luster sugar pearls, and an artisanal celebration taper candle." data-tier="mini-couture">
             <img src="assets/images/mini-white-candle.jpg" alt="Candle Bliss Petite Cake" loading="lazy" />
             <span class="couture-tag-badge">Petite Mini</span>
@@ -825,7 +828,7 @@
         </article>
 
         <!-- Item 4: The Arch & Bow -->
-        <article class="couture-item-card" data-category="miniature" data-title="The Arch &amp; Bow" data-keywords="arch bow sculpted satin ribbon white chocolate petite mini">
+        <article class="couture-item-card yh-spotlight-card" data-category="miniature" data-title="The Arch &amp; Bow" data-keywords="arch bow sculpted satin ribbon white chocolate petite mini">
           <div class="couture-card-img" data-title="The Arch &amp; Bow" data-price="₹350" data-weight="Individual Petite 150g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/mini-arch-bow.jpg" data-quote="Sculpted architectural arches tied with ivory satin bow." data-badge="Petite Mini" data-desc="Ivory vanilla bean buttercream mini cake featuring sculpted architectural relief arches and a signature French satin ribbon bow." data-tier="mini-couture">
             <img src="assets/images/mini-arch-bow.jpg" alt="The Arch &amp; Bow Petite Mini" loading="lazy" />
             <span class="couture-tag-badge">Petite Mini</span>
@@ -847,7 +850,7 @@
         </article>
 
         <!-- Item 5: Floral Rosette -->
-        <article class="couture-item-card" data-category="miniature" data-title="Floral Rosette" data-keywords="floral rosette pistachio rose cream edible flowers petite">
+        <article class="couture-item-card yh-spotlight-card" data-category="miniature" data-title="Floral Rosette" data-keywords="floral rosette pistachio rose cream edible flowers petite">
           <div class="couture-card-img" data-title="Floral Rosette" data-price="₹380" data-weight="Individual Petite 150g" data-allergens="Wheat (Gluten), Dairy (Milk), Tree Nuts (Pistachio)" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/mini-floral-rosette.jpg" data-quote="Natural pistachio sponge with hand-piped botanical floral rosettes." data-badge="Petite Mini" data-desc="Emerald pistachio genois sponge layered with rosewater mascarpone cream and hand-piped botanical floral rosettes." data-tier="mini-couture">
             <img src="assets/images/mini-floral-rosette.jpg" alt="Floral Rosette Petite Mini" loading="lazy" />
             <span class="couture-tag-badge">Petite Mini</span>
@@ -869,7 +872,7 @@
         </article>
 
         <!-- Item 6: Drips of Happiness -->
-        <article class="couture-item-card" data-category="miniature" data-title="Drips of Happiness" data-keywords="drips happiness strawberry drip two tier mini berries celebration">
+        <article class="couture-item-card yh-spotlight-card" data-category="miniature" data-title="Drips of Happiness" data-keywords="drips happiness strawberry drip two tier mini berries celebration">
           <div class="couture-card-img" data-title="Drips of Happiness" data-price="₹380" data-weight="Individual Two-Tier 200g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep refrigerated until presentation" data-img="assets/images/mini-strawberry-drip.jpg" data-quote="Two-tier miniature cake with artisanal strawberry compote glaze drip." data-badge="Mini Tier" data-desc="Miniature two-tier cake with hand-poured wild strawberry compote glaze drip, whipped vanilla Chantilly, and fresh ruby berries." data-tier="mini-couture">
             <img src="assets/images/mini-strawberry-drip.jpg" alt="Drips of Happiness Two-Tier Mini" loading="lazy" />
             <span class="couture-tag-badge">Mini Tier</span>
@@ -891,7 +894,7 @@
         </article>
 
         <!-- Item 7: Lavender Belle -->
-        <article class="couture-item-card" data-category="miniature" data-title="Lavender Belle" data-keywords="lavender belle french lavender ruffled dome ribbon vanilla petite">
+        <article class="couture-item-card yh-spotlight-card" data-category="miniature" data-title="Lavender Belle" data-keywords="lavender belle french lavender ruffled dome ribbon vanilla petite">
           <div class="couture-card-img" data-title="Lavender Belle" data-price="₹350" data-weight="Individual Petite 150g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/mini-lavender-belle.jpg" data-quote="Playful ruffles with pristine white satin bow." data-badge="Petite Mini" data-desc="Playful ruffled dome cake with white silk ribbon bow and subtle French lavender vanilla bean cream." data-tier="mini-couture">
             <img src="assets/images/mini-lavender-belle.jpg" alt="Whimsical Lavender Belle Mini" loading="lazy" />
             <span class="couture-tag-badge">Petite Mini</span>
@@ -913,7 +916,7 @@
         </article>
 
         <!-- Item 8: Velvet Noir Bento (Pure clean image without text) -->
-        <article class="couture-item-card" data-category="bento" data-title="Velvet Noir Bento" data-keywords="velvet noir bento cake dark chocolate ganache gold leaf constellations 500g">
+        <article class="couture-item-card yh-spotlight-card" data-category="bento" data-title="Velvet Noir Bento" data-keywords="velvet noir bento cake dark chocolate ganache gold leaf constellations 500g">
           <div class="couture-card-img" data-title="Velvet Noir Bento" data-price="₹850" data-weight="Bento Box (500g)" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Keep refrigerated. Rest 15 mins before slicing" data-img="assets/images/bento-noir-clean.jpg" data-quote="Velvet midnight dark chocolate with 24K edible gold constellations." data-badge="Bento Edition" data-desc="70% Callebaut dark chocolate ganache, rich cocoa genois sponge, and hand-painted 24K edible gold constellations. Packaged in a bespoke eco-luxe bento box." data-tier="bento-noir">
             <img src="assets/images/bento-noir-clean.jpg" alt="Velvet Noir Bento Cake" loading="lazy" />
             <span class="couture-tag-badge">Bento Edition</span>
@@ -937,7 +940,7 @@
         <!-- ==================== CATEGORY: CELEBRATION TIERS (3 ITEMS) ==================== -->
 
         <!-- Item 9: Single Tier Petite Classic -->
-        <article class="couture-item-card" data-category="tiered" data-title="Single Tier Petite Classic" data-keywords="single tier petite classic celebration 1kg raspberries rosettes gold leaf lambeth">
+        <article class="couture-item-card yh-spotlight-card" data-category="tiered" data-title="Single Tier Petite Classic" data-keywords="single tier petite classic celebration 1kg raspberries rosettes gold leaf lambeth">
           <div class="couture-card-img" data-title="Single Tier Petite Classic" data-price="₹1,650" data-weight="Single Tier 1.0 kg • 6 to 8 Servings" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Chilled at 4°C to 8°C. Rest 15 mins before slicing" data-img="assets/images/tier-single-petite.jpg" data-quote="Silk buttercream spirals crowned with hand-piped rosettes, ruby raspberries, and gold leaf." data-badge="Celebration Tier" data-desc="Masterfully baked 1.0kg celebration centerpiece frosted in French cultured butter with hand-piped rosettes, fresh ruby raspberries, and 24K edible gold leaf." data-tier="tier-1">
             <img src="assets/images/tier-single-petite.jpg" alt="Single Tier Petite Classic Cake" loading="lazy" />
             <span class="couture-tag-badge">Celebration Tier</span>
@@ -959,7 +962,7 @@
         </article>
 
         <!-- Item 10: Two-Tier Grand Milestone -->
-        <article class="couture-item-card" data-category="tiered" data-title="Two-Tier Grand Milestone" data-keywords="two tier grand milestone 2.5kg lambeth ruffles swags pearls wedding anniversary">
+        <article class="couture-item-card yh-spotlight-card" data-category="tiered" data-title="Two-Tier Grand Milestone" data-keywords="two tier grand milestone 2.5kg lambeth ruffles swags pearls wedding anniversary">
           <div class="couture-card-img" data-title="Two-Tier Grand Milestone" data-price="₹3,950" data-weight="Two-Tier 2.5 kg • 18 to 22 Servings" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Chilled storage. Climate-controlled AC transit recommended" data-img="assets/images/tier-two-tier-milestone.jpg" data-quote="Vintage Victorian Lambeth ruffles, draped garlands, and heirloom luster pearls." data-badge="Most Requested" data-desc="Our signature Victorian Lambeth monument featuring master-level drop-line garlands, intricate baroque ruffles, luster sugar pearls, and champagne satin silk ribbon." data-tier="tier-2">
             <img src="assets/images/tier-two-tier-milestone.jpg" alt="Two-Tier Grand Milestone Cake" loading="lazy" />
             <span class="couture-tag-badge popular-badge">Most Requested</span>
@@ -981,7 +984,7 @@
         </article>
 
         <!-- Item 11: Three-Tier Grand Couturier -->
-        <article class="couture-item-card" data-category="tiered" data-title="Three-Tier Grand Couturier" data-keywords="three tier grand couturier royal wedding banquet monument 4.5kg lace gold">
+        <article class="couture-item-card yh-spotlight-card" data-category="tiered" data-title="Three-Tier Grand Couturier" data-keywords="three tier grand couturier royal wedding banquet monument 4.5kg lace gold">
           <div class="couture-card-img" data-title="Three-Tier Grand Couturier" data-price="₹6,500" data-weight="Three-Tier 4.5 kg • 35 to 45 Servings" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Climate cold room storage. White-glove van delivery only" data-img="assets/images/tier-three-tier-grand.jpg" data-quote="Master-level Lambeth royal icing architecture with intricate baroque lace and 24K gold." data-badge="Grand Monument" data-desc="Architectural banquet monument standing three tiers high, featuring master Lambeth royal icing lacework, sugar pearls, and wafer florals. Our highest culinary tier." data-tier="tier-3">
             <img src="assets/images/tier-three-tier-grand.jpg" alt="Three-Tier Grand Couturier Wedding Cake" loading="lazy" />
             <span class="couture-tag-badge">Grand Monument</span>
@@ -1005,7 +1008,7 @@
         <!-- ==================== CATEGORY: FRENCH TARTS & SPECIALTIES (2 ITEMS) ==================== -->
 
         <!-- Item 12: French Caramel Chocolate Tart -->
-        <article class="couture-item-card" data-category="tarts" data-title="Caramel Chocolate Tart" data-keywords="french caramel chocolate tart sable dark ganache fleur de sel pecans">
+        <article class="couture-item-card yh-spotlight-card" data-category="tarts" data-title="Caramel Chocolate Tart" data-keywords="french caramel chocolate tart sable dark ganache fleur de sel pecans">
           <div class="couture-card-img" data-title="Caramel Chocolate Tart" data-price="₹420" data-weight="Petite Tart 220g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Keep chilled. Best enjoyed cool" data-img="assets/images/caramel-chocolate-tart.jpg" data-quote="Buttery French sablé shell with molten salted caramel and 70% Callebaut ganache." data-badge="Artisanal Tart" data-desc="Flaky European butter sablé pastry shell filled with molten fleur de sel caramel, covered in dark Callebaut ganache and toasted pecan crumbles." data-tier="mini-couture" data-flavor="salted-caramel">
             <img src="assets/images/caramel-chocolate-tart.jpg" alt="French Caramel Chocolate Tart" loading="lazy" />
             <span class="couture-tag-badge">Artisanal Tart</span>
@@ -1027,7 +1030,7 @@
         </article>
 
         <!-- Item 13: Valrhona Truffle Tart Slice -->
-        <article class="couture-item-card" data-category="tarts" data-title="Valrhona Truffle Tart Slice" data-keywords="valrhona truffle tart slice dark chocolate feuilletine praline mousse">
+        <article class="couture-item-card yh-spotlight-card" data-category="tarts" data-title="Valrhona Truffle Tart Slice" data-keywords="valrhona truffle tart slice dark chocolate feuilletine praline mousse">
           <div class="couture-card-img" data-title="Valrhona Truffle Tart Slice" data-price="₹280" data-weight="Individual Slice (140g)" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Keep chilled" data-img="assets/images/caramel-chocolate-slice.jpg" data-quote="Dense dark chocolate truffle mousse with crunchy hazelnut feuilletine crust." data-badge="Tart Slice" data-desc="A cut slice of our signature dark chocolate truffle tart, showcasing distinct layers of silky Belgian ganache and crispy praline wafer." data-tier="mini-couture" data-flavor="belgian-truffle">
             <img src="assets/images/caramel-chocolate-slice.jpg" alt="Valrhona Truffle Tart Slice" loading="lazy" />
             <span class="couture-tag-badge">Tart Slice</span>
@@ -1051,7 +1054,7 @@
         <!-- ==================== CATEGORY: FLAVOUR PALETTE SLICES (6 ITEMS) ==================== -->
 
         <!-- Item 14: Valrhona Noir Slice -->
-        <article class="couture-item-card" data-category="flavour" data-title="Valrhona Noir &amp; Salted Caramel" data-keywords="valrhona noir salted caramel chocolate sponge ganache fleur de sel">
+        <article class="couture-item-card yh-spotlight-card" data-category="flavour" data-title="Valrhona Noir &amp; Salted Caramel" data-keywords="valrhona noir salted caramel chocolate sponge ganache fleur de sel">
           <div class="couture-card-img" data-title="Valrhona Noir &amp; Salted Caramel" data-price="Chef Special" data-weight="Tasting Slice 160g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/flavour-valrhona-noir.jpg" data-quote="70% Callebaut dark ganache, cocoa genois sponge, and golden fleur de sel caramel." data-badge="Chef Special" data-desc="Rich cocoa genois sponge layered with velvety 70% dark chocolate ganache and slow-simmered golden salted butter caramel." data-tier="tier-1" data-flavor="salted-caramel">
             <img src="assets/images/flavour-valrhona-noir.jpg" alt="Valrhona Noir &amp; Salted Caramel Cake Slice" loading="lazy" />
             <span class="couture-tag-badge">Chef Special</span>
@@ -1073,7 +1076,7 @@
         </article>
 
         <!-- Item 15: Persian Pistachio Slice -->
-        <article class="couture-item-card" data-category="flavour" data-title="Persian Pistachio &amp; Raspberry Rose" data-keywords="persian pistachio raspberry rose mascarpone gelee emerald crumb">
+        <article class="couture-item-card yh-spotlight-card" data-category="flavour" data-title="Persian Pistachio &amp; Raspberry Rose" data-keywords="persian pistachio raspberry rose mascarpone gelee emerald crumb">
           <div class="couture-card-img" data-title="Persian Pistachio &amp; Raspberry Rose" data-price="Signature Flavour" data-weight="Tasting Slice 160g" data-allergens="Wheat (Gluten), Dairy (Milk), Tree Nuts (Pistachio)" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/flavour-pistachio-raspberry.jpg" data-quote="Real pistachio sponge crumb, wild ruby raspberry coulis gelée, and rosewater mascarpone." data-badge="Signature Flavour" data-desc="Vibrant natural emerald pistachio sponge crumb with layers of wild ruby raspberry compote and delicate French rosewater mascarpone." data-tier="tier-2" data-flavor="lychee-rose">
             <img src="assets/images/flavour-pistachio-raspberry.jpg" alt="Persian Pistachio &amp; Raspberry Rose Cake Slice" loading="lazy" />
             <span class="couture-tag-badge">Signature Flavour</span>
@@ -1095,7 +1098,7 @@
         </article>
 
         <!-- Item 16: Madagascar Vanilla Bean Slice -->
-        <article class="couture-item-card" data-category="flavour" data-title="Madagascar Vanilla Bean &amp; Strawberries" data-keywords="madagascar vanilla bean strawberries chantilly bourbon caviar fresh fruit">
+        <article class="couture-item-card yh-spotlight-card" data-category="flavour" data-title="Madagascar Vanilla Bean &amp; Strawberries" data-keywords="madagascar vanilla bean strawberries chantilly bourbon caviar fresh fruit">
           <div class="couture-card-img" data-title="Madagascar Vanilla Bean &amp; Strawberries" data-price="Classic Flavour" data-weight="Tasting Slice 160g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/flavour-vanilla-chantilly.jpg" data-quote="Real Bourbon vanilla bean caviar sponge, airy whipped Chantilly, and fresh strawberries." data-badge="Classic Flavour" data-desc="Real Bourbon vanilla bean caviar sponge with airy whipped French Chantilly and freshly sliced sweet strawberries." data-tier="tier-1" data-flavor="white-choc-candle">
             <img src="assets/images/flavour-vanilla-chantilly.jpg" alt="Madagascar Vanilla Bean &amp; Strawberries Cake Slice" loading="lazy" />
             <span class="couture-tag-badge">Classic Flavour</span>
@@ -1117,7 +1120,7 @@
         </article>
 
         <!-- Item 17: Belgian Dark Chocolate Truffle Slice -->
-        <article class="couture-item-card" data-category="flavour" data-title="Belgian Dark Chocolate Truffle" data-keywords="belgian dark chocolate truffle mirror glaze feuilletine praline mousse">
+        <article class="couture-item-card yh-spotlight-card" data-category="flavour" data-title="Belgian Dark Chocolate Truffle" data-keywords="belgian dark chocolate truffle mirror glaze feuilletine praline mousse">
           <div class="couture-card-img" data-title="Belgian Dark Chocolate Truffle" data-price="Classic Flavour" data-weight="Tasting Slice 160g" data-allergens="Wheat (Gluten), Dairy (Milk), Soy" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/flavour-belgian-truffle.jpg" data-quote="Dense chocolate truffle mousse with ultra-glossy mirror glaze shine and praline feuilletine crust." data-badge="Classic Flavour" data-desc="Dense Belgian chocolate truffle mousse with ultra-glossy mirror glaze shine and crunchy praline feuilletine crust." data-tier="tier-1" data-flavor="belgian-truffle">
             <img src="assets/images/flavour-belgian-truffle.jpg" alt="Belgian Dark Chocolate Truffle Cake Slice" loading="lazy" />
             <span class="couture-tag-badge">Classic Flavour</span>
@@ -1139,7 +1142,7 @@
         </article>
 
         <!-- Item 18: Wild Blueberry & Meyer Lemon Slice -->
-        <article class="couture-item-card" data-category="flavour" data-title="Wild Blueberry &amp; Meyer Lemon Curd" data-keywords="wild blueberry meyer lemon curd zesty citrus compote">
+        <article class="couture-item-card yh-spotlight-card" data-category="flavour" data-title="Wild Blueberry &amp; Meyer Lemon Curd" data-keywords="wild blueberry meyer lemon curd zesty citrus compote">
           <div class="couture-card-img" data-title="Wild Blueberry &amp; Meyer Lemon Curd" data-price="Fresh Citrus" data-weight="Tasting Slice 160g" data-allergens="Wheat (Gluten), Dairy (Milk)" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/flavour-blueberry-lemon.jpg" data-quote="Zesty lemon sponge with vivid simmered wild blueberry compote and light Meyer lemon curd." data-badge="Fresh Citrus" data-desc="Zesty lemon sponge layered with simmered wild blueberry compote and light French Meyer lemon curd frosting." data-tier="tier-1" data-flavor="sicilian-lemon">
             <img src="assets/images/flavour-blueberry-lemon.jpg" alt="Wild Blueberry &amp; Meyer Lemon Curd Cake Slice" loading="lazy" />
             <span class="couture-tag-badge">Fresh Citrus</span>
@@ -1161,7 +1164,7 @@
         </article>
 
         <!-- Item 19: Lotus Biscoff & Roasted Hazelnut Slice -->
-        <article class="couture-item-card" data-category="flavour" data-title="Lotus Biscoff &amp; Roasted Hazelnut" data-keywords="lotus biscoff roasted hazelnut speculoos piedmont praline gourmet">
+        <article class="couture-item-card yh-spotlight-card" data-category="flavour" data-title="Lotus Biscoff &amp; Roasted Hazelnut" data-keywords="lotus biscoff roasted hazelnut speculoos piedmont praline gourmet">
           <div class="couture-card-img" data-title="Lotus Biscoff &amp; Roasted Hazelnut" data-price="Gourmet Flavour" data-weight="Tasting Slice 160g" data-allergens="Wheat (Gluten), Dairy (Milk), Tree Nuts (Hazelnut)" data-storage="Keep chilled at 4°C to 8°C" data-img="assets/images/flavour-biscoff-hazelnut.jpg" data-quote="Spiced speculoos crumb, creamy caramelized Biscoff spread, and roasted Piedmont hazelnuts." data-badge="Gourmet Flavour" data-desc="Spiced speculoos crumb layered with caramelized Biscoff buttercream and roasted crunchy Piedmont hazelnuts." data-tier="tier-1" data-flavor="biscoff-hazelnut">
             <img src="assets/images/flavour-biscoff-hazelnut.jpg" alt="Lotus Biscoff &amp; Roasted Hazelnut Cake Slice" loading="lazy" />
             <span class="couture-tag-badge">Gourmet Flavour</span>
@@ -1243,5 +1246,11 @@
   <script type="module" src="firebase-service.js?v=5.4.0"></script>
   <script src="data.js?v=5.4.0"></script>
   <script src="app.js?v=5.4.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" defer></script>
+  <script src="motion.js?v=8.1.0" defer></script>
 </body>
 </html>

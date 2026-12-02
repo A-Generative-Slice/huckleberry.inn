@@ -13,30 +13,33 @@
   <meta property="og:image" content="https://yourhuckleberry.in/assets/images/hero-patisserie-showcase.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="stylesheet" href="style.css?v=5.4.0" />
+  <link rel="stylesheet" href="atelier-theme.css?v=8.1.0" />
 </head>
 <body>
-  <!-- Main Navigation Bar -->
+  <div class="yh-scroll-progress" aria-hidden="true"></div>
+
+  <!-- Minimalist Sticky Header -->
   <header class="site-navbar">
     <div class="navbar-inner">
       <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Crest" class="brand-arch-logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="" class="yh-brand-arch-mark" />
         <div class="brand-meta">
           <span class="brand-name">Your Huckleberry</span>
-          <span class="brand-locale">@huckleberry.inn • Chennai</span>
+          <span class="brand-locale">Nungambakkam • Chennai</span>
         </div>
       </a>
       <nav aria-label="Main Navigation">
         <ul class="nav-menu">
           <li><a href="index.html">Home</a></li>
-          <li><a href="collection.html">Menu &amp; Order</a></li>
-          <li><a href="collection.html?category=festive" style="color: var(--color-terracotta); font-weight: 700;">Festive Hampers</a></li>
+          <li><a href="collection.html">Menu</a></li>
+          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
           <li><a href="atelier.html" class="active">Custom Cakes</a></li>
-          <li><a href="pipeline.html">Track Order</a></li>
+          <li><a href="pipeline.html">Track</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li><a href="location.html">Studio &amp; Maps</a></li>
+          <li><a href="location.html">Studio</a></li>
           <li><a href="faq.html">FAQs</a></li>
         </ul>
       </nav>
@@ -121,84 +124,85 @@
 
   <!-- Bespoke Event & Wedding Cake Voice Consultation Booking -->
   <section class="bespoke-consultation-section" style="max-width: 1200px; margin: 0 auto 44px; padding: 0 16px;">
-    <div style="background: var(--color-surface); border: 1.5px solid var(--color-border-gold); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-card); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 28px; align-items: start;">
+    <div class="yh-open-frame yh-reveal" style="background: var(--yh-surface); border-top: 1px solid var(--yh-ink); padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 32px; align-items: start;">
       <div>
         <div class="section-label-chip" style="margin-bottom: 10px;">Weddings, Birthdays &amp; Milestones</div>
-        <h2 style="font-family: var(--font-editorial); font-size: 1.65rem; color: var(--color-plum-royal); margin: 0 0 12px; font-weight: 500;">Speak Directly With Chef Ridha</h2>
-        <p style="font-size: 0.94rem; color: var(--color-text-muted); margin: 0 0 20px; line-height: 1.65;">
+        <h2 style="font-family: var(--font-editorial); font-size: 1.9rem; color: var(--yh-ink); margin: 0 0 12px; font-weight: 400;">Speak Directly With Chef Ridha</h2>
+        <p style="font-size: 0.94rem; color: var(--yh-muted); margin: 0 0 20px; line-height: 1.65;">
           Whether you are planning a three-tier wedding cake, a pastel first birthday cake, or 100 corporate gift hampers for your Chennai office, we help you pick the right size, flavour, and design with zero guesswork.
         </p>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
-          <img src="assets/images/hero-patisserie-showcase.jpg" alt="Tiered celebration cake" style="width: 100%; height: 145px; object-fit: cover; border-radius: 12px; border: 1px solid var(--color-border);" />
-          <img src="assets/images/atelier-kitchen-craft.jpg" alt="Hand-piped buttercream detail" style="width: 100%; height: 145px; object-fit: cover; border-radius: 12px; border: 1px solid var(--color-border);" />
+          <img src="assets/images/stitch-monolith-hero.jpg" alt="Tiered celebration cake" style="width: 100%; height: 155px; object-fit: cover; border: 1px solid var(--yh-rule);" />
+          <img src="assets/images/atelier-kitchen-craft.jpg" alt="Hand-piped buttercream detail" style="width: 100%; height: 155px; object-fit: cover; border: 1px solid var(--yh-rule);" />
         </div>
 
-        <div style="background: var(--color-surface-subtle); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; font-size: 0.86rem; color: var(--color-text-muted); line-height: 1.6;">
-          <strong style="color: var(--color-plum-royal);">Prefer chatting on WhatsApp?</strong><br />
+        <div style="background: var(--yh-canvas); border: 1px solid var(--yh-rule); padding: 14px 16px; margin-bottom: 18px; font-size: 0.86rem; color: var(--yh-muted); line-height: 1.6;">
+          <strong style="color: var(--yh-ink);">Prefer chatting on WhatsApp?</strong><br />
           Send your reference photo straight to our Nungambakkam kitchen any day between 11 AM and 9 PM.
         </div>
 
-        <a href="https://wa.me/918511839668?text=Hello%20Chef%20Ridha%2C%20I%20would%20like%20to%20schedule%20a%2010-minute%20Custom%20Cake%20Voice%20Call%20for%20our%20upcoming%20celebration%20in%20Chennai." target="_blank" rel="noopener" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 8px;">
-          <span>WhatsApp Chef Ridha ➔</span>
+        <a href="https://wa.me/918511839668?text=Hello%20Chef%20Ridha%2C%20I%20would%20like%20to%20schedule%20a%2010-minute%20Custom%20Cake%20Voice%20Call%20for%20our%20upcoming%20celebration%20in%20Chennai." target="_blank" rel="noopener" class="yh-bent-cta">
+          <span class="yh-bent-arrow">↳</span>
+          <span>WhatsApp Chef Ridha</span>
         </a>
       </div>
 
       <!-- Direct 10-Min Voice Call Form -->
-      <div style="background: var(--color-bg); border: 1px solid var(--color-border-gold); border-radius: 16px; padding: 20px;">
-        <h3 style="font-family: var(--font-editorial); font-size: 1.28rem; color: var(--color-plum-royal); margin-bottom: 4px;">Book Your 10-Minute Call</h3>
-        <p style="font-size: 0.84rem; color: var(--color-text-muted); margin-bottom: 16px;">Your request goes straight into our kitchen calendar, with no waiting on Instagram DMs.</p>
+      <div style="background: var(--yh-canvas); border: 1px solid var(--yh-ink); padding: 24px;">
+        <h3 style="font-family: var(--font-editorial); font-size: 1.45rem; color: var(--yh-ink); margin-bottom: 4px; font-weight: 400;">Book Your 10-Minute Call</h3>
+        <p style="font-size: 0.84rem; color: var(--yh-muted); margin-bottom: 16px;">Your request goes straight into our kitchen calendar, with no waiting on Instagram DMs.</p>
 
         <form id="form-consultation-quick">
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <div>
-              <label for="consult-name" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-plum-royal); margin-bottom: 4px;">Your Full Name *</label>
-              <input type="text" id="consult-name" name="name" autocomplete="name" placeholder="Kavya Ramanathan" required style="width: 100%; padding: 10px 12px; border: 1px solid #D5C9BF; border-radius: 8px; font-size: 0.9rem; background: #FFFFFF;" />
+              <label for="consult-name" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Your Full Name *</label>
+              <input type="text" id="consult-name" name="name" autocomplete="name" placeholder="Kavya Ramanathan" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
               <div>
-                <label for="consult-phone" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-plum-royal); margin-bottom: 4px;">WhatsApp / Phone *</label>
-                <input type="tel" id="consult-phone" name="phone" autocomplete="tel" placeholder="10-digit mobile" required style="width: 100%; padding: 10px 12px; border: 1px solid #D5C9BF; border-radius: 8px; font-size: 0.9rem; background: #FFFFFF;" />
+                <label for="consult-phone" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">WhatsApp / Phone *</label>
+                <input type="tel" id="consult-phone" name="phone" autocomplete="tel" placeholder="10-digit mobile" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
               </div>
               <div>
-                <label for="consult-email" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-plum-royal); margin-bottom: 4px;">Email Address *</label>
-                <input type="email" id="consult-email" name="email" autocomplete="email" placeholder="you@example.com" required style="width: 100%; padding: 10px 12px; border: 1px solid #D5C9BF; border-radius: 8px; font-size: 0.9rem; background: #FFFFFF;" />
+                <label for="consult-email" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Email Address *</label>
+                <input type="email" id="consult-email" name="email" autocomplete="email" placeholder="you@example.com" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
               </div>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
               <div>
-                <label for="consult-date" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-plum-royal); margin-bottom: 4px;">Celebration Date *</label>
-                <input type="date" id="consult-date" name="eventDate" required style="width: 100%; padding: 10px 12px; border: 1px solid #D5C9BF; border-radius: 8px; font-size: 0.9rem; background: #FFFFFF; color: var(--color-text-main);" />
+                <label for="consult-date" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Celebration Date *</label>
+                <input type="date" id="consult-date" name="eventDate" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
               </div>
               <div>
-                <label for="consult-guests" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-plum-royal); margin-bottom: 4px;">Expected Guests *</label>
-                <input type="text" id="consult-guests" name="guestCount" placeholder="40 guests or 100 boxes" required style="width: 100%; padding: 10px 12px; border: 1px solid #D5C9BF; border-radius: 8px; font-size: 0.9rem; background: #FFFFFF;" />
+                <label for="consult-guests" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Expected Guests *</label>
+                <input type="text" id="consult-guests" name="guestCount" placeholder="40 guests or 100 boxes" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
               </div>
             </div>
 
             <div>
-              <label for="consult-call-slot" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-plum-royal); margin-bottom: 4px;">Best Time to Call You *</label>
-              <select id="consult-call-slot" name="callSlot" style="width: 100%; padding: 10px 12px; border: 1px solid #D5C9BF; border-radius: 8px; font-size: 0.9rem; background: #FFFFFF; color: var(--color-text-main);">
+              <label for="consult-call-slot" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Best Time to Call You *</label>
+              <select id="consult-call-slot" name="callSlot" style="width: 100%; padding: 10px 12px; font-size: 0.9rem;">
                 <option value="Morning, 11 AM to 1 PM">Morning, 11 AM to 1 PM</option>
                 <option value="Afternoon, 2 PM to 5 PM" selected>Afternoon, 2 PM to 5 PM</option>
                 <option value="Evening, 5 PM to 7:30 PM">Evening, 5 PM to 7:30 PM</option>
               </select>
             </div>
 
-            <div style="background: var(--color-surface); border: 1.5px dashed var(--color-border-gold); border-radius: 10px; padding: 12px;">
-              <label for="consult-photos" style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--color-plum-royal); margin-bottom: 6px;">Add Up to 3 Cake Inspiration Photos, Optional</label>
+            <div style="background: var(--yh-surface); border: 1px dashed var(--yh-rule-mid); padding: 12px;">
+              <label for="consult-photos" style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--yh-ink); margin-bottom: 6px;">Add Up to 3 Cake Inspiration Photos, Optional</label>
               <input type="file" id="consult-photos" name="referencePhotos" accept="image/*" multiple style="font-size: 0.82rem; width: 100%; cursor: pointer;" />
               <div id="consult-photo-previews" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;"></div>
             </div>
 
             <div>
-              <label for="consult-notes" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-plum-royal); margin-bottom: 4px;">Your Cake Idea &amp; Area, Optional</label>
-              <textarea id="consult-notes" name="notes" placeholder="2-Tier pastel pink cake, Belgian chocolate truffle, Alwarpet delivery" rows="3" style="width: 100%; padding: 10px 12px; border: 1px solid #D5C9BF; border-radius: 8px; font-size: 0.9rem; background: #FFFFFF; resize: vertical;"></textarea>
+              <label for="consult-notes" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Your Cake Idea &amp; Area, Optional</label>
+              <textarea id="consult-notes" name="notes" placeholder="2-Tier pastel pink cake, Belgian chocolate truffle, Alwarpet delivery" rows="3" style="width: 100%; padding: 10px 12px; font-size: 0.9rem; resize: vertical;"></textarea>
             </div>
 
-            <div id="consult-submit-status" style="display: none; padding: 12px; border-radius: 8px; font-size: 0.86rem; line-height: 1.5;"></div>
+            <div id="consult-submit-status" style="display: none; padding: 12px; font-size: 0.86rem; line-height: 1.5;"></div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 13px 18px; font-size: 0.92rem;">
               Book 10-Min Call with Chef Ridha
@@ -266,11 +270,11 @@
       </article>
     </div>
 
-    <div style="text-align: center; margin-top: 28px; background: var(--color-surface-subtle); border: 1px solid var(--color-border-gold); border-radius: 14px; padding: 20px 24px;">
-      <p style="font-size: 0.94rem; color: var(--color-plum-royal); font-weight: 600; margin-bottom: 10px;">
+    <div class="yh-open-frame yh-reveal" style="text-align: center; margin-top: 28px; padding: 22px 24px; background: var(--yh-surface); border-top: 1px solid var(--yh-ink);">
+      <p style="font-size: 0.94rem; color: var(--yh-ink); font-weight: 600; margin-bottom: 12px;">
         Looking to order ready-made Festive Plum Cakes, Corporate Hampers, or Daily Desserts right now?
       </p>
-      <a href="collection.html" class="btn btn-primary btn-sm">Browse Ready-to-Order Menu ➔</a>
+      <a href="collection.html" class="btn btn-primary btn-sm">Browse Ready-to-Order Menu ↳</a>
     </div>
   </section>
 
@@ -316,5 +320,11 @@
   <script type="module" src="firebase-service.js?v=5.4.0"></script>
   <script src="data.js?v=5.4.0"></script>
   <script src="app.js?v=5.4.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" defer></script>
+  <script src="motion.js?v=8.1.0" defer></script>
 </body>
 </html>

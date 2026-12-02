@@ -15,30 +15,33 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="stylesheet" href="style.css?v=5.4.0" />
+  <link rel="stylesheet" href="atelier-theme.css?v=8.1.0" />
 </head>
 <body>
-  <!-- Main Navigation Bar -->
+  <div class="yh-scroll-progress" aria-hidden="true"></div>
+
+  <!-- Minimalist Sticky Header -->
   <header class="site-navbar">
     <div class="navbar-inner">
       <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Crest" class="brand-arch-logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="" class="yh-brand-arch-mark" />
         <div class="brand-meta">
           <span class="brand-name">Your Huckleberry</span>
-          <span class="brand-locale">@huckleberry.inn • Chennai</span>
+          <span class="brand-locale">Nungambakkam • Chennai</span>
         </div>
       </a>
       <nav aria-label="Main Navigation">
         <ul class="nav-menu">
           <li><a href="index.html">Home</a></li>
-          <li><a href="collection.html">Menu &amp; Order</a></li>
-          <li><a href="collection.html?category=festive" style="color: var(--color-terracotta); font-weight: 700;">Festive Hampers</a></li>
+          <li><a href="collection.html">Menu</a></li>
+          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
           <li><a href="atelier.html">Custom Cakes</a></li>
-          <li><a href="pipeline.html">Track Order</a></li>
+          <li><a href="pipeline.html">Track</a></li>
           <li><a href="gallery.html" class="active">Gallery</a></li>
-          <li><a href="location.html">Studio &amp; Maps</a></li>
+          <li><a href="location.html">Studio</a></li>
           <li><a href="faq.html">FAQs</a></li>
         </ul>
       </nav>
@@ -100,12 +103,12 @@
   <section style="max-width: 1240px; margin: 0 auto; padding: 20px 24px 80px;">
     
     <!-- Grand Showcase Hero Banner -->
-    <div style="position: relative; border-radius: 24px; overflow: hidden; height: 380px; margin-bottom: 40px; border: 1.5px solid rgba(212,175,55,0.35); box-shadow: 0 20px 48px -12px rgba(44,17,51,0.18);">
-      <img src="assets/images/hero-patisserie-showcase.jpg" alt="Your Huckleberry Parisian Pâtisserie Showcase" style="width: 100%; height: 100%; object-fit: cover;" />
-      <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 36px 26px 26px; background: linear-gradient(to top, rgba(28,14,33,0.95) 0%, rgba(28,14,33,0.72) 65%, rgba(28,14,33,0.08) 100%); color: #FFFFFF;">
-        <span style="font-size: 0.76rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-gold-light); font-weight: 600;">The Pâtisserie Display Cloche</span>
-        <h2 style="font-family: var(--font-editorial); font-size: 2rem; margin: 6px 0 10px; color: #FFFFFF;">Made to be Admired. Savoured Slowly.</h2>
-        <p style="font-size: 0.95rem; color: rgba(255,255,255,0.85); max-width: 650px;">Every single swirl, sugar pearl, and satin ribbon is calibrated with French culinary discipline in Chennai.</p>
+    <div class="yh-reveal" style="position: relative; border: 1px solid var(--yh-rule-mid); overflow: hidden; height: 420px; margin-bottom: 44px;">
+      <img src="assets/images/stitch-monolith-hero.jpg" alt="Your Huckleberry Parisian Pâtisserie Showcase" style="width: 100%; height: 100%; object-fit: cover;" />
+      <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 36px 28px 28px; background: linear-gradient(to top, rgba(28,22,25,0.92) 0%, rgba(28,22,25,0.62) 65%, transparent 100%); color: #F5EFE5;">
+        <span style="font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: #e5d8c0; font-weight: 600;">The Pâtisserie Display Cloche</span>
+        <h2 style="font-family: var(--font-editorial); font-size: 2.2rem; margin: 6px 0 10px; color: #F5EFE5; font-weight: 400;">Made to be Admired. Savoured Slowly.</h2>
+        <p style="font-size: 0.95rem; color: rgba(245,239,229,0.88); max-width: 650px;">Every single swirl, sugar pearl, and satin ribbon is calibrated with French culinary discipline in Chennai.</p>
       </div>
     </div>
 
@@ -115,7 +118,7 @@
       <h2 class="section-headline">Architectural Tiers</h2>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 24px;">
         
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media" style="height: 260px;">
             <img src="assets/images/tier-three-tier-grand.jpg" alt="Three-Tier Grand Couturier Wedding Cake" loading="lazy" />
             <span class="flavour-badge-chip">4.5 kg • Royal Grandeur</span>
@@ -130,7 +133,7 @@
           </div>
         </div>
 
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media" style="height: 260px;">
             <img src="assets/images/tier-two-tier-milestone.jpg" alt="Two-Tier Grand Milestone Centerpiece" loading="lazy" />
             <span class="flavour-badge-chip">2.5 kg • Most Requested</span>
@@ -145,7 +148,7 @@
           </div>
         </div>
 
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media" style="height: 260px;">
             <img src="assets/images/tier-single-petite.jpg" alt="Single-Tier Petite Classic Celebration" loading="lazy" />
             <span class="flavour-badge-chip">1.0 kg • Intimate Gatherings</span>
@@ -160,7 +163,7 @@
           </div>
         </div>
 
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media" style="height: 260px;">
             <img src="assets/images/tier-mini-couture.jpg" alt="The Mini Couture Quad Box" loading="lazy" />
             <span class="flavour-badge-chip">Box of 4 • 600g</span>
@@ -184,7 +187,7 @@
       <h2 class="section-headline">The Flavour Palette</h2>
       <div class="flavour-palette-grid">
         
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media">
             <img src="assets/images/flavour-valrhona-noir.jpg" alt="Valrhona Noir &amp; Salted Caramel Cake Slice" loading="lazy" />
             <span class="flavour-badge-chip">Chef's Special</span>
@@ -195,7 +198,7 @@
           </div>
         </div>
 
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media">
             <img src="assets/images/flavour-pistachio-raspberry.jpg" alt="Persian Pistachio &amp; Raspberry Rose Cake Slice" loading="lazy" />
             <span class="flavour-badge-chip">Signature</span>
@@ -206,7 +209,7 @@
           </div>
         </div>
 
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media">
             <img src="assets/images/flavour-vanilla-chantilly.jpg" alt="Madagascar Vanilla Bean &amp; Strawberries Cake Slice" loading="lazy" />
             <span class="flavour-badge-chip">Artisanal</span>
@@ -217,7 +220,7 @@
           </div>
         </div>
 
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media">
             <img src="assets/images/flavour-belgian-truffle.jpg" alt="Belgian Dark Chocolate Truffle Cake Slice" loading="lazy" />
             <span class="flavour-badge-chip">Classic</span>
@@ -228,7 +231,7 @@
           </div>
         </div>
 
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media">
             <img src="assets/images/flavour-blueberry-lemon.jpg" alt="Wild Blueberry &amp; Meyer Lemon Curd Cake Slice" loading="lazy" />
             <span class="flavour-badge-chip">Fresh</span>
@@ -239,7 +242,7 @@
           </div>
         </div>
 
-        <div class="flavour-showcase-card">
+        <div class="flavour-showcase-card yh-spotlight-card">
           <div class="flavour-card-media">
             <img src="assets/images/flavour-biscoff-hazelnut.jpg" alt="Lotus Biscoff &amp; Roasted Hazelnut Praline Cake Slice" loading="lazy" />
             <span class="flavour-badge-chip">Gourmet</span>
@@ -345,5 +348,11 @@
   <script type="module" src="firebase-service.js?v=5.4.0"></script>
   <script src="data.js?v=5.4.0"></script>
   <script src="app.js?v=5.4.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" defer></script>
+  <script src="motion.js?v=8.1.0" defer></script>
 </body>
 </html>

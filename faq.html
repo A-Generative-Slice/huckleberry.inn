@@ -38,30 +38,33 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="stylesheet" href="style.css?v=5.4.0" />
+  <link rel="stylesheet" href="atelier-theme.css?v=8.1.0" />
 </head>
 <body>
-  <!-- Main Navigation Bar -->
+  <div class="yh-scroll-progress" aria-hidden="true"></div>
+
+  <!-- Minimalist Sticky Header -->
   <header class="site-navbar">
     <div class="navbar-inner">
       <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Crest" class="brand-arch-logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="" class="yh-brand-arch-mark" />
         <div class="brand-meta">
           <span class="brand-name">Your Huckleberry</span>
-          <span class="brand-locale">@huckleberry.inn • Chennai</span>
+          <span class="brand-locale">Nungambakkam • Chennai</span>
         </div>
       </a>
       <nav aria-label="Main Navigation">
         <ul class="nav-menu">
           <li><a href="index.html">Home</a></li>
-          <li><a href="collection.html">Menu &amp; Order</a></li>
-          <li><a href="collection.html?category=festive" style="color: var(--color-terracotta); font-weight: 700;">Festive Hampers</a></li>
+          <li><a href="collection.html">Menu</a></li>
+          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
           <li><a href="atelier.html">Custom Cakes</a></li>
-          <li><a href="pipeline.html">Track Order</a></li>
+          <li><a href="pipeline.html">Track</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li><a href="location.html">Studio &amp; Maps</a></li>
+          <li><a href="location.html">Studio</a></li>
           <li><a href="faq.html" class="active">FAQs</a></li>
         </ul>
       </nav>
@@ -322,5 +325,11 @@
   <script type="module" src="firebase-service.js?v=5.4.0"></script>
   <script src="data.js?v=5.4.0"></script>
   <script src="app.js?v=5.4.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" defer></script>
+  <script src="motion.js?v=8.1.0" defer></script>
 </body>
 </html>

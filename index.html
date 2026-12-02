@@ -7,11 +7,11 @@
   <meta name="description" content="Your Huckleberry in Nungambakkam, Chennai bakes 100% pure veg eggless celebration cakes, mini cake boxes, Christmas plum cakes, and fresh daily desserts." />
   <link rel="canonical" href="https://yourhuckleberry.in/" />
   <!-- Open Graph -->
-  <meta property="og:title" content="Your Huckleberry | Luxury Pâtisserie Chennai" />
+  <meta property="og:title" content="Your Huckleberry | Haute Pâtisserie Chennai" />
   <meta property="og:description" content="Artisanal celebration cakes, Victorian Lambeth piping, and Miniature Couture in Chennai. 100% Pure Veg Eggless Haute Pâtisserie." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yourhuckleberry.in/" />
-  <meta property="og:image" content="https://yourhuckleberry.in/assets/images/hero-patisserie-showcase.jpg" />
+  <meta property="og:image" content="https://yourhuckleberry.in/assets/images/stitch-monolith-hero.jpg" />
   <!-- Local SEO & AI Search Structured Data (Bakery / LocalBusiness) -->
   <script type="application/ld+json">
   {
@@ -50,39 +50,57 @@
     "sameAs": ["https://www.instagram.com/huckleberry.inn"]
   }
   </script>
-  <!-- Fonts -->
+  <!-- Editorial Fonts: Italiana + Instrument Serif + Instrument Sans + Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="stylesheet" href="style.css?v=5.4.0" />
+  <link rel="stylesheet" href="atelier-theme.css?v=8.1.0" />
 </head>
-<body>
-  <!-- Main Navigation Bar -->
+<body class="yh-home-body">
+  <div class="yh-scroll-progress" aria-hidden="true"></div>
+
+  <!-- Brief Atelier Portal Curtain (First Paint Only, Instant Skip under Reduced Motion) -->
+  <div id="yh-preloader" class="yh-preloader" aria-hidden="true">
+    <div class="yh-preloader-center">
+      <img src="assets/images/huckleberry-arch-logo.png" alt="Your Huckleberry" class="yh-preloader-arch-mark" />
+      <p class="yh-preloader-title">Your Huckleberry</p>
+      <p class="yh-preloader-sub">100% Pure Veg Haute Pâtisserie • Chennai</p>
+    </div>
+    <div class="yh-preloader-foot">
+      <span class="yh-preloader-ring" aria-hidden="true"></span>
+      <span>Opening Nungambakkam Atelier</span>
+    </div>
+  </div>
+
+  <!-- Minimalist Sticky Header with Botanical Arch Crest -->
   <header class="site-navbar">
     <div class="navbar-inner">
       <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Crest" class="brand-arch-logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="" class="yh-brand-arch-mark" />
         <div class="brand-meta">
           <span class="brand-name">Your Huckleberry</span>
-          <span class="brand-locale">@huckleberry.inn • Chennai</span>
+          <span class="brand-locale">Nungambakkam • Chennai</span>
         </div>
       </a>
+
       <nav aria-label="Main Navigation">
         <ul class="nav-menu">
           <li><a href="index.html" class="active">Home</a></li>
-          <li><a href="collection.html">Menu &amp; Order</a></li>
-          <li><a href="collection.html?category=festive" style="color: var(--color-terracotta); font-weight: 700;">Festive Hampers</a></li>
+          <li><a href="collection.html">Menu</a></li>
+          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
           <li><a href="atelier.html">Custom Cakes</a></li>
-          <li><a href="pipeline.html">Track Order</a></li>
+          <li><a href="pipeline.html">Track</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li><a href="location.html">Studio &amp; Maps</a></li>
+          <li><a href="location.html">Studio</a></li>
           <li><a href="faq.html">FAQs</a></li>
         </ul>
       </nav>
+
       <div class="nav-actions">
         <a href="collection.html" class="btn btn-primary btn-sm btn-nav-cta">
-          <span>Order Menu ➔</span>
+          <span>Order Menu ↳</span>
         </a>
         <button id="btn-mobile-nav" class="mobile-nav-toggle" aria-label="Open Navigation Menu" aria-expanded="false">
           <span class="nav-bar"></span>
@@ -93,10 +111,10 @@
     </div>
 
     <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
-    <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer" data-lenis-prevent aria-hidden="true">
       <ul class="mobile-drawer-links">
-        <li><a href="index.html" class="mobile-link active"><span class="nav-item-icon">🏠</span><div class="nav-item-content"><span class="nav-item-title">Home</span><span class="nav-item-desc">Overview &amp; Pincode Check</span></div><span class="nav-item-arrow">→</span></a></li>
-        <li><a href="collection.html?category=festive" class="mobile-link" style="background: var(--color-terracotta-soft); border-left: 3px solid var(--color-terracotta);"><span class="nav-item-icon">🎄</span><div class="nav-item-content"><span class="nav-item-title" style="color: var(--color-terracotta-dark); font-weight: 700;">Festive &amp; Corporate Hampers</span><span class="nav-item-desc">Plum Cakes &amp; Holiday Boxes</span></div><span class="nav-item-arrow" style="color: var(--color-terracotta);">→</span></a></li>
+        <li><a href="index.html" class="mobile-link active"><span class="nav-item-icon">🏠</span><div class="nav-item-content"><span class="nav-item-title">Home</span><span class="nav-item-desc">Atelier Overview &amp; Pincode Check</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="collection.html?category=festive" class="mobile-link"><span class="nav-item-icon">🎄</span><div class="nav-item-content"><span class="nav-item-title">Festive &amp; Corporate Hampers</span><span class="nav-item-desc">Plum Cakes &amp; Holiday Boxes</span></div><span class="nav-item-arrow">→</span></a></li>
         <li><a href="collection.html" class="mobile-link"><span class="nav-item-icon">🍰</span><div class="nav-item-content"><span class="nav-item-title">Order Menu &amp; Desserts</span><span class="nav-item-desc">Ready-to-Order Cakes &amp; 10% Off Daily Menu</span></div><span class="nav-item-arrow">→</span></a></li>
         <li><a href="atelier.html" class="mobile-link"><span class="nav-item-icon">📞</span><div class="nav-item-content"><span class="nav-item-title">Custom &amp; Wedding Cakes</span><span class="nav-item-desc">Book a 10-Min Call with Chef Ridha</span></div><span class="nav-item-arrow">→</span></a></li>
         <li><a href="pipeline.html" class="mobile-link"><span class="nav-item-icon">📦</span><div class="nav-item-content"><span class="nav-item-title">Track Your Order</span><span class="nav-item-desc">Live Baking &amp; Delivery Progress</span></div><span class="nav-item-arrow">→</span></a></li>
@@ -107,407 +125,498 @@
       <div class="mobile-drawer-footer">
         <a href="https://wa.me/918511839668" target="_blank" rel="noopener" class="drawer-whatsapp-btn">
           <span class="wa-dot"></span>
-          <span>Chat on WhatsApp: +91 8511839668</span>
+          <span>Chat on WhatsApp: +91 85118 39668</span>
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Editorial Hero Section -->
-  <section class="hero-wrapper">
-    <div class="hero-grid">
-      <div class="hero-text">
-        <div class="section-label-chip">Fresh Eggless Bakery • Chennai</div>
-        <h1>
-          <span>Handcrafted Celebration Cakes &amp;</span> Mini Treats
-        </h1>
-        <p class="hero-subtext">
-          Baked fresh from scratch in our Nungambakkam kitchen with 100% pure veg recipes, Belgian chocolate, and real butter. Made to look lovely and taste even better.
-        </p>
-        <div class="hero-meta-strip">
-          <span class="hero-trust-pill"><span class="fssai-veg-marker"></span> 100% Eggless Pure Veg</span>
-          <span class="hero-trust-pill">Nungambakkam Kitchen</span>
-          <span class="hero-trust-pill">Chilled AC Delivery</span>
+  <!-- 1. LÉO PARPEIX-INSPIRED FULLSCREEN 3D PATISSERIE ATELIER HERO WITH BESPOKE CAKE -->
+  <section class="yh-leo-hero" data-cursor="Spin Cake" aria-label="Your Huckleberry 3D Patisserie Atelier">
+    <div id="yh-hero-canvas-host" class="yh-leo-canvas-host" aria-hidden="true"></div>
+    <img id="yh-hero-fallback-img" class="yh-leo-fallback-img" src="assets/images/stitch-monolith-hero.jpg" alt="Architectural three-tier dark chocolate celebration cake with Victorian Lambeth piping" />
+
+    <div class="yh-leo-hero-overlay">
+      <div class="yh-leo-hero-topbar">
+        <span>Shafee Mohammed Rd • Nungambakkam</span>
+        <span>● 100% Pure Veg Eggless Atelier</span>
+      </div>
+
+      <div class="yh-leo-hero-bottom">
+        <div class="yh-leo-hero-statement">
+          <h1 class="yh-leo-hero-headline">
+            Baked to be admired.<br />
+            Crafted to be<br />
+            savoured slowly.
+          </h1>
+          <button type="button" id="yh-hero-scroll-btn" class="yh-leo-scroll-cue" data-cursor="Scroll">
+            <span>Scroll down</span>
+            <span aria-hidden="true">↓</span>
+          </button>
         </div>
-        <div class="hero-cta-group">
-          <a href="collection.html" class="btn btn-primary">
-            <span>Browse Menu &amp; Order ➔</span>
+
+        <div class="yh-leo-hero-actions">
+          <span id="yh-hero-spin-note" class="yh-leo-spin-hint">
+            <span class="yh-hint-desk">Move cursor • Tap cake to rotate 360°</span>
+            <span class="yh-hint-mob">Swipe or tap cake to spin</span>
+          </span>
+          <a href="collection.html" class="yh-bent-cta yh-hero-menu-link">
+            <span class="yh-bent-arrow">↳</span>
+            <span>Enter Order Menu</span>
           </a>
-          <a href="atelier.html" class="btn btn-secondary">
-            <span>Custom &amp; Wedding Cakes</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Hero Visual Showcase -->
-      <div class="hero-visual-frame">
-        <div class="hero-media-wrapper">
-          <img src="assets/images/hero-patisserie-showcase.jpg" alt="Your Huckleberry Fresh Celebration Cakes" />
-          <div class="hero-image-caption">
-            <span>Shafee Mohammed Road Kitchen, Nungambakkam</span>
-          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Above-the-Fold Trust & Instant Chennai Delivery Pincode Checker -->
-  <section class="trust-pincode-strip" aria-label="Chennai delivery check and ratings">
-    <div class="trust-pincode-card">
-      <div class="trust-proof-block">
-        <div class="trust-rating-row">
-          <span class="trust-stars" aria-label="4.9 out of 5 stars">★★★★★</span>
-          <span>4.9 Rated across Chennai • 100% Pure Veg Eggless</span>
+  <!-- 2. LÉO PARPEIX EDITORIAL TRIO STRIP + INTERACTIVE MONUMENTAL STATEMENT -->
+  <section id="atelier-story" class="yh-leo-intro-section">
+    <div class="yh-container">
+      <!-- 3-Column Asymmetrical Top Strip -->
+      <div class="yh-leo-top-strip yh-reveal">
+        <div class="yh-leo-strip-left">
+          <span>Baked in Nungambakkam</span>
+          <span>Delivering across Chennai</span>
         </div>
-        <span class="trust-subcopy">Baked fresh from scratch in Nungambakkam with Belgian chocolate and French butter.</span>
+        <div class="yh-leo-strip-star" aria-hidden="true">*</div>
+        <div class="yh-leo-strip-right">
+          <span>Founder: <strong>Chef Ridha</strong> • Callebaut 70%</span>
+          <span>French Cultured Butter • Zero Premixes</span>
+        </div>
       </div>
-      <form class="pincode-checker-form" aria-label="Check Chennai delivery pincode">
-        <label for="home-pincode-input" style="position:absolute; width:1px; height:1px; overflow:hidden;">Enter Chennai Pincode</label>
-        <input id="home-pincode-input" name="pincode" type="text" inputmode="numeric" maxlength="6" class="pincode-input" placeholder="Enter 6-digit PIN" required />
-        <button type="submit" class="btn btn-primary btn-sm">Check PIN</button>
-      </form>
-      <div class="pincode-result-msg" role="status" aria-live="polite"></div>
-    </div>
-  </section>
 
-  <!-- Simple 3-Step Beginner-Friendly Ordering Guide -->
-  <section class="simple-steps-section" aria-label="How ordering works">
-    <div class="simple-steps-grid">
-      <div class="simple-step-card">
-        <span class="simple-step-num">1</span>
+      <!-- Interactive Giant Stacked Headline ("Click to Drizzle / Swap Statement") -->
+      <div class="yh-statement-stage" id="yh-statement-stage" data-cursor="Tap" role="button" tabindex="0" aria-label="Tap to swap statement and scatter berries">
+        <div id="yh-berry-layer" class="yh-berry-layer" aria-hidden="true"></div>
+        <h2 id="yh-statement-heading" class="yh-giant-stack">
+          <span class="yh-stack-line">Purely</span>
+          <span class="yh-stack-line">Eggless</span>
+          <span class="yh-stack-line">Patisserie</span>
+        </h2>
+        <span class="yh-statement-cue">(Click or tap to scatter huckleberries &amp; explore craft)</span>
+      </div>
+
+      <!-- Chef Ridha Prose Manifesto & Concierge Open Frame -->
+      <div class="yh-asymmetric-bio yh-reveal" style="padding-top: 32px; border-top: 1px solid var(--yh-rule);">
         <div>
-          <h3>Pick Treats or Book a Call</h3>
-          <p>Add festive hampers and daily desserts to your bag, or book a quick call with Chef Ridha for custom cakes.</p>
+          <span class="yh-bio-kicker">Bonjour — Behind the Kitchen</span>
+          <h2 class="yh-bio-name">Chef Ridha</h2>
+          <span class="yh-bio-role">Artisanal Cake Atelier • Est. Chennai</span>
         </div>
-      </div>
-      <div class="simple-step-card">
-        <span class="simple-step-num">2</span>
-        <div>
-          <h3>Pay via UPI &amp; Upload Proof</h3>
-          <p>Scan our official UPI QR with zero extra fee and upload your payment screenshot to confirm your slot.</p>
-        </div>
-      </div>
-      <div class="simple-step-card">
-        <span class="simple-step-num">3</span>
-        <div>
-          <h3>Track Live Until Delivery</h3>
-          <p>Enter your order token any time to watch your cake move from payment check and oven to chilled delivery.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Festive & Corporate Christmas Season Highlight Ribbon -->
-  <section class="festive-ribbon-bar" style="margin-top: 24px;">
-    <div class="festive-ribbon-inner">
-      <div style="display: flex; align-items: center; gap: 14px;">
-        <div style="width: 42px; height: 42px; border-radius: 50%; background: var(--color-terracotta); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
-          🎄
-        </div>
-        <div>
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-terracotta-dark); background: rgba(168,62,28,0.1); padding: 2px 8px; border-radius: 4px;">December Season</span>
-            <span style="font-size: 0.72rem; font-weight: 700; color: var(--color-veg-green); background: var(--color-veg-bg); padding: 2px 8px; border-radius: 4px;">100% Pure Veg</span>
-          </div>
-          <h2 style="font-family: var(--font-editorial); font-size: 1.28rem; color: var(--color-plum-royal); margin: 4px 0 0; font-weight: 600;">Christmas Plum Cakes &amp; Gift Hampers Are Now Open</h2>
-        </div>
-      </div>
-      <div class="festive-ribbon-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <a href="collection.html?category=festive" class="btn-terracotta">
-          <span>Explore Festive Hampers ➔</span>
-        </a>
-        <a href="https://wa.me/918511839668?text=Hello%20Your%20Huckleberry%21%20Inquiring%20about%20Corporate%20Christmas%20Hampers%20for%20our%20Chennai%20office." target="_blank" rel="noopener" class="btn btn-sm btn-secondary">
-          <span>Corporate Bulk Inquiry</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ₹39 First-Time Chennai Buyer Trial Cake Banner -->
-  <section class="trial-banner-wrap" style="max-width: 1200px; margin: 24px auto 0; padding: 0 24px;">
-    <div class="trial-banner-card" style="background: linear-gradient(135deg, #3E1929 0%, #582038 100%); color: #FAF7F2; border-radius: 18px; padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: 0 12px 28px -8px rgba(62,25,41,0.28);">
-      <div style="max-width: 640px;">
-        <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
-          <span style="font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; background: #D4AF37; color: #2D111D; padding: 3px 9px; border-radius: 20px;">CODE: TASTE39</span>
-          <span style="font-size: 0.76rem; color: #F5DFC0;">First-Time Chennai Buyers</span>
-        </div>
-        <h2 style="font-family: var(--font-editorial); font-size: 1.42rem; margin: 0 0 6px; color: #FFFFFF; font-weight: 500;">Try Our Cake for ₹39 Before You Order</h2>
-        <p style="font-size: 0.88rem; color: rgba(250,247,242,0.88); margin: 0; line-height: 1.55;">
-          New to Your Huckleberry? Apply <strong>TASTE39</strong> for ₹39 instant credit on our ₹78 eggless Belgian chocolate mini treat — pay just <strong>₹39</strong> on your verified account!
-        </p>
-      </div>
-      <button type="button" class="btn btn-open-trial-checkout" style="background: #D4AF37; color: #2D111D; font-weight: 700; padding: 12px 22px; border-radius: 10px; border: none; cursor: pointer; white-space: nowrap;">
-        Try for ₹39 ➔
-      </button>
-    </div>
-  </section>
-
-  <!-- Brand Philosophy / Standards Ribbon -->
-  <section class="philosophy-ribbon">
-    <div class="philosophy-inner">
-      <div class="philosophy-card">
-        <span class="philosophy-number">01</span>
-        <h3 class="philosophy-title">100% Pure Veg &amp; Eggless</h3>
-        <p class="philosophy-desc">Made with real Belgian chocolate, French butter, and Madagascar vanilla. No eggs, no gelatine, and no commercial premixes.</p>
-      </div>
-      <div class="philosophy-card">
-        <span class="philosophy-number">02</span>
-        <h3 class="philosophy-title">Hand-Piped Designs</h3>
-        <p class="philosophy-desc">Every ruffle, pearl, and custom message is piped by hand on the morning of your celebration so it looks crisp and fresh.</p>
-      </div>
-      <div class="philosophy-card">
-        <span class="philosophy-number">03</span>
-        <h3 class="philosophy-title">Chilled Chennai Delivery</h3>
-        <p class="philosophy-desc">Packed in sturdy ribbon boxes and delivered cool in air-conditioned cars across Chennai, or ready for free studio pickup.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Curated Signature Creations Showcase -->
-  <section class="showcase-section">
-    <div class="showcase-container">
-      <div class="section-header-centered">
-        <div class="section-label-chip">Most Loved Cakes</div>
-        <h2 class="section-headline">Our Signature Cakes</h2>
-        <p class="section-subtext">Freshly baked for small family dinners or big milestone celebrations.</p>
-      </div>
-
-      <div class="product-grid-four">
-        
-        <!-- Product 1 -->
-        <article class="product-card">
-          <div class="product-card-media">
-            <img src="assets/images/tier-mini-couture.jpg" alt="The Miniature Couture Quad Box" loading="lazy" />
-            <span class="product-badge">Box of 4 • 600g</span>
-          </div>
-          <div class="product-card-body">
-            <h3 class="product-title">Miniature Couture Quad Box</h3>
-            <p class="product-desc">Four individual designer mini cakes packed in a luxury gift box tied with ivory satin ribbons.</p>
-            <div class="product-card-footer">
-              <span class="product-price">₹1,200</span>
-              <a href="collection.html" class="btn btn-secondary btn-sm">View Box ➔</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Product 2 -->
-        <article class="product-card">
-          <div class="product-card-media">
-            <img src="assets/images/tier-single-petite.jpg" alt="Single Tier Petite Classic" loading="lazy" />
-            <span class="product-badge">1.0 kg • 6 to 8 Servings</span>
-          </div>
-          <div class="product-card-body">
-            <h3 class="product-title">Single Tier Petite Classic</h3>
-            <p class="product-desc">Silk buttercream spirals crowned with hand-piped rosettes, fresh ruby raspberries, and edible gold leaf.</p>
-            <div class="product-card-footer">
-              <span class="product-price">₹1,650</span>
-              <a href="atelier.html" class="btn btn-secondary btn-sm">Book Chef Call ➔</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Product 3 -->
-        <article class="product-card">
-          <div class="product-card-media">
-            <img src="assets/images/tier-two-tier-milestone.jpg" alt="Two-Tier Grand Milestone" loading="lazy" />
-            <span class="product-badge popular-badge">Most Requested</span>
-          </div>
-          <div class="product-card-body">
-            <h3 class="product-title">Two-Tier Grand Milestone</h3>
-            <p class="product-desc">Vintage Lambeth Victorian ruffles, draped garlands, heirloom luster pearls, and champagne satin ribbon bow.</p>
-            <div class="product-card-footer">
-              <span class="product-price">₹3,950</span>
-              <a href="atelier.html" class="btn btn-primary btn-sm">Book Chef Call ➔</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Product 4 -->
-        <article class="product-card">
-          <div class="product-card-media">
-            <img src="assets/images/tier-three-tier-grand.jpg" alt="Three-Tier Grand Couturier" loading="lazy" />
-            <span class="product-badge">4.5 kg • Royal Grandeur</span>
-          </div>
-          <div class="product-card-body">
-            <h3 class="product-title">Three-Tier Grand Couturier</h3>
-            <p class="product-desc">Master-level Lambeth royal icing architecture with intricate baroque lace, wafer florals, and 24K gold leaf.</p>
-            <div class="product-card-footer">
-              <span class="product-price">₹6,500</span>
-              <a href="atelier.html" class="btn btn-secondary btn-sm">Book Chef Call ➔</a>
-            </div>
-          </div>
-        </article>
-
-      </div>
-
-      <!-- Everyday Desserts Promo Callout (From Menu Flyer • 10% Off) -->
-      <div style="margin-top: 36px; background: linear-gradient(135deg, #FAF7F2 0%, #F5EFEB 100%); border: 1.5px solid rgba(194, 149, 87, 0.35); border-radius: 16px; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; box-shadow: 0 8px 24px -6px rgba(74, 20, 32, 0.06);">
-        <div style="max-width: 650px;">
-          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-            <span style="font-family: var(--font-accent); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-gold-deep); font-weight: 600;">Everyday Happiness Menu</span>
-            <span style="background: var(--color-plum-deep); color: #FFFFFF; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 600;">10% OFF ALL DESSERTS</span>
-          </div>
-          <h3 style="font-family: var(--font-editorial); font-size: 1.5rem; color: var(--color-plum-deep); margin: 0 0 6px; font-weight: 500;">Gourmet Desserts, Tubs &amp; Swiss Rolls</h3>
-          <p style="font-size: 0.88rem; color: var(--color-text-muted); margin: 0; line-height: 1.5;">
-            Ferrero Rocher pastries, baked cheesecakes, Milo tres leches, brownie tubs, and lava cakes handcrafted daily in Thousand Lights &amp; Nungambakkam. Same great desserts, now 10% sweeter!
+        <div class="yh-bio-prose">
+          <p id="yh-manifesto-scrub">
+            Every cake, miniature couture box, and festive hamper at Your Huckleberry is baked from scratch on the morning of your celebration in our dedicated 100% pure vegetarian, eggless kitchen on Shafee Mohammed Road.
           </p>
-        </div>
-        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-          <a href="collection.html" class="btn btn-primary btn-sm">See All Daily Desserts ➔</a>
-          <a href="https://wa.me/917338777927" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Hotline: 7338777927</a>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- The 6 Signature Flavours (Cut Cake Slices) -->
-  <section class="flavours-section">
-    <div class="flavours-container">
-      <div class="section-header-centered">
-        <div class="section-label-chip">Pure Eggless Flavor Craft</div>
-        <h2 class="section-headline">The Flavour Palette</h2>
-        <p class="section-subtext">Clean-label Belgian chocolate, steeped botanicals, and real fruit compotes.</p>
-      </div>
-
-      <div class="flavour-grid-six">
-        
-        <div class="flavour-item-card">
-          <div class="flavour-item-media">
-            <img src="assets/images/flavour-valrhona-noir.jpg" alt="Valrhona Noir &amp; Salted Caramel" loading="lazy" />
-          </div>
-          <div class="flavour-item-body">
-            <span class="flavour-tag">Chef's Special</span>
-            <h3 class="flavour-name">Valrhona Noir &amp; Salted Caramel</h3>
-            <p class="flavour-notes">70% Callebaut dark ganache, cocoa genois sponge, and molten fleur de sel caramel.</p>
-          </div>
-        </div>
-
-        <div class="flavour-item-card">
-          <div class="flavour-item-media">
-            <img src="assets/images/flavour-pistachio-raspberry.jpg" alt="Persian Pistachio &amp; Raspberry Rose" loading="lazy" />
-          </div>
-          <div class="flavour-item-body">
-            <span class="flavour-tag">Signature</span>
-            <h3 class="flavour-name">Persian Pistachio &amp; Raspberry Rose</h3>
-            <p class="flavour-notes">Natural pistachio sponge crumb, wild ruby raspberry gelée, and rosewater mascarpone.</p>
-          </div>
-        </div>
-
-        <div class="flavour-item-card">
-          <div class="flavour-item-media">
-            <img src="assets/images/flavour-vanilla-chantilly.jpg" alt="Madagascar Vanilla Bean &amp; Strawberries" loading="lazy" />
-          </div>
-          <div class="flavour-item-body">
-            <span class="flavour-tag">Artisanal</span>
-            <h3 class="flavour-name">Madagascar Vanilla &amp; Strawberries</h3>
-            <p class="flavour-notes">Bourbon vanilla bean caviar sponge, airy Chantilly, and fresh sliced sweet strawberries.</p>
-          </div>
-        </div>
-
-        <div class="flavour-item-card">
-          <div class="flavour-item-media">
-            <img src="assets/images/flavour-belgian-truffle.jpg" alt="Belgian Dark Chocolate Truffle" loading="lazy" />
-          </div>
-          <div class="flavour-item-body">
-            <span class="flavour-tag">Classic</span>
-            <h3 class="flavour-name">Belgian Dark Chocolate Truffle</h3>
-            <p class="flavour-notes">Chocolate truffle mousse with ultra-glossy mirror glaze shine and praline feuilletine crust.</p>
-          </div>
-        </div>
-
-        <div class="flavour-item-card">
-          <div class="flavour-item-media">
-            <img src="assets/images/flavour-blueberry-lemon.jpg" alt="Wild Blueberry &amp; Meyer Lemon Curd" loading="lazy" />
-          </div>
-          <div class="flavour-item-body">
-            <span class="flavour-tag">Fresh</span>
-            <h3 class="flavour-name">Wild Blueberry &amp; Meyer Lemon</h3>
-            <p class="flavour-notes">Zesty lemon sponge with simmered wild blueberry compote and light Meyer lemon curd.</p>
-          </div>
-        </div>
-
-        <div class="flavour-item-card">
-          <div class="flavour-item-media">
-            <img src="assets/images/flavour-biscoff-hazelnut.jpg" alt="Lotus Biscoff &amp; Roasted Hazelnut" loading="lazy" />
-          </div>
-          <div class="flavour-item-body">
-            <span class="flavour-tag">Gourmet</span>
-            <h3 class="flavour-name">Lotus Biscoff &amp; Roasted Hazelnut</h3>
-            <p class="flavour-notes">Spiced speculoos crumb, creamy caramelized Biscoff spread, and roasted Piedmont hazelnuts.</p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Atelier Story & Craftsmanship Feature -->
-  <section class="story-section">
-    <div class="story-container">
-      <div class="story-grid">
-        <div class="story-media-frame">
-          <img src="assets/images/atelier-kitchen-craft.jpg" alt="Artisan Pastry Chef Hand Piping Buttercream" loading="lazy" />
-        </div>
-        <div class="story-text-body">
-          <div class="section-label-chip">Shafee Mohammed Road, Chennai</div>
-          <h2 class="section-headline">Our Fresh Scratch Kitchen</h2>
-          <p class="story-paragraph">
-            We never use premixes or shortcuts. Every cake is baked fresh on your celebration morning with real butter, rich chocolate, and clean hand-piped finishes by our bakers in Nungambakkam.
+          <p>
+            We cherish restraint, clean architectural piping, and honest ingredients: Callebaut 70% dark chocolate couverture, cultured butter, Madagascar Bourbon vanilla, and plant-based fruit pectins—zero gelatin and zero rushed finishes.
           </p>
-          <div class="story-features-list">
-            <div class="story-feature-item">
-              <strong>100% Pure Veg &amp; Eggless:</strong> Dedicated vegetarian kitchen using real dairy and Belgian chocolate.
-            </div>
-            <div class="story-feature-item">
-              <strong>Live Order Updates:</strong> Track your cake from payment check and oven to chilled doorstep delivery.
-            </div>
-          </div>
-          <div class="story-actions">
-            <a href="pipeline.html" class="btn btn-primary">
-              <span>Track Your Order ➔</span>
+          <div style="display:flex; flex-wrap:wrap; gap:24px; margin-top:24px;">
+            <a href="collection.html" class="yh-bent-cta">
+              <span class="yh-bent-arrow">↳</span>
+              <span>Browse Ready-to-Order Menu</span>
             </a>
-            <a href="location.html" class="btn btn-secondary">
-              <span>Studio &amp; Map</span>
+            <a href="atelier.html" class="yh-bent-cta">
+              <span class="yh-bent-arrow">↳</span>
+              <span>Book a 10-Min Custom Cake Call</span>
             </a>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- Live 7:00 PM to 7:30 PM Evening Saver -->
-  <section style="max-width: 1200px; margin: 0 auto 48px; padding: 0 16px;">
-    <div id="zero-waste-saver-mount"></div>
-  </section>
+      <!-- Open-Top Architectural Hairline Bar (Chennai PIN + 7 PM Surplus Countdown) -->
+      <div class="yh-open-frame yh-reveal" style="margin-top: 56px;">
+        <div class="yh-concierge-grid">
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <span style="font-size:0.74rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--yh-stone);">Chennai Chilled Dispatch</span>
+              <span style="font-size:0.76rem; color:var(--yh-veg); font-weight:600;">★ 4.9 Rated • 100% Pure Veg</span>
+            </div>
+            <form class="pincode-checker-form" aria-label="Check Chennai delivery pincode" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+              <label for="home-pincode-input" style="position:absolute; width:1px; height:1px; overflow:hidden;">Enter Chennai Pincode</label>
+              <input id="home-pincode-input" name="pincode" type="text" inputmode="numeric" maxlength="6" class="pincode-input yh-underline-input" placeholder="Enter 6-digit Chennai PIN (e.g. 600006)" required style="flex:1; min-width:200px;" />
+              <button type="submit" class="btn btn-primary btn-sm" style="padding:10px 20px;">Verify PIN</button>
+            </form>
+            <div class="pincode-result-msg" role="status" aria-live="polite" style="margin-top:8px;"></div>
+          </div>
 
-  <!-- Direct Custom Cake Call Banner -->
-  <section class="booking-banner-section">
-    <div class="booking-banner-inner">
-      <div class="section-label-chip" style="background: rgba(255,255,255,0.15); color: var(--color-gold-light);">Custom Celebration Cakes</div>
-      <h2 class="booking-banner-title">Planning a Wedding or Custom Celebration Cake?</h2>
-      <p class="booking-banner-desc">
-        Share your event date and dream cake photos to book a quick 10-minute phone call with Chef Ridha, or browse our ready menu to order online right away.
-      </p>
-      <div class="booking-banner-cta">
-        <a href="atelier.html" class="btn btn-primary" style="background: var(--color-gold-champagne); color: var(--color-plum-deep);">
-          <span>Book a 10-Min Chef Call ➔</span>
-        </a>
-        <a href="collection.html" class="btn btn-secondary" style="border-color: rgba(255,255,255,0.35); color: #FFFFFF;">
-          <span>Order Ready Menu &amp; Hampers</span>
-        </a>
+          <div class="yh-concierge-rule" aria-hidden="true"></div>
+
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <span style="font-size:0.74rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--yh-clay); font-weight:600;">7:00 PM Zero-Waste Reserve</span>
+              <span id="yh-hero-surplus-status" style="font-size:0.72rem; color:var(--yh-muted);">Opens Daily 7:00 PM IST</span>
+            </div>
+            <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <span id="yh-hero-surplus-clock" style="font-family:var(--font-display); font-size:1.75rem; letter-spacing:0.06em; color:var(--yh-ink);">--h : --m : --s</span>
+              <a href="collection.html?category=flash" class="yh-bent-cta">
+                <span class="yh-bent-arrow">↳</span>
+                <span>Surplus Vault</span>
+              </a>
+            </div>
+            <p style="font-size:0.78rem; color:var(--yh-stone); margin:6px 0 0;">Fresh closing-hour cakes &amp; desserts released nightly at near-cost.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Site Footer -->
+  <!-- 3. SELECTED CREATIONS DRAG-WITH-INERTIA CRAFT STRIP + CASE LEDGER -->
+  <section class="yh-craft-strip-section" aria-label="Selected Atelier Creations">
+    <div class="yh-container yh-craft-strip-header" style="margin-bottom: 18px;">
+      <div>
+        <span style="font-size:0.72rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--yh-stone); display:block; margin-bottom:4px;">Selected Creations</span>
+        <h2 class="yh-ledger-heading" style="margin:0;">Atelier Case Reel</h2>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="yh-mobile-swipe-hint">Swipe ↔</span>
+        <button type="button" id="yh-strip-toggle" class="btn btn-secondary btn-sm" style="padding:6px 14px; font-size:0.74rem;" aria-pressed="false">Pause Drift</button>
+      </div>
+    </div>
+
+    <div id="yh-drag-viewport" class="yh-drag-viewport" data-cursor="Drag">
+      <div id="yh-drag-track" class="yh-drag-track">
+        <div class="yh-strip-frame yh-strip-frame--wide">
+          <img src="assets/images/atelier-kitchen-craft.jpg" alt="Hand-piping fresh buttercream ruffles" />
+          <span class="yh-strip-caption">Lambeth Piping • Nungambakkam</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--square">
+          <img src="assets/images/stitch-huckleberry-tart.jpg" alt="Wild berry tart with spun sugar lattice" />
+          <span class="yh-strip-caption">Spun Sugar &amp; Berry Sablé</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--tall">
+          <img src="assets/images/mini-arch-bow-clean.jpg" alt="French arch mini couture cake with ribbon bow" />
+          <span class="yh-strip-caption">French Arch • Ribbon Edition</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--wide">
+          <img src="assets/images/pipeline-step1-consult.jpg" alt="Bespoke cake consultation sketches and palette" />
+          <span class="yh-strip-caption">Bespoke Palette Blueprint</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--square">
+          <img src="assets/images/caramel-chocolate-slice.jpg" alt="Salted caramel dark chocolate slice" />
+          <span class="yh-strip-caption">Valrhona &amp; Fleur de Sel</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--tall">
+          <img src="assets/images/tier-mini-couture.jpg" alt="Miniature couture quad gift box" />
+          <span class="yh-strip-caption">Miniature Couture Quad</span>
+        </div>
+        <!-- Duplicated set for seamless loop -->
+        <div class="yh-strip-frame yh-strip-frame--wide">
+          <img src="assets/images/atelier-kitchen-craft.jpg" alt="Hand-piping fresh buttercream ruffles" loading="lazy" />
+          <span class="yh-strip-caption">Lambeth Piping • Nungambakkam</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--square">
+          <img src="assets/images/stitch-huckleberry-tart.jpg" alt="Wild berry tart with spun sugar lattice" loading="lazy" />
+          <span class="yh-strip-caption">Spun Sugar &amp; Berry Sablé</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--tall">
+          <img src="assets/images/mini-arch-bow-clean.jpg" alt="French arch mini couture cake with ribbon bow" loading="lazy" />
+          <span class="yh-strip-caption">French Arch • Ribbon Edition</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--wide">
+          <img src="assets/images/pipeline-step1-consult.jpg" alt="Bespoke cake consultation sketches and palette" loading="lazy" />
+          <span class="yh-strip-caption">Bespoke Palette Blueprint</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--square">
+          <img src="assets/images/caramel-chocolate-slice.jpg" alt="Salted caramel dark chocolate slice" loading="lazy" />
+          <span class="yh-strip-caption">Valrhona &amp; Fleur de Sel</span>
+        </div>
+        <div class="yh-strip-frame yh-strip-frame--tall">
+          <img src="assets/images/tier-mini-couture.jpg" alt="Miniature couture quad gift box" loading="lazy" />
+          <span class="yh-strip-caption">Miniature Couture Quad</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Léo Parpeix Selected Project Metadata Strip -->
+    <div class="yh-container">
+      <div class="yh-leo-project-meta">
+        <div>
+          <span class="yh-pm-num">01</span>
+          <strong class="yh-pm-title">Victorian Lambeth &amp; Couture Tiers</strong>
+          <span class="yh-pm-tag">(Celebration Architecture)</span>
+        </div>
+        <div>
+          <span class="yh-pm-label">Standard</span>
+          <span>100% Pure Veg Eggless</span>
+        </div>
+        <div>
+          <span class="yh-pm-label">Dispatch</span>
+          <span>Chilled Chennai Cars</span>
+        </div>
+        <div>
+          <a href="atelier.html" class="yh-bent-cta">
+            <span class="yh-bent-arrow">↳</span>
+            <span>Commission Custom Tier</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ASYMMETRIC 1/3 + 2/3 EDITORIAL DIPTYCH -->
+  <section class="yh-section-pad">
+    <div class="yh-container">
+      <div class="yh-diptych-grid yh-reveal">
+        <div class="yh-diptych-small">
+          <img src="assets/images/stitch-huckleberry-tart.jpg" alt="Handcrafted berry sablé tart" loading="lazy" />
+          <div class="yh-diptych-note">
+            <span>I. Botanical Sablé</span>
+            <span>Daily Batch</span>
+          </div>
+        </div>
+        <div class="yh-diptych-large" data-parallax="24">
+          <img src="assets/images/hero-patisserie-showcase.jpg" alt="Your Huckleberry tiered celebration cake display" loading="lazy" />
+          <div class="yh-diptych-note">
+            <span>II. Victorian Lambeth &amp; Tiered Architecture — Shafee Mohammed Road</span>
+            <span>100% Pure Veg</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. TWO-COLUMN HAIRLINE LEDGER (Interactive Flavours + Expandable Craft DNA Archives & 2x2 Stats) -->
+  <section class="yh-section-pad" style="border-top: 1px solid var(--yh-rule); background: var(--yh-canvas-alt);">
+    <div class="yh-container">
+      <div class="yh-ledger-two">
+        <!-- Left Ledger: 6 Signature Flavours -->
+        <div>
+          <h2 class="yh-ledger-heading">Signature Flavours</h2>
+          <ul class="yh-ledger-list">
+            <li class="yh-ledger-row is-active" data-cursor="Inspect" data-img="assets/images/flavour-valrhona-noir.jpg" data-title="Valrhona Noir &amp; Salted Caramel" data-desc="70% Callebaut dark ganache, cocoa sponge, and molten fleur de sel caramel.">
+              <span class="yh-ledger-title">Valrhona Noir &amp; Salted Caramel</span>
+              <span class="yh-ledger-meta">Chef's Special</span>
+            </li>
+            <li class="yh-ledger-row" data-cursor="Inspect" data-img="assets/images/flavour-pistachio-raspberry.jpg" data-title="Persian Pistachio &amp; Raspberry Rose" data-desc="Natural pistachio sponge crumb, wild ruby raspberry gelée, and rosewater mascarpone.">
+              <span class="yh-ledger-title">Persian Pistachio &amp; Raspberry Rose</span>
+              <span class="yh-ledger-meta">Signature</span>
+            </li>
+            <li class="yh-ledger-row" data-cursor="Inspect" data-img="assets/images/flavour-vanilla-chantilly.jpg" data-title="Madagascar Vanilla &amp; Strawberries" data-desc="Bourbon vanilla bean caviar sponge, airy Chantilly, and fresh sliced strawberries.">
+              <span class="yh-ledger-title">Madagascar Vanilla &amp; Strawberries</span>
+              <span class="yh-ledger-meta">Artisanal</span>
+            </li>
+            <li class="yh-ledger-row" data-cursor="Inspect" data-img="assets/images/flavour-belgian-truffle.jpg" data-title="Belgian Dark Chocolate Truffle" data-desc="Chocolate truffle mousse with ultra-glossy mirror glaze and praline feuilletine crust.">
+              <span class="yh-ledger-title">Belgian Dark Chocolate Truffle</span>
+              <span class="yh-ledger-meta">Classic</span>
+            </li>
+            <li class="yh-ledger-row" data-cursor="Inspect" data-img="assets/images/flavour-blueberry-lemon.jpg" data-title="Wild Blueberry &amp; Meyer Lemon" data-desc="Zesty lemon sponge with simmered wild blueberry compote and light Meyer lemon curd.">
+              <span class="yh-ledger-title">Wild Blueberry &amp; Meyer Lemon</span>
+              <span class="yh-ledger-meta">Fresh</span>
+            </li>
+            <li class="yh-ledger-row" data-cursor="Inspect" data-img="assets/images/flavour-biscoff-hazelnut.jpg" data-title="Lotus Biscoff &amp; Roasted Hazelnut" data-desc="Spiced speculoos crumb, caramelized Biscoff spread, and roasted Piedmont hazelnuts.">
+              <span class="yh-ledger-title">Lotus Biscoff &amp; Roasted Hazelnut</span>
+              <span class="yh-ledger-meta">Gourmet</span>
+            </li>
+          </ul>
+
+          <!-- Interactive Slice Preview Print -->
+          <div class="yh-tasting-preview-box yh-reveal">
+            <img id="yh-tasting-img" src="assets/images/flavour-valrhona-noir.jpg" alt="Valrhona Noir &amp; Salted Caramel" />
+            <div>
+              <span style="font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--yh-stone);">Selected Slice Preview</span>
+              <h3 id="yh-tasting-title" style="font-family:var(--font-editorial); font-size:1.35rem; font-weight:400; margin:2px 0 4px; color:var(--yh-ink);">Valrhona Noir &amp; Salted Caramel</h3>
+              <p id="yh-tasting-desc" style="font-size:0.84rem; color:var(--yh-muted); margin:0 0 10px; line-height:1.5;">
+                70% Callebaut dark ganache, cocoa sponge, and molten fleur de sel caramel.
+              </p>
+              <a href="atelier.html" class="yh-bent-cta" style="font-size:0.8rem;">
+                <span class="yh-bent-arrow">↳</span>
+                <span>Commission This Flavour</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Ledger: Craft DNA Accordion Archives + 2x2 Minimalist Stat Grid -->
+        <div>
+          <h2 class="yh-ledger-heading">Our Craft DNA</h2>
+          <ul class="yh-ledger-list">
+            <li class="yh-ledger-row yh-dna-row" data-cursor="Read" aria-expanded="false">
+              <div class="yh-dna-head">
+                <span class="yh-ledger-title">100% Pure Veg &amp; Eggless</span>
+                <span class="yh-dna-meta-wrap"><span class="yh-ledger-meta">Zero Eggs • Zero Gelatin</span><span class="yh-dna-chevron" aria-hidden="true">+</span></span>
+              </div>
+              <div class="yh-dna-panel">
+                <p class="yh-dna-detail">Dedicated vegetarian studio using pure cultured butter, Belgian couverture, and citrus fruit pectin—never eggs, animal gelatin, or rennet.</p>
+              </div>
+            </li>
+            <li class="yh-ledger-row yh-dna-row" data-cursor="Read" aria-expanded="false">
+              <div class="yh-dna-head">
+                <span class="yh-ledger-title">Scratch Morning Bake</span>
+                <span class="yh-dna-meta-wrap"><span class="yh-ledger-meta">Never Premixes</span><span class="yh-dna-chevron" aria-hidden="true">+</span></span>
+              </div>
+              <div class="yh-dna-panel">
+                <p class="yh-dna-detail">Every sponge, ganache, and Lambeth ruffle is prepared fresh on your celebration morning—never frozen stock or commercial sponge mixes.</p>
+              </div>
+            </li>
+            <li class="yh-ledger-row yh-dna-row" data-cursor="Read" aria-expanded="false">
+              <div class="yh-dna-head">
+                <span class="yh-ledger-title">50% Direct UPI Booking</span>
+                <span class="yh-dna-meta-wrap"><span class="yh-ledger-meta">Zero Gateway Fee</span><span class="yh-dna-chevron" aria-hidden="true">+</span></span>
+              </div>
+              <div class="yh-dna-panel">
+                <p class="yh-dna-detail">Pay directly to our verified merchant UPI (eoteatop@okicici) with zero aggregator markups and instant #HK-XXXXXX kitchen slot tracking.</p>
+              </div>
+            </li>
+            <li class="yh-ledger-row yh-dna-row" data-cursor="Read" aria-expanded="false">
+              <div class="yh-dna-head">
+                <span class="yh-ledger-title">AC Chilled Chennai Cars</span>
+                <span class="yh-dna-meta-wrap"><span class="yh-ledger-meta">4°C–8°C Transit</span><span class="yh-dna-chevron" aria-hidden="true">+</span></span>
+              </div>
+              <div class="yh-dna-panel">
+                <p class="yh-dna-detail">Protected in sturdy presentation boxes and dispatched across Chennai in air-conditioned cars—or collected free at Shafee Mohammed Road.</p>
+              </div>
+            </li>
+          </ul>
+
+          <div class="yh-stat-grid-2x2 yh-reveal">
+            <div class="yh-stat-cell">
+              <span class="yh-stat-num yh-countup" data-target="100" data-suffix="%">100%</span>
+              <span class="yh-stat-label">Pure Vegetarian Eggless</span>
+            </div>
+            <div class="yh-stat-cell">
+              <span class="yh-stat-num yh-countup" data-target="38" data-suffix="+">38+</span>
+              <span class="yh-stat-label">Curated Creations</span>
+            </div>
+            <div class="yh-stat-cell">
+              <span class="yh-stat-num yh-countup" data-target="18" data-suffix="°C">18°C</span>
+              <span class="yh-stat-label">Calibrated Cold Room</span>
+            </div>
+            <div class="yh-stat-cell">
+              <span class="yh-stat-num yh-countup" data-target="4.9" data-decimals="1" data-suffix="★">4.9★</span>
+              <span class="yh-stat-label">Chennai Patron Rating</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 3-COLUMN OFFERINGS ROWS -->
+  <section class="yh-section-pad">
+    <div class="yh-container">
+      <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:28px;">
+        <div>
+          <span style="font-size:0.72rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--yh-stone);">Offerings</span>
+          <h2 class="yh-ledger-heading" style="margin:6px 0 0;">Curated Collections</h2>
+        </div>
+        <a href="collection.html" class="yh-bent-cta">
+          <span class="yh-bent-arrow">↳</span>
+          <span>View All 38 Creations</span>
+        </a>
+      </div>
+
+      <!-- Row 1: Celebration & Wedding Tiers -->
+      <article class="yh-offering-row">
+        <h3 class="yh-offering-title">Celebration &amp;<br />Wedding Tiers</h3>
+        <div class="yh-offering-copy-col">
+          <p>
+            Single-tier classics (₹1,650), Two-tier Lambeth milestones (₹3,950), and Grand Three-tier wedding centerpieces (₹6,500) planned directly in a 10-minute call with Chef Ridha — no confusing dropdowns.
+          </p>
+          <div>
+            <a href="atelier.html" class="yh-bent-cta">
+              <span class="yh-bent-arrow">↳</span>
+              <span>Book a 10-Min Chef Call</span>
+            </a>
+          </div>
+        </div>
+        <div class="yh-offering-thumbs">
+          <img src="assets/images/tier-two-tier-milestone.jpg" alt="Two-Tier Grand Milestone Cake" loading="lazy" />
+          <img src="assets/images/tier-three-tier-grand.jpg" alt="Three-Tier Royal Wedding Cake" loading="lazy" />
+        </div>
+      </article>
+
+      <!-- Row 2: Miniature Couture & Bento -->
+      <article class="yh-offering-row">
+        <h3 class="yh-offering-title">Miniature Couture<br />&amp; Bento Cakes</h3>
+        <div class="yh-offering-copy-col">
+          <p>
+            Four individual hand-piped designer cakes inside our ribbon-tied Quad Box (₹1,200) and 0.5 kg Velvet Noir Bento cakes (from ₹850) crafted for intimate Chennai dinners and thoughtful gifting.
+          </p>
+          <div>
+            <a href="collection.html?category=miniature" class="yh-bent-cta">
+              <span class="yh-bent-arrow">↳</span>
+              <span>Order Mini Couture</span>
+            </a>
+          </div>
+        </div>
+        <div class="yh-offering-thumbs">
+          <img src="assets/images/tier-mini-couture.jpg" alt="Miniature Couture Quad Box" loading="lazy" />
+          <img src="assets/images/bento-noir-clean.jpg" alt="Velvet Noir Bento Cake" loading="lazy" />
+        </div>
+      </article>
+
+      <!-- Row 3: Everyday Happiness & Tarts -->
+      <article class="yh-offering-row">
+        <h3 class="yh-offering-title">Daily Desserts,<br />Tarts &amp; Plum Cakes</h3>
+        <div class="yh-offering-copy-col">
+          <p>
+            Ferrero Rocher pastries, baked cheesecakes, Milo tres leches tubs, salted caramel chocolate tarts, and seasonal December Christmas Plum Cakes &amp; Corporate Hampers — 10% off daily orders.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:18px;">
+            <a href="collection.html?category=everyday" class="yh-bent-cta">
+              <span class="yh-bent-arrow">↳</span>
+              <span>Order Daily Desserts (10% Off)</span>
+            </a>
+            <a href="collection.html?category=festive" class="yh-bent-cta" style="color:var(--yh-clay);">
+              <span class="yh-bent-arrow">↳</span>
+              <span>Festive Hampers</span>
+            </a>
+          </div>
+        </div>
+        <div class="yh-offering-thumbs">
+          <img src="assets/images/item-ferrero-rocher.jpg" alt="Ferrero Rocher Pastry" loading="lazy" />
+          <img src="assets/images/caramel-chocolate-tart.jpg" alt="Caramel Chocolate Tart" loading="lazy" />
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 7. QUIET SEASONAL, ₹39 TRIAL & 7 PM SURPLUS MOUNTS -->
+  <section class="yh-section-pad-sm" style="border-top: 1px solid var(--yh-rule); background: var(--yh-canvas-alt);">
+    <div class="yh-container" style="display:flex; flex-direction:column; gap:24px;">
+      <!-- ₹39 First-Time Buyer Trial Hook -->
+      <div class="yh-open-frame yh-reveal" style="background: var(--yh-surface); border-top: 1px solid var(--yh-ink);">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px;">
+          <div style="max-width:640px;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">
+              <span class="section-label-chip">CODE: TASTE39</span>
+              <span style="font-size:0.78rem; color:var(--yh-muted);">First-Time Verified Chennai Buyers</span>
+            </div>
+            <h2 style="font-family:var(--font-editorial); font-size:1.75rem; font-weight:400; margin:0 0 6px; color:var(--yh-ink);">Try Our Eggless Belgian Chocolate Treat for ₹39</h2>
+            <p style="font-size:0.9rem; color:var(--yh-muted); margin:0; line-height:1.55;">
+              Apply <strong>TASTE39</strong> for ₹39 instant credit on our ₹78 scratch-baked mini treat — experience our Nungambakkam kitchen for just <strong>₹39</strong>.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary btn-open-trial-checkout" style="padding:12px 24px; white-space:nowrap;">
+            Try for ₹39 ↳
+          </button>
+        </div>
+      </div>
+
+      <!-- Live 7:00 PM to 7:30 PM Evening Saver Mount -->
+      <div id="zero-waste-saver-mount"></div>
+    </div>
+  </section>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 8. MONUMENTAL LÉO PARPEIX INVITATION FOOTER -->
   <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-columns">
+    <div class="yh-container">
+      <div class="yh-leo-footer-cta" aria-hidden="false">
+        <p class="yh-leo-footer-stack">
+          <span class="yh-line-mask"><span class="yh-line-inner">Let’s bake</span></span>
+          <span class="yh-line-mask"><span class="yh-line-inner">a remarkable</span></span>
+          <span class="yh-line-mask"><span class="yh-line-inner">celebration</span></span>
+        </p>
+      </div>
+
+      <div class="footer-columns" style="margin-top: 48px;">
         <div class="footer-brand">
           <h3>Your Huckleberry</h3>
           <p>
-            Luxury artisanal cakes and Miniature Couture patisserie by @huckleberry.inn, Shafee Mohammed Road, Nungambakkam, Chennai 600006. 100% Pure Veg Eggless Haute Pâtisserie.
+            Artisanal celebration cakes and Miniature Couture patisserie by @huckleberry.inn, Shafee Mohammed Road, Nungambakkam, Chennai 600006. 100% Pure Veg Eggless Haute Pâtisserie.
           </p>
         </div>
         <div>
@@ -525,26 +634,23 @@
         </div>
         <div>
           <h4 class="footer-col-title">Kitchen Contact</h4>
-          <p style="font-size: 0.84rem; color: rgba(255,255,255,0.78); margin-bottom: 6px;">
-            Shafee Mohammed Road, Nungambakkam, Chennai 600006
-          </p>
-          <p style="font-size: 0.84rem; color: rgba(255,255,255,0.78); margin-bottom: 6px;">
-            WhatsApp Kitchen: +91 8511839668
-          </p>
-          <p style="font-size: 0.84rem; color: rgba(255,255,255,0.78); margin-bottom: 6px;">
-            Orders Email: orders@yourhuckleberry.in
-          </p>
-          <p style="font-size: 0.84rem; color: rgba(255,255,255,0.78);">
-            Instagram: <a href="https://www.instagram.com/huckleberry.inn" target="_blank" rel="noopener" style="color: var(--color-gold-light);">@huckleberry.inn</a>
+          <p style="font-size: 0.86rem; margin-bottom: 6px;">Shafee Mohammed Road, Nungambakkam, Chennai 600006</p>
+          <p style="font-size: 0.86rem; margin-bottom: 6px;">WhatsApp Kitchen: <button type="button" class="yh-copy-inline" data-copy="+91 8511839668" data-cursor="Copy">+91 8511839668</button></p>
+          <p style="font-size: 0.86rem; margin-bottom: 6px;">Orders Email: <button type="button" class="yh-copy-inline" data-copy="orders@yourhuckleberry.in" data-cursor="Copy">orders@yourhuckleberry.in</button></p>
+          <p style="font-size: 0.86rem;">
+            Instagram: <a href="https://www.instagram.com/huckleberry.inn" target="_blank" rel="noopener" style="color: var(--yh-ink); text-decoration:underline;">@huckleberry.inn</a>
           </p>
         </div>
       </div>
+
+      <div class="yh-footer-wordmark" aria-hidden="true">Your Huckleberry</div>
+
       <div class="footer-legal-bar">
         <div>
-          © 2026 Your Huckleberry (<a href="https://yourhuckleberry.in" style="color: var(--color-gold-light); text-decoration: none;">yourhuckleberry.in</a>). All rights reserved.
+          © 2026 Your Huckleberry (<a href="https://yourhuckleberry.in" style="color: var(--yh-ink); text-decoration: none;">yourhuckleberry.in</a>). All rights reserved.
         </div>
         <div>
-          Haute Pâtisserie Française • Engineered by <a href="https://github.com/A-Generative-Slice" target="_blank" rel="noopener">A Generative Slice</a>
+          100% Pure Veg Eggless Haute Pâtisserie • Chennai 600006
         </div>
       </div>
     </div>
@@ -554,5 +660,13 @@
   <script type="module" src="firebase-service.js?v=5.4.0"></script>
   <script src="data.js?v=5.4.0"></script>
   <script src="app.js?v=5.4.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" defer></script>
+  <script src="hero-cake-3d.js?v=8.1.0" defer></script>
+  <script src="motion.js?v=8.1.0" defer></script>
 </body>
 </html>
