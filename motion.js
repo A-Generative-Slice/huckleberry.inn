@@ -1,11 +1,10 @@
 /**
- * Your Huckleberry — Three.js + GSAP + Lenis Motion Engine (v8.0.0)
+ * Your Huckleberry — Three.js-free Cinema Scrub + GSAP + Lenis Motion Engine (v9.0.0)
  * Combines:
  *  - Lenis Smooth Scrolling synced with GSAP ticker & ScrollTrigger (native touch preserved)
- *  - Léo Parpeix-inspired Preloader Curtain, Three.js 3D Cake Camera Sync,
- *    Interactive Statement Line Swap + Floating Berries, Masked Line Reveals,
- *    Context Cursor Pill, Expandable Craft DNA Archives & Scrubbed Manifesto
- *  - Mobile-optimized reveal budgets (<= 768px / pointer: coarse) & WCAG Reduced Motion
+ *  - Scroll-Scrubbed ASMR Cake Cinema Hero sync (0 -> 1 frame sequence + seamless exit blend)
+ *  - Scrubbed Word Manifesto, Overflow-Clipped Line Reveals, Expandable Craft DNA Archives,
+ *    Context Cursor Pill (desktop), Drag-with-Inertia Strip & Mobile 60fps Budgets
  */
 (function () {
   "use strict";
@@ -25,7 +24,6 @@
   function initSmoothScroll() {
     if (isReducedMotion()) return;
 
-    // Prevent Lenis wheel interception inside scrollable drawers/dialogs
     document
       .querySelectorAll("#mobile-nav-drawer, dialog, textarea, select, [data-native-scroll]")
       .forEach((el) => el.setAttribute("data-lenis-prevent", ""));
@@ -33,10 +31,10 @@
     if (typeof window.Lenis === "function") {
       try {
         const lenis = new window.Lenis({
-          lerp: 0.09,
+          lerp: 0.085,
           smoothWheel: true,
-          syncTouch: false, // keep iOS/Android native touch hardware inertia crisp
-          wheelMultiplier: 0.95
+          syncTouch: false,
+          wheelMultiplier: 0.92
         });
 
         window.__yhLenis = lenis;
@@ -59,7 +57,6 @@
       } catch (_) {}
     }
 
-    // Fallback lerp scroller (Desktop fine wheel only; touch stays native)
     if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
 
     let currentY = window.scrollY;
@@ -115,27 +112,10 @@
     );
   }
 
-  function scrollToTarget(target) {
-    const el = typeof target === "string" ? document.querySelector(target) : target;
-    if (!el) return;
-    if (window.__yhLenis && typeof window.__yhLenis.scrollTo === "function") {
-      window.__yhLenis.scrollTo(el, { offset: -64, duration: 1.05 });
-    } else {
-      el.scrollIntoView({ behavior: isReducedMotion() ? "auto" : "smooth", block: "start" });
-    }
-  }
-
   /* --------------------------------------------------------------------------
      2. Interactive Controls (Live 7 PM IST Clock, Flavours, Craft DNA, Copy)
      -------------------------------------------------------------------------- */
   function initInteractiveControls() {
-    // Hero "Scroll down ↓" smooth button
-    const scrollCueBtn = document.getElementById("yh-hero-scroll-btn");
-    if (scrollCueBtn) {
-      scrollCueBtn.addEventListener("click", () => scrollToTarget("#atelier-story"));
-    }
-
-    // Live 7:00 PM IST Surplus Countdown Clock
     const heroClock = document.getElementById("yh-hero-surplus-clock");
     const heroClockStatus = document.getElementById("yh-hero-surplus-status");
     if (heroClock) {
@@ -163,7 +143,6 @@
       setInterval(tickSurplus, 1000);
     }
 
-    // Interactive Hairline Ledger -> Flavour Slice Print Preview
     const ledgerRows = document.querySelectorAll(".yh-ledger-row[data-img]");
     const pImg = document.getElementById("yh-tasting-img");
     const pTitle = document.getElementById("yh-tasting-title");
@@ -297,7 +276,7 @@
     let startY = 0;
     let lastX = 0;
     let lastTime = 0;
-    let lockAxis = null; // "x" or "y" for smooth touch vertical passthrough
+    let lockAxis = null;
 
     const stripFrames = Array.from(track.querySelectorAll(".yh-strip-frame"));
     const prefersReducedMotion = isReducedMotion();
@@ -382,7 +361,6 @@
         const dyTotal = Math.abs(e.clientY - startY);
         if (isCoarse && !lockAxis) {
           if (dyTotal > dxTotal * 1.15 && dyTotal > 6) {
-            // Vertical scroll intent on phone: release drag cleanly
             isDragging = false;
             lockAxis = "y";
             viewport.classList.remove("is-dragging");
@@ -415,7 +393,6 @@
     window.addEventListener("pointerup", endDrag, { passive: true });
     window.addEventListener("pointercancel", endDrag, { passive: true });
 
-    // Sleep marquee loop when offscreen on mobile/desktop to save CPU/battery
     if ("IntersectionObserver" in window) {
       const stripIo = new IntersectionObserver(
         (entries) => {
@@ -456,142 +433,10 @@
   }
 
   /* --------------------------------------------------------------------------
-     4. GSAP ScrollTrigger Choreography (Preloader, 3D Hero Camera, Interactive Stage)
+     4. GSAP ScrollTrigger Choreography (ASMR Cinema Hero Scrub + Page Reveals)
      -------------------------------------------------------------------------- */
-  function initPreloaderPortal(gsap) {
-    const preloader = document.getElementById("yh-preloader");
-    if (!preloader) return;
-    if (isReducedMotion()) {
-      preloader.classList.add("is-done");
-      return;
-    }
-
-    const dismiss = () => {
-      if (preloader.dataset.dismissed === "1") return;
-      preloader.dataset.dismissed = "1";
-      gsap.to(preloader, {
-        yPercent: -100,
-        duration: 0.58,
-        ease: "power3.inOut",
-        onComplete: () => {
-          preloader.classList.add("is-done");
-        }
-      });
-    };
-
-    // Never stall LCP longer than ~420ms
-    setTimeout(dismiss, 420);
-  }
-
-  function initStatementStage(gsap, isMobile) {
-    const stage = document.getElementById("yh-statement-stage");
-    const heading = document.getElementById("yh-statement-heading");
-    const berryLayer = document.getElementById("yh-berry-layer");
-    if (!stage || !heading) return;
-
-    const states = [
-      ["Purely", "Eggless", "Patisserie"],
-      ["Scratch", "Morning", "Bake"],
-      ["Victorian", "Lambeth", "Couture"]
-    ];
-    let idx = 0;
-    let isSwapping = false;
-
-    const wrapStatementLines = (linesArr) => {
-      heading.textContent = "";
-      const inners = [];
-      linesArr.forEach((word) => {
-        const lineMask = document.createElement("span");
-        lineMask.className = "yh-stack-line";
-        const inner = document.createElement("span");
-        inner.className = "yh-line-inner";
-        inner.textContent = word;
-        lineMask.appendChild(inner);
-        heading.appendChild(lineMask);
-        inners.push(inner);
-      });
-      return inners;
-    };
-
-    let currentInners = wrapStatementLines(states[0]);
-
-    const scatterBerries = () => {
-      if (!berryLayer || isReducedMotion()) return;
-      const count = isMobile ? 7 : 12;
-      const variants = ["yh-float-berry--plum", "yh-float-berry--cocoa", "yh-float-berry--gold"];
-      for (let i = 0; i < count; i++) {
-        const dot = document.createElement("span");
-        dot.className = `yh-float-berry ${variants[i % variants.length]}`;
-        berryLayer.appendChild(dot);
-
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const distX = (isMobile ? 95 : 185) + Math.random() * (isMobile ? 80 : 170);
-        const distY = (isMobile ? 75 : 130) + Math.random() * (isMobile ? 70 : 120);
-
-        gsap.fromTo(
-          dot,
-          { x: 0, y: 0, scale: 0.3, opacity: 1, rotation: 0 },
-          {
-            x: Math.cos(angle) * distX,
-            y: Math.sin(angle) * distY - 20,
-            scale: 0.9 + Math.random() * 0.45,
-            rotation: (Math.random() - 0.5) * 260,
-            opacity: 0,
-            duration: isMobile ? 0.85 : 1.05,
-            ease: "power2.out",
-            onComplete: () => dot.remove()
-          }
-        );
-      }
-    };
-
-    const triggerSwap = () => {
-      if (isSwapping) return;
-      scatterBerries();
-      if (isReducedMotion()) {
-        idx = (idx + 1) % states.length;
-        currentInners = wrapStatementLines(states[idx]);
-        return;
-      }
-      isSwapping = true;
-      gsap.to(currentInners, {
-        yPercent: -108,
-        duration: 0.24,
-        stagger: 0.03,
-        ease: "power2.in",
-        onComplete: () => {
-          idx = (idx + 1) % states.length;
-          currentInners = wrapStatementLines(states[idx]);
-          gsap.set(currentInners, { yPercent: 108 });
-          gsap.to(currentInners, {
-            yPercent: 0,
-            duration: 0.42,
-            stagger: 0.05,
-            ease: "power3.out",
-            clearProps: "transform",
-            onComplete: () => {
-              isSwapping = false;
-            }
-          });
-        }
-      });
-    };
-
-    stage.addEventListener("click", triggerSwap);
-    stage.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        triggerSwap();
-      }
-    });
-  }
-
   function initGSAPEditorial() {
-    if (!hasGSAP) {
-      const preloader = document.getElementById("yh-preloader");
-      if (preloader) preloader.classList.add("is-done");
-      return;
-    }
+    if (!hasGSAP) return;
     const gsap = window.gsap;
 
     try {
@@ -602,8 +447,6 @@
       }
       if (window.Flip) gsap.registerPlugin(window.Flip);
     } catch (_) {}
-
-    initPreloaderPortal(gsap);
 
     const easeEd = window.CustomEase ? "editorial" : "power3.out";
     const progressEl = document.querySelector(".yh-scroll-progress");
@@ -631,39 +474,50 @@
         mobile: "(max-width: 768px)"
       },
       (context) => {
-        const { motionOK, desktop, mobile } = context.conditions;
+        const { motionOK, mobile } = context.conditions;
 
         if (!motionOK) {
-          gsap.set(".yh-leo-hero-overlay, .page-hero-banner", { opacity: 1, clearProps: "opacity" });
+          gsap.set(".yh-asmr-overlay, .page-hero-banner", { opacity: 1, clearProps: "opacity" });
           return;
         }
 
-        // A. Hero 3D Camera Scroll Descent & Opening Overlay Entrance
-        const leoHero = document.querySelector(".yh-leo-hero");
-        if (leoHero) {
-          gsap.from(".yh-leo-hero-headline, .yh-leo-scroll-cue, .yh-leo-hero-actions", {
-            y: mobile ? 14 : 20,
+        // A. Scroll-Scrubbed ASMR Cake Cinema Hero (Top -> Bottom Frame Sequence + Exit Blend)
+        const asmrTrack = document.querySelector(".yh-asmr-hero-track");
+        if (asmrTrack && window.ScrollTrigger) {
+          gsap.from(".yh-asmr-topbar, .yh-asmr-bottombar", {
+            y: mobile ? 10 : 14,
             opacity: 0,
-            duration: mobile ? 0.55 : 0.72,
+            duration: mobile ? 0.45 : 0.6,
             stagger: 0.08,
-            delay: 0.25,
             ease: easeEd,
             clearProps: "transform,opacity"
           });
 
-          if (window.ScrollTrigger) {
-            window.ScrollTrigger.create({
-              trigger: leoHero,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-              onUpdate: (self) => {
-                if (window.yhHero3D && window.yhHero3D.setScrollProgress) {
-                  window.yhHero3D.setScrollProgress(self.progress);
-                }
+          window.ScrollTrigger.create({
+            id: "yh-asmr-scroll",
+            trigger: asmrTrack,
+            start: () => `top ${mobile ? 62 : 74}px`,
+            end: "bottom bottom",
+            scrub: mobile ? 0.25 : 0.35,
+            onUpdate: (self) => {
+              if (window.yhAsmrHero && window.yhAsmrHero.setProgress) {
+                window.yhAsmrHero.setProgress(self.progress);
               }
-            });
-          }
+            }
+          });
+
+          // Smooth gentle exit transition into #atelier-story parchment canvas
+          gsap.to(".yh-asmr-canvas-wrap", {
+            scale: 0.965,
+            opacity: 0.85,
+            ease: "none",
+            scrollTrigger: {
+              trigger: asmrTrack,
+              start: "84% bottom",
+              end: "bottom bottom",
+              scrub: true
+            }
+          });
         }
 
         // B. Inner Page Hero Entrance
@@ -678,28 +532,7 @@
           });
         }
 
-        // C. Gentle Diptych Parallax (Desktop only so mobile scrolls without extra scrub overhead)
-        if (window.ScrollTrigger && desktop) {
-          document.querySelectorAll("[data-parallax]").forEach((el) => {
-            const travel = Number(el.dataset.parallax) || 24;
-            gsap.fromTo(
-              el,
-              { y: -travel },
-              {
-                y: travel,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: el.parentElement || el,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 0.6
-                }
-              }
-            );
-          });
-        }
-
-        // D. Staggered Scroll Reveals (Mobile uses lighter distance, duration & smaller batches)
+        // C. Staggered Scroll Reveals (Mobile uses lighter distance, duration & smaller batches)
         if (window.ScrollTrigger) {
           const targets = gsap.utils.toArray(
             ".yh-reveal, .yh-offering-row, .yh-ledger-row, .flavour-showcase-card, .bespoke-guide-card, .simple-step-card, .faq-item, .location-card, .yh-policy-card"
@@ -734,7 +567,7 @@
             }, 520);
           }
 
-          // E. Count-Up Stat Numerals
+          // D. Count-Up Stat Numerals
           document.querySelectorAll(".yh-countup[data-target]").forEach((el) => {
             const target = parseFloat(el.dataset.target || "0");
             const suffix = el.dataset.suffix || "";
@@ -762,7 +595,7 @@
             gsap.set(footerLines, { yPercent: 105 });
             gsap.to(footerLines, {
               yPercent: 0,
-              duration: mobile ? 0.55 : 0.72,
+              duration: mobile ? 0.52 : 0.72,
               stagger: 0.08,
               ease: "power3.out",
               clearProps: "transform",
@@ -775,7 +608,7 @@
           }
         }
 
-        // F. Collection Filter & Search Refresh
+        // E. Collection Filter & Search Refresh
         const filterBar = document.getElementById("couture-filter-bar");
         const searchInput = document.getElementById("collection-search-input");
         const resetBtn = document.getElementById("btn-reset-filters");
@@ -807,12 +640,10 @@
         }
         if (resetBtn) resetBtn.addEventListener("click", animateCollection);
 
-        // G. Interactive Statement + Léo Parpeix Micro-Interactions
-        initStatementStage(gsap, mobile);
+        // F. Léo Parpeix Editorial Micro-Interactions
         initCursorPill();
         initManifestoScrub();
         initMaskedLineReveals(mobile);
-        initPointerImageParallax();
       }
     );
   }
@@ -847,7 +678,7 @@
       if (!target || !target.closest) return "";
       const explicit = target.closest("[data-cursor]");
       if (explicit) {
-        if (explicit.classList.contains("yh-leo-hero") && target.closest("a, button")) {
+        if (explicit.classList.contains("yh-asmr-hero-sticky") && target.closest("a, button")) {
           const btnCursor = target.closest("[data-cursor]");
           return btnCursor && btnCursor !== explicit ? btnCursor.getAttribute("data-cursor") || "" : "";
         }
@@ -1035,40 +866,7 @@
     });
   }
 
-  function initPointerImageParallax() {
-    const isFinePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (!isFinePointer || isReducedMotion() || !window.gsap) return;
-
-    const gsap = window.gsap;
-    const frames = Array.from(document.querySelectorAll(".yh-diptych-small, .yh-diptych-large"));
-    frames.forEach((frame) => {
-      const img = frame.querySelector("img");
-      if (!img) return;
-
-      gsap.set(img, { scale: 1.035 });
-      const xTo = gsap.quickTo(img, "x", { duration: 0.55, ease: "power2.out" });
-      const yTo = gsap.quickTo(img, "y", { duration: 0.55, ease: "power2.out" });
-
-      frame.addEventListener("pointermove", (e) => {
-        if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-        const r = frame.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        const nx = (e.clientX - r.left) / r.width - 0.5;
-        const ny = (e.clientY - r.top) / r.height - 0.5;
-        xTo(-nx * 14);
-        yTo(-ny * 10);
-      });
-
-      frame.addEventListener("pointerleave", () => {
-        xTo(0);
-        yTo(0);
-      });
-    });
-  }
-
-  window.addEventListener("pageshow", (e) => {
-    const preloader = document.getElementById("yh-preloader");
-    if (preloader && e.persisted) preloader.classList.add("is-done");
+  window.addEventListener("pageshow", () => {
     if (window.__yhLenis && window.__yhLenis.resize) window.__yhLenis.resize();
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   });
