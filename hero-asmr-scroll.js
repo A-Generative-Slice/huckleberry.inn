@@ -1,9 +1,10 @@
 /**
- * Your Huckleberry — Scroll-Scrubbed Berry-to-Lotus Cake Cinema Engine (v9.4.0)
- * Uses clean non-overlapping frames:
- *  - Berry Cake: frames 1..38
- *  - Lotus Biscoff Cake: frames 68..120 (skips source fade 39..67)
- *  - Bomb Cake vertical slice separation & Lotus layer reassembly transition
+ * Your Huckleberry — Scroll-Scrubbed Berry-to-Lotus Cake Cinema Engine (v10.0.0)
+ * Architecture built with `scroll-scrubbed-visual-sequence`, `shader-dev`, and `animaxxing-webgl`:
+ *  - Clean non-overlapping photography frames: Berry (1..38) + Lotus Biscoff (68..120)
+ *  - WebGL2 domain-warped studio cream displacement transition (0.41..0.59) with Canvas2D fallback
+ *  - Concurrency-capped priority image loader & decode queue (mobile 390x844 safe GPU budget)
+ *  - Offscreen IntersectionObserver & visibility pause + WebGL context-loss recovery
  */
 (function () {
   "use strict";
@@ -20,6 +21,112 @@
     { progress: 0.16 },
     { progress: 0.78 }
   ];
+
+  const VERT_SRC = `#version 300 es
+in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+  const FRAG_SRC = `#version 300 es
+precision highp float;
+
+uniform sampler2D uTexA;
+uniform sampler2D uTexB;
+uniform vec4 uTransA;
+uniform vec4 uTransB;
+uniform float uMix;
+uniform float uAspect;
+uniform vec2 uPointer;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}
+
+const mat2 FBM_MTX = mat2(0.80, 0.60, -0.60, 0.80);
+
+float fbm(vec2 p) {
+  float f = 0.0;
+  f += 0.5000 * noise(p); p = FBM_MTX * p * 2.02;
+  f += 0.2500 * noise(p); p = FBM_MTX * p * 2.03;
+  f += 0.1250 * noise(p); p = FBM_MTX * p * 2.01;
+  f += 0.0625 * noise(p);
+  return f / 0.9375;
+}
+
+void main() {
+  if (uMix <= 0.0001) {
+    vec2 uvA = clamp(vUv * uTransA.xy + uTransA.zw, 0.001, 0.999);
+    fragColor = vec4(texture(uTexA, uvA).rgb, 1.0);
+    return;
+  }
+
+  float t = smoothstep(0.0, 1.0, uMix);
+  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+  float warp = fbm(p * 2.4 + vec2(0.35, fbm(p * 1.6 - t * 0.45)));
+
+  float dist = length(p - vec2(uPointer.x * 0.035, 0.04));
+  float field = clamp((1.0 - vUv.y) * 0.72 + dist * 0.22 + (warp - 0.5) * 0.24, 0.0, 1.0);
+
+  float front = mix(-0.14, 1.16, t);
+  float bandWidth = 0.22;
+  float mask = 1.0 - smoothstep(front - bandWidth, front + 0.03, field);
+
+  float crest = smoothstep(0.0, 0.5, mask) * smoothstep(1.0, 0.5, mask);
+  float disp = crest * (warp - 0.5) * 0.055;
+  vec2 pushDir = normalize(p + vec2(0.0001));
+
+  // Subtle depth harmony centered cleanly around viewport focus (identical at t=0 and t=1)
+  vec2 uvBaseA = vUv * uTransA.xy + uTransA.zw;
+  vec2 uvBaseB = vUv * uTransB.xy + uTransB.zw;
+  vec2 focusA = vec2(0.5) * uTransA.xy + uTransA.zw;
+  vec2 focusB = vec2(0.5) * uTransB.xy + uTransB.zw;
+  vec2 uvA = clamp((uvBaseA - focusA) / (1.0 + t * 0.045) + focusA - pushDir * disp * 1.15, 0.001, 0.999);
+  vec2 uvB = clamp((uvBaseB - focusB) / (1.045 - t * 0.045) + focusB + pushDir * disp * 0.85, 0.001, 0.999);
+
+  vec3 colA = texture(uTexA, uvA).rgb;
+  vec3 colB = texture(uTexB, uvB).rgb;
+  vec3 blended = mix(colA, colB, mask);
+
+  // Soft warm parchment studio sheen along moving wavefront only (zero neon)
+  vec3 studioCrest = vec3(0.945, 0.925, 0.888);
+  vec3 finalRgb = mix(blended, studioCrest, crest * 0.34);
+  fragColor = vec4(finalRgb, 1.0);
+}`;
+
+  function clamp01(v) {
+    return v < 0 ? 0 : v > 1 ? 1 : v;
+  }
+
+  function compileShader(gl, type, src) {
+    const sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, src.trim());
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
 
   function initCakeScrollHero() {
     const track = document.querySelector(".yh-asmr-hero-track");
@@ -41,12 +148,13 @@
       return;
     }
 
-    const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
-    if (!ctx) return;
-
     const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
     const frames = new Array(TOTAL_FRAMES);
+    const queuedFlags = new Array(TOTAL_FRAMES).fill(false);
     const loadedFlags = new Array(TOTAL_FRAMES).fill(false);
+    const priorityQueue = [];
+    let activeRequests = 0;
+    const MAX_CONCURRENT = isCoarse ? 4 : 6;
 
     const state = {
       width: 0,
@@ -61,49 +169,192 @@
       targetPointerX: 0,
       targetPointerY: 0,
       isVisible: true,
-      firstFrameReady: false
+      firstFrameReady: false,
+      contextLost: false
     };
 
-    function loadFrame(idx, highPriority) {
+    // Renderer initialization: WebGL2 first, graceful Canvas2D fallback
+    let gl = null;
+    let ctx2d = null;
+    let glState = null;
+
+    function createTexture(glCtx) {
+      const tex = glCtx.createTexture();
+      glCtx.bindTexture(glCtx.TEXTURE_2D, tex);
+      glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_S, glCtx.CLAMP_TO_EDGE);
+      glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_T, glCtx.CLAMP_TO_EDGE);
+      glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MIN_FILTER, glCtx.LINEAR);
+      glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MAG_FILTER, glCtx.LINEAR);
+      return tex;
+    }
+
+    function initWebGL2() {
+      let ctx = null;
+      try {
+        ctx = canvas.getContext("webgl2", {
+          alpha: false,
+          antialias: false,
+          depth: false,
+          powerPreference: "high-performance",
+          preserveDrawingBuffer: false
+        });
+      } catch (_) {
+        return null;
+      }
+      if (!ctx) return null;
+
+      const vs = compileShader(ctx, ctx.VERTEX_SHADER, VERT_SRC);
+      const fs = compileShader(ctx, ctx.FRAGMENT_SHADER, FRAG_SRC);
+      if (!vs || !fs) return null;
+
+      const prog = ctx.createProgram();
+      ctx.attachShader(prog, vs);
+      ctx.attachShader(prog, fs);
+      ctx.linkProgram(prog);
+      ctx.deleteShader(vs);
+      ctx.deleteShader(fs);
+
+      if (!ctx.getProgramParameter(prog, ctx.LINK_STATUS)) {
+        ctx.deleteProgram(prog);
+        return null;
+      }
+
+      const vao = ctx.createVertexArray();
+      ctx.bindVertexArray(vao);
+      const vbo = ctx.createBuffer();
+      ctx.bindBuffer(ctx.ARRAY_BUFFER, vbo);
+      ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), ctx.STATIC_DRAW);
+
+      const posLoc = ctx.getAttribLocation(prog, "aPos");
+      ctx.enableVertexAttribArray(posLoc);
+      ctx.vertexAttribPointer(posLoc, 2, ctx.FLOAT, false, 0, 0);
+
+      ctx.pixelStorei(ctx.UNPACK_FLIP_Y_WEBGL, false);
+
+      return {
+        prog,
+        vao,
+        vbo,
+        texA: createTexture(ctx),
+        texB: createTexture(ctx),
+        uploadedIdxA: -1,
+        uploadedIdxB: -1,
+        uTexA: ctx.getUniformLocation(prog, "uTexA"),
+        uTexB: ctx.getUniformLocation(prog, "uTexB"),
+        uTransA: ctx.getUniformLocation(prog, "uTransA"),
+        uTransB: ctx.getUniformLocation(prog, "uTransB"),
+        uMix: ctx.getUniformLocation(prog, "uMix"),
+        uAspect: ctx.getUniformLocation(prog, "uAspect"),
+        uPointer: ctx.getUniformLocation(prog, "uPointer")
+      };
+    }
+
+    glState = initWebGL2();
+    if (glState) {
+      gl = canvas.getContext("webgl2");
+      canvas.dataset.renderer = "webgl2";
+    } else {
+      ctx2d = canvas.getContext("2d", { alpha: false, desynchronized: true });
+      if (!ctx2d) return;
+      canvas.dataset.renderer = "canvas2d";
+    }
+
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      state.contextLost = true;
+      stopLoop();
+    });
+
+    canvas.addEventListener("webglcontextrestored", () => {
+      state.contextLost = false;
+      glState = initWebGL2();
+      if (glState) {
+        gl = canvas.getContext("webgl2");
+        state.lastDrawnKey = "";
+        resize();
+        startLoop();
+      }
+    });
+
+    // Concurrency-limited priority frame loader + async decode queue
+    function pumpQueue() {
+      while (activeRequests < MAX_CONCURRENT && priorityQueue.length > 0 && state.isVisible) {
+        const idx = priorityQueue.shift();
+        if (idx === undefined || frames[idx]) continue;
+        startFrameLoad(idx);
+      }
+    }
+
+    function enqueueFrame(idx, front) {
       if (idx < 0 || idx >= TOTAL_FRAMES || frames[idx]) return;
+      if (queuedFlags[idx]) {
+        if (front) {
+          const existing = priorityQueue.indexOf(idx);
+          if (existing > 0) {
+            priorityQueue.splice(existing, 1);
+            priorityQueue.unshift(idx);
+          }
+        }
+        return;
+      }
+      queuedFlags[idx] = true;
+      if (front) priorityQueue.unshift(idx);
+      else priorityQueue.push(idx);
+    }
+
+    function startFrameLoad(idx) {
+      activeRequests++;
       const img = new Image();
       img.decoding = "async";
-      if (highPriority) img.fetchPriority = "high";
       img.onload = () => {
-        loadedFlags[idx] = true;
-        if (!state.firstFrameReady && idx === 0) {
-          state.firstFrameReady = true;
-          sticky.classList.add("is-canvas-ready");
-          drawStage(0, true);
-        } else if (Math.abs(idx - Math.round(state.currentFrame)) <= 3) {
-          state.lastDrawnKey = "";
+        const finish = () => {
+          loadedFlags[idx] = true;
+          activeRequests = Math.max(0, activeRequests - 1);
+          if (!state.firstFrameReady && idx === 0) {
+            state.firstFrameReady = true;
+            sticky.classList.add("is-canvas-ready");
+            drawStage(state.currentFrame, true);
+          } else if (Math.abs(idx - mapProgressToApproxIndex(state.currentFrame)) <= 3) {
+            state.lastDrawnKey = "";
+          }
+          pumpQueue();
+        };
+        if (typeof img.decode === "function") {
+          img.decode().then(finish).catch(finish);
+        } else {
+          finish();
         }
+      };
+      img.onerror = () => {
+        activeRequests = Math.max(0, activeRequests - 1);
+        pumpQueue();
       };
       img.src = FRAME_URL(FRAME_INDICES[idx]);
       frames[idx] = img;
     }
 
-    // Load boundary & stride frames first so transition & scrub never stall
-    loadFrame(0, true);
-    loadFrame(BERRY_END_POS - 1, true);
-    loadFrame(BERRY_END_POS, true);
-    loadFrame(TOTAL_FRAMES - 1, true);
-    for (let i = 0; i < TOTAL_FRAMES; i += 3) loadFrame(i, true);
-
-    let nextBatch = 0;
-    function loadRemainingBatch() {
-      const end = Math.min(TOTAL_FRAMES, nextBatch + 16);
-      for (let i = nextBatch; i < end; i++) loadFrame(i, false);
-      nextBatch = end;
-      if (nextBatch < TOTAL_FRAMES) {
-        if ("requestIdleCallback" in window) {
-          window.requestIdleCallback(loadRemainingBatch, { timeout: 220 });
-        } else {
-          setTimeout(loadRemainingBatch, 60);
-        }
-      }
+    function mapProgressToApproxIndex(p) {
+      if (p < 0.41) return Math.round((p / 0.41) * (BERRY_END_POS - 1));
+      if (p <= 0.59) return BERRY_END_POS;
+      return BERRY_END_POS + Math.round(((p - 0.59) / 0.41) * (TOTAL_FRAMES - BERRY_END_POS - 1));
     }
-    setTimeout(loadRemainingBatch, 160);
+
+    function prioritizeAround(centerIdx) {
+      for (let d = 0; d <= 5; d++) {
+        enqueueFrame(centerIdx + d, true);
+        if (d > 0) enqueueFrame(centerIdx - d, true);
+      }
+      pumpQueue();
+    }
+
+    // Seed boundary frames first so transition & scrub endpoints paint immediately
+    enqueueFrame(0, true);
+    enqueueFrame(BERRY_END_POS - 1, true);
+    enqueueFrame(BERRY_END_POS, true);
+    enqueueFrame(TOTAL_FRAMES - 1, true);
+    for (let i = 0; i < TOTAL_FRAMES; i += 3) enqueueFrame(i, false);
+    for (let i = 0; i < TOTAL_FRAMES; i++) enqueueFrame(i, false);
+    pumpQueue();
 
     function findNearestLoaded(targetIdx) {
       if (loadedFlags[targetIdx]) return targetIdx;
@@ -127,59 +378,16 @@
       canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (gl) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      } else if (ctx2d) {
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
       state.lastDrawnKey = "";
     }
 
-    let sliceBuf = null;
-    let sliceCtx = null;
-
-    const BERRY_SLICES = [
-      { xMin: 0.23, xMax: 0.83, yMin: 0.740, yMax: 0.955, mask: "plate", cutFill: null },
-      { xMin: 0.32, xMax: 0.73, yMin: 0.535, yMax: 0.755, mask: "tier", cutFill: "rgba(235, 223, 203, 0.9)" },
-      { xMin: 0.325, xMax: 0.725, yMin: 0.350, yMax: 0.540, mask: "tier", cutFill: "rgba(241, 232, 216, 0.92)" },
-      { xMin: 0.335, xMax: 0.715, yMin: 0.155, yMax: 0.355, mask: "dome", cutFill: "rgba(232, 220, 200, 0.88)" }
-    ];
-
-    const LOTUS_SLICES = [
-      { xMin: 0.125, xMax: 0.905, yMin: 0.755, yMax: 0.955, mask: "plate", cutFill: null },
-      { xMin: 0.175, xMax: 0.845, yMin: 0.610, yMax: 0.785, mask: "tier", cutFill: "rgba(181, 126, 76, 0.88)" },
-      { xMin: 0.175, xMax: 0.845, yMin: 0.440, yMax: 0.625, mask: "tier", cutFill: "rgba(235, 215, 186, 0.92)" },
-      { xMin: 0.190, xMax: 0.820, yMin: 0.165, yMax: 0.455, mask: "dome", cutFill: "rgba(220, 175, 128, 0.88)" }
-    ];
-
-    function clamp01(v) {
-      return v < 0 ? 0 : v > 1 ? 1 : v;
-    }
-
-    function easeOutCubic(t) {
-      const c = clamp01(t);
-      return 1 - Math.pow(1 - c, 3);
-    }
-
-    function easeInCubic(t) {
-      const c = clamp01(t);
-      return c * c * c;
-    }
-
-    function easeInOutCubic(t) {
-      const c = clamp01(t);
-      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
-    }
-
-    function ensureSliceBuffer(w, h) {
-      if (!sliceBuf) {
-        sliceBuf = document.createElement("canvas");
-        sliceCtx = sliceBuf.getContext("2d");
-      }
-      if (sliceBuf.width !== w || sliceBuf.height !== h) {
-        sliceBuf.width = w;
-        sliceBuf.height = h;
-      }
-      return sliceCtx;
-    }
-
-    function computeStageRect(img, scaleExtra) {
+    function computeStageRect(img) {
       const w = state.width;
       const h = state.height;
       const iw = img.naturalWidth;
@@ -187,7 +395,7 @@
       const canvasAspect = w / Math.max(1, h);
 
       if (canvasAspect >= 1.05) {
-        const scale = Math.max(w / iw, h / ih) * (1.035 * scaleExtra);
+        const scale = Math.max(w / iw, h / ih) * 1.035;
         const dw = iw * scale;
         const dh = ih * scale;
         const dx = (w - dw) * 0.5 - state.pointerX * 10;
@@ -195,7 +403,7 @@
         return { w, h, iw, ih, dw, dh, dx, dy, isPortrait: false };
       }
 
-      const scale = (w / iw) * 1.34 * scaleExtra;
+      const scale = (w / iw) * 1.34;
       const dw = iw * scale;
       const dh = ih * scale;
       const dx = (w - dw) * 0.5 - state.pointerX * 6;
@@ -203,282 +411,116 @@
       return { w, h, iw, ih, dw, dh, dx, dy, isPortrait: true };
     }
 
-    function paintSingleImage(img, scaleExtra) {
-      if (!img || !img.naturalWidth) return;
-      const r = computeStageRect(img, scaleExtra);
-      if (r.isPortrait) {
-        const strip = Math.max(8, Math.round(r.ih * 0.04));
-        const topH = Math.max(0, r.dy + 6);
-        const botStart = r.dy + r.dh - 6;
-        const botH = Math.max(0, r.h - botStart);
-        if (topH > 0) ctx.drawImage(img, 0, 0, r.iw, strip, r.dx, 0, r.dw, topH);
-        if (botH > 0) ctx.drawImage(img, 0, r.ih - strip, r.iw, strip, r.dx, botStart, r.dw, botH);
-      }
-      ctx.drawImage(img, r.dx, r.dy, r.dw, r.dh);
+    function getUvTransform(img) {
+      const r = computeStageRect(img);
+      return [r.w / r.dw, r.h / r.dh, -r.dx / r.dw, -r.dy / r.dh];
     }
 
-    function paintCleanBackdrop(img, r, alpha) {
-      if (!img || !img.naturalWidth || alpha <= 0.01) return;
-      // Stretch the clean outer studio margin column (zero cake pixels) to preserve natural vertical lighting gradient with zero horizontal seam
-      const sxCol = Math.round(r.iw * 0.01);
-      const swCol = Math.max(24, Math.round(r.iw * 0.08));
+    function paint2DFallback(idxA, idxB, mixVal) {
+      if (!ctx2d) return;
+      const w = state.width;
+      const h = state.height;
+      ctx2d.fillStyle = "#e7e2d9";
+      ctx2d.fillRect(0, 0, w, h);
 
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      if (r.isPortrait) {
-        const strip = Math.max(8, Math.round(r.ih * 0.04));
-        const topH = Math.max(0, r.dy + 6);
-        const botStart = r.dy + r.dh - 6;
-        const botH = Math.max(0, r.h - botStart);
-        if (topH > 0) ctx.drawImage(img, sxCol, 0, swCol, strip, 0, 0, r.w, topH);
-        if (botH > 0) ctx.drawImage(img, sxCol, r.ih - strip, swCol, strip, 0, botStart, r.w, botH);
-      }
-      ctx.drawImage(img, sxCol, 0, swCol, r.ih, 0, r.dy, r.w, r.dh);
-      ctx.restore();
-    }
+      const drawOne = (img, alpha) => {
+        if (!img || !img.naturalWidth || alpha <= 0.01) return;
+        const r = computeStageRect(img);
+        ctx2d.save();
+        ctx2d.globalAlpha = alpha;
+        if (r.isPortrait) {
+          const strip = Math.max(8, Math.round(r.ih * 0.04));
+          const topH = Math.max(0, r.dy + 6);
+          const botStart = r.dy + r.dh - 6;
+          const botH = Math.max(0, r.h - botStart);
+          if (topH > 0) ctx2d.drawImage(img, 0, 0, r.iw, strip, r.dx, 0, r.dw, topH);
+          if (botH > 0) ctx2d.drawImage(img, 0, r.ih - strip, r.iw, strip, r.dx, botStart, r.dw, botH);
+        }
+        ctx2d.drawImage(img, r.dx, r.dy, r.dw, r.dh);
+        ctx2d.restore();
+      };
 
-    function paintFeatheredSlice(img, r, slice, tr) {
-      if (!img || !img.naturalWidth || tr.alpha <= 0.01) return;
-
-      const sx = Math.round(r.iw * slice.xMin);
-      const sw = Math.max(12, Math.round(r.iw * (slice.xMax - slice.xMin)));
-      const sy = Math.round(r.ih * slice.yMin);
-      const sh = Math.max(12, Math.round(r.ih * (slice.yMax - slice.yMin)));
-      const sCtx = ensureSliceBuffer(sw, sh);
-
-      sCtx.clearRect(0, 0, sw, sh);
-      sCtx.globalCompositeOperation = "source-over";
-      sCtx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-
-      // Subtle painted buttercream/crumb thickness lip along floating bottom cut edge
-      if (slice.cutFill && tr.edgeSep > 0.03) {
-        const lipH = Math.min(8, sh * 0.08) * Math.min(1, tr.edgeSep);
-        const lipGrad = sCtx.createLinearGradient(0, sh - lipH * 1.35, 0, sh);
-        lipGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
-        lipGrad.addColorStop(1, slice.cutFill);
-        sCtx.fillStyle = lipGrad;
-        sCtx.fillRect(sw * 0.14, sh - lipH * 1.35, sw * 0.72, lipH * 1.35);
-      }
-
-      // Organic alpha feather so floating slices never carry sharp studio background corners
-      sCtx.globalCompositeOperation = "destination-in";
-      if (slice.mask === "dome") {
-        sCtx.save();
-        const cxm = sw * 0.5;
-        const cym = sh * 0.76;
-        const rx = sw * 0.49;
-        const ry = sh * 0.70;
-        sCtx.translate(cxm, cym);
-        sCtx.scale(1, ry / Math.max(1, rx));
-        const dm = sCtx.createRadialGradient(0, 0, rx * 0.70, 0, 0, rx);
-        dm.addColorStop(0, "rgba(0, 0, 0, 1)");
-        dm.addColorStop(0.72, "rgba(0, 0, 0, 1)");
-        dm.addColorStop(1, "rgba(0, 0, 0, 0)");
-        sCtx.fillStyle = dm;
-        sCtx.beginPath();
-        sCtx.arc(0, 0, rx, 0, Math.PI * 2);
-        sCtx.fill();
-        sCtx.restore();
+      if (mixVal <= 0.001) {
+        drawOne(frames[idxA], 1);
+      } else if (mixVal < 0.5) {
+        drawOne(frames[idxA], 1 - mixVal * 2);
       } else {
-        const hMask = sCtx.createLinearGradient(0, 0, sw, 0);
-        const edgePad = slice.mask === "plate" ? 0.045 : 0.085;
-        hMask.addColorStop(0, "rgba(0, 0, 0, 0)");
-        hMask.addColorStop(edgePad, "rgba(0, 0, 0, 1)");
-        hMask.addColorStop(1 - edgePad, "rgba(0, 0, 0, 1)");
-        hMask.addColorStop(1, "rgba(0, 0, 0, 0)");
-        sCtx.fillStyle = hMask;
-        sCtx.fillRect(0, 0, sw, sh);
-
-        if (slice.cutFill && tr.edgeSep > 0.02) {
-          const vMask = sCtx.createLinearGradient(0, 0, 0, sh);
-          vMask.addColorStop(0, "rgba(0, 0, 0, 0.35)");
-          vMask.addColorStop(0.06, "rgba(0, 0, 0, 1)");
-          vMask.addColorStop(0.94, "rgba(0, 0, 0, 1)");
-          vMask.addColorStop(1, "rgba(0, 0, 0, 0.55)");
-          sCtx.fillStyle = vMask;
-          sCtx.fillRect(0, 0, sw, sh);
-        }
+        drawOne(frames[idxB], (mixVal - 0.5) * 2);
       }
-      sCtx.globalCompositeOperation = "source-over";
-
-      const dwSlice = r.dw * (slice.xMax - slice.xMin);
-      const dhSlice = r.dh * (slice.yMax - slice.yMin);
-      const cx = r.dx + r.dw * ((slice.xMin + slice.xMax) * 0.5) + tr.shiftX;
-      const cy = r.dy + r.dh * ((slice.yMin + slice.yMax) * 0.5) + tr.shiftY;
-
-      // Cast subtle elliptical shadow onto layer below while suspended
-      if (tr.shadowAlpha > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = tr.alpha * tr.shadowAlpha;
-        ctx.translate(cx, cy + dhSlice * 0.50);
-        ctx.rotate(tr.rotRad * 0.35);
-        const rx = dwSlice * 0.34 * tr.scale;
-        const ry = Math.max(5, dhSlice * 0.13 * tr.scale);
-        const sg = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
-        sg.addColorStop(0, "rgba(32, 22, 16, 0.45)");
-        sg.addColorStop(1, "rgba(32, 22, 16, 0)");
-        ctx.fillStyle = sg;
-        ctx.scale(1, ry / Math.max(1, rx));
-        ctx.beginPath();
-        ctx.arc(0, 0, rx, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      ctx.save();
-      ctx.globalAlpha = tr.alpha;
-      ctx.translate(cx, cy);
-      ctx.rotate(rotRadSafe(tr.rotRad));
-      ctx.scale(tr.scale, tr.scale);
-      ctx.drawImage(sliceBuf, -dwSlice * 0.5, -dhSlice * 0.5, dwSlice, dhSlice);
-      ctx.restore();
     }
 
-    function rotRadSafe(v) {
-      return Number.isFinite(v) ? v : 0;
-    }
+    function renderWebGL2(idxA, idxB, mixVal) {
+      if (!gl || !glState || state.contextLost) return;
+      const imgA = frames[idxA];
+      if (!imgA || !imgA.naturalWidth) return;
+      const imgB = idxB >= 0 ? frames[idxB] : imgA;
 
-    function drawBombCakeTransition(berryImg, lotusImg, u) {
-      const rB = computeStageRect(berryImg, 1);
-      const rL = lotusImg && lotusImg.naturalWidth ? computeStageRect(lotusImg, 1) : rB;
-      // Dynamically keep crown slice comfortably below the sticky navbar across phones, foldables, tablets & desktops
-      const headroom = rB.isPortrait
-        ? Math.max(0.55, Math.min(1.0, (rB.dy + rB.dh * 0.14 - 46) / Math.max(1, rB.dh * 0.30)))
-        : 0.54;
+      gl.useProgram(glState.prog);
+      gl.bindVertexArray(glState.vao);
 
-      // Smooth seamless background cyclorama warmth shift around midpoint (strictly behind cakes)
-      const bgMix = easeInOutCubic(clamp01((u - 0.38) / 0.22));
-      paintCleanBackdrop(berryImg, rB, 1 - bgMix);
-      if (bgMix > 0.01) paintCleanBackdrop(lotusImg, rL, bgMix);
-
-      // Phase A (u = 0..0.48): ONLY Berry Cake slices burst apart upward and exit cleanly — zero Lotus overlap
-      if (u <= 0.48) {
-        const liftT = easeOutCubic(clamp01(u / 0.28));
-        const exitBase = clamp01((u - 0.28) / 0.20);
-
-        const berryBaseShiftY = rB.dh * (0.04 * liftT + 0.16 * easeInCubic(exitBase));
-        paintFeatheredSlice(berryImg, rB, BERRY_SLICES[0], {
-          shiftX: 0,
-          shiftY: berryBaseShiftY,
-          rotRad: 0,
-          scale: 1 - 0.04 * easeInCubic(exitBase),
-          alpha: 1 - easeInCubic(clamp01((u - 0.32) / 0.15)),
-          shadowAlpha: 0,
-          edgeSep: 0
-        });
-
-        const berrySpecs = [
-          { idx: 1, sx: -0.032, sy: -0.075, rot: -0.036, exitDelay: 0.06 },
-          { idx: 2, sx: 0.038, sy: -0.18, rot: 0.048, exitDelay: 0.03 },
-          { idx: 3, sx: -0.028, sy: -0.30, rot: -0.058, exitDelay: 0.0 }
-        ];
-
-        for (let i = 0; i < berrySpecs.length; i++) {
-          const sp = berrySpecs[i];
-          const localExit = easeInCubic(clamp01((exitBase - sp.exitDelay) / Math.max(0.1, 1 - sp.exitDelay)));
-          paintFeatheredSlice(berryImg, rB, BERRY_SLICES[sp.idx], {
-            shiftX: rB.dw * sp.sx * liftT + rB.dw * (sp.sx * 1.2) * localExit,
-            shiftY: rB.dh * sp.sy * headroom * liftT - rB.dh * 0.62 * localExit,
-            rotRad: sp.rot * liftT * (1 + 0.3 * localExit),
-            scale: (1 + 0.025 * liftT) * (1 - 0.2 * localExit),
-            alpha: 1 - easeInCubic(localExit),
-            shadowAlpha: Math.max(0, 0.28 * liftT * (1 - localExit)),
-            edgeSep: liftT
-          });
-        }
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, glState.texA);
+      if (glState.uploadedIdxA !== idxA) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgA);
+        glState.uploadedIdxA = idxA;
       }
+      gl.uniform1i(glState.uTexA, 0);
 
-      // Phase B (u = 0.485..1.0): ONLY Lotus Biscoff slices drop in staggered into Bomb Cake suspension & assemble cleanly
-      if (u >= 0.485 && lotusImg && lotusImg.naturalWidth) {
-        const plateRise = easeOutCubic(clamp01((u - 0.485) / 0.18));
-        const plateSettle = easeInOutCubic(clamp01((u - 0.70) / 0.26));
-        const bounce = Math.sin(clamp01((u - 0.74) / 0.22) * Math.PI) * 0.02;
-
-        paintFeatheredSlice(lotusImg, rL, LOTUS_SLICES[0], {
-          shiftX: 0,
-          shiftY: rL.dh * (0.14 * (1 - plateRise) + 0.032 * (1 - plateSettle) + bounce),
-          rotRad: 0,
-          scale: 0.96 + 0.04 * plateRise,
-          alpha: clamp01((u - 0.485) / 0.10),
-          shadowAlpha: 0,
-          edgeSep: 0
-        });
-
-        const lotusSpecs = [
-          { idx: 1, sx: 0.032, sy: -0.08, rot: 0.036, dropStart: 0.49, settleStart: 0.68, settleLen: 0.22 },
-          { idx: 2, sx: -0.04, sy: -0.185, rot: -0.046, dropStart: 0.515, settleStart: 0.73, settleLen: 0.22 },
-          { idx: 3, sx: 0.03, sy: -0.30, rot: 0.056, dropStart: 0.54, settleStart: 0.78, settleLen: 0.22 }
-        ];
-
-        for (let i = 0; i < lotusSpecs.length; i++) {
-          const sp = lotusSpecs[i];
-          const dropIn = easeOutCubic(clamp01((u - sp.dropStart) / 0.16));
-          const settle = easeInOutCubic(clamp01((u - sp.settleStart) / sp.settleLen));
-          const airFactor = (1 - settle) * dropIn;
-          const entryOffsetY = -0.56 * rL.dh * (1 - dropIn);
-          const seatCompression = Math.sin(clamp01((u - sp.settleStart) / sp.settleLen) * Math.PI) * 0.014;
-
-          paintFeatheredSlice(lotusImg, rL, LOTUS_SLICES[sp.idx], {
-            shiftX: rL.dw * sp.sx * airFactor,
-            shiftY: rL.dh * (sp.sy * headroom * airFactor + seatCompression) + entryOffsetY,
-            rotRad: sp.rot * airFactor,
-            scale: 0.86 + 0.16 * dropIn - 0.02 * settle,
-            alpha: clamp01((u - sp.dropStart) / 0.08),
-            shadowAlpha: 0.26 * airFactor,
-            edgeSep: airFactor
-          });
-        }
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, glState.texB);
+      if (imgB && imgB.naturalWidth && glState.uploadedIdxB !== (idxB >= 0 ? idxB : idxA)) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgB);
+        glState.uploadedIdxB = idxB >= 0 ? idxB : idxA;
       }
+      gl.uniform1i(glState.uTexB, 1);
 
-      // Edge-seal first/last 4% so endpoints match un-sliced studio frames pixel-for-pixel
-      if (u < 0.04) {
-        ctx.save();
-        ctx.globalAlpha = 1 - u / 0.04;
-        paintSingleImage(berryImg, 1);
-        ctx.restore();
-      } else if (u > 0.96 && lotusImg && lotusImg.naturalWidth) {
-        ctx.save();
-        ctx.globalAlpha = (u - 0.96) / 0.04;
-        paintSingleImage(lotusImg, 1);
-        ctx.restore();
-      }
+      const trA = getUvTransform(imgA);
+      const trB = imgB && imgB.naturalWidth ? getUvTransform(imgB) : trA;
+
+      gl.uniform4f(glState.uTransA, trA[0], trA[1], trA[2], trA[3]);
+      gl.uniform4f(glState.uTransB, trB[0], trB[1], trB[2], trB[3]);
+      gl.uniform1f(glState.uMix, mixVal);
+      gl.uniform1f(glState.uAspect, state.width / Math.max(1, state.height));
+      gl.uniform2f(glState.uPointer, state.pointerX, state.pointerY);
+
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
     function drawStage(rawProgress, force) {
       const p = clamp01(rawProgress);
-      const w = state.width;
-      const h = state.height;
-      if (!w || !h) return;
+      if (!state.width || !state.height) return;
 
-      // Berry rotation (0..0.37) -> Pinterest Bomb Cake slice burst & Lotus reassembly (0.37..0.63) -> Lotus rosette build (0.63..1.0)
-      const bombStart = 0.37;
-      const bombEnd = 0.63;
+      const transStart = 0.41;
+      const transEnd = 0.59;
       const key = `${p.toFixed(4)}|${state.pointerX.toFixed(3)}|${state.pointerY.toFixed(3)}`;
       if (!force && key === state.lastDrawnKey) return;
 
-      ctx.fillStyle = "#e7e2d9";
-      ctx.fillRect(0, 0, w, h);
+      let idxA = -1;
+      let idxB = -1;
+      let mixVal = 0;
 
-      if (p < bombStart) {
-        const localU = p / bombStart;
-        const bIdx = findNearestLoaded(Math.min(BERRY_END_POS - 1, Math.round(localU * (BERRY_END_POS - 1))));
-        if (bIdx >= 0) paintSingleImage(frames[bIdx], 1);
-      } else if (p <= bombEnd) {
-        const u = (p - bombStart) / (bombEnd - bombStart);
-        const berryIdx = findNearestLoaded(BERRY_END_POS - 1);
-        const lotusIdx = findNearestLoaded(BERRY_END_POS);
-        if (berryIdx >= 0 && lotusIdx >= 0) {
-          drawBombCakeTransition(frames[berryIdx], frames[lotusIdx], u);
-        } else if (berryIdx >= 0) {
-          paintSingleImage(frames[berryIdx], 1);
-        }
+      if (p < transStart) {
+        const localU = p / transStart;
+        idxA = findNearestLoaded(Math.min(BERRY_END_POS - 1, Math.round(localU * (BERRY_END_POS - 1))));
+      } else if (p <= transEnd) {
+        mixVal = (p - transStart) / (transEnd - transStart);
+        idxA = findNearestLoaded(BERRY_END_POS - 1);
+        idxB = findNearestLoaded(BERRY_END_POS);
+        if (idxB < 0) mixVal = 0;
       } else {
-        const localU = (p - bombEnd) / (1 - bombEnd);
+        const localU = (p - transEnd) / (1 - transEnd);
         const lotusLen = TOTAL_FRAMES - BERRY_END_POS;
-        const lIdx = findNearestLoaded(
+        idxA = findNearestLoaded(
           Math.min(TOTAL_FRAMES - 1, BERRY_END_POS + Math.round(localU * (lotusLen - 1)))
         );
-        if (lIdx >= 0) paintSingleImage(frames[lIdx], 1);
+      }
+
+      if (idxA < 0) return;
+
+      if (gl && glState) {
+        renderWebGL2(idxA, idxB, mixVal);
+      } else {
+        paint2DFallback(idxA, idxB, mixVal);
       }
 
       if (!force) state.lastDrawnKey = key;
@@ -497,17 +539,11 @@
       });
     }
 
-    function boostPreload() {
-      if (nextBatch >= TOTAL_FRAMES) return;
-      for (let i = nextBatch; i < TOTAL_FRAMES; i++) loadFrame(i, true);
-      nextBatch = TOTAL_FRAMES;
-    }
-
     function setProgress(p) {
-      const clamped = Math.max(0, Math.min(1, p || 0));
-      if (clamped > 0.015) boostPreload();
+      const clamped = clamp01(p || 0);
       state.scrollProgress = clamped;
       state.targetFrame = clamped;
+      prioritizeAround(mapProgressToApproxIndex(clamped));
       syncChaptersUI(clamped);
     }
 
@@ -567,8 +603,12 @@
       const io = new IntersectionObserver(
         (entries) => {
           state.isVisible = entries[0] ? entries[0].isIntersecting : true;
-          if (state.isVisible && !document.hidden) startLoop();
-          else stopLoop();
+          if (state.isVisible && !document.hidden) {
+            pumpQueue();
+            startLoop();
+          } else {
+            stopLoop();
+          }
         },
         { threshold: 0.01 }
       );
@@ -577,12 +617,15 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopLoop();
-      else if (state.isVisible) startLoop();
+      else if (state.isVisible) {
+        pumpQueue();
+        startLoop();
+      }
     });
 
     let rafId = null;
     function tick() {
-      if (!state.isVisible || document.hidden) {
+      if (!state.isVisible || document.hidden || state.contextLost) {
         rafId = null;
         return;
       }
@@ -624,6 +667,7 @@
       setProgress,
       getProgress: () => state.scrollProgress,
       getLoadedCount: () => loadedFlags.filter(Boolean).length,
+      getRendererMode: () => (gl && glState ? "webgl2" : "canvas2d"),
       totalFrames: TOTAL_FRAMES
     };
   }
