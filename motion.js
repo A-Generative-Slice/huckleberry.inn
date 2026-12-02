@@ -445,7 +445,6 @@
         gsap.registerPlugin(window.CustomEase);
         window.CustomEase.create("editorial", "M0,0 C0.22,1 0.36,1 1,1");
       }
-      if (window.Flip) gsap.registerPlugin(window.Flip);
     } catch (_) {}
 
     const easeEd = window.CustomEase ? "editorial" : "power3.out";
@@ -760,41 +759,46 @@
   function initManifestoScrub() {
     const manifesto = document.getElementById("yh-manifesto-scrub");
     if (isReducedMotion() || !manifesto || !window.gsap || !window.ScrollTrigger) return;
-    if (manifesto.dataset.wordsSplit === "1") return;
-    manifesto.dataset.wordsSplit = "1";
 
-    const rawText = manifesto.textContent || "";
-    const tokens = rawText.trim().split(/(\s+)/);
-    if (!tokens.length) return;
+    let wordSpans = [];
+    if (manifesto.dataset.wordsSplit === "1") {
+      wordSpans = Array.from(manifesto.querySelectorAll(".yh-scrub-word"));
+    } else {
+      const rawText = manifesto.textContent || "";
+      const tokens = rawText.trim().split(/(\s+)/);
+      if (!tokens.length) return;
 
-    const frag = document.createDocumentFragment();
-    const wordSpans = [];
-    tokens.forEach((tok) => {
-      if (/^\s+$/.test(tok)) {
-        frag.appendChild(document.createTextNode(tok));
-      } else if (tok.length) {
-        const span = document.createElement("span");
-        span.className = "yh-scrub-word";
-        span.textContent = tok;
-        frag.appendChild(span);
-        wordSpans.push(span);
-      }
-    });
+      const frag = document.createDocumentFragment();
+      tokens.forEach((tok) => {
+        if (/^\s+$/.test(tok)) {
+          frag.appendChild(document.createTextNode(tok));
+        } else if (tok.length) {
+          const span = document.createElement("span");
+          span.className = "yh-scrub-word";
+          span.textContent = tok;
+          frag.appendChild(span);
+          wordSpans.push(span);
+        }
+      });
+
+      if (!wordSpans.length) return;
+      manifesto.dataset.wordsSplit = "1";
+      manifesto.textContent = "";
+      manifesto.appendChild(frag);
+    }
 
     if (!wordSpans.length) return;
-    manifesto.textContent = "";
-    manifesto.appendChild(frag);
-
-    window.gsap.set(wordSpans, { opacity: 0.28 });
+    const isMobile = window.innerWidth <= 768;
+    window.gsap.set(wordSpans, { opacity: 0.42 });
     window.gsap.to(wordSpans, {
       opacity: 1,
-      stagger: 0.04,
+      stagger: 0.03,
       ease: "none",
       scrollTrigger: {
         trigger: manifesto,
-        start: "top 90%",
-        end: "bottom 54%",
-        scrub: 0.45
+        start: "top 92%",
+        end: isMobile ? "bottom 72%" : "bottom 58%",
+        scrub: 0.35
       }
     });
   }
@@ -808,58 +812,68 @@
     );
 
     headings.forEach((heading) => {
-      if (heading.dataset.lineMasked === "1") return;
-      const children = Array.from(heading.childNodes);
-      if (!children.length) return;
+      let inners = [];
+      if (heading.dataset.lineMasked === "1") {
+        inners = Array.from(heading.querySelectorAll(".yh-line-inner"));
+      } else {
+        const children = Array.from(heading.childNodes);
+        if (!children.length) return;
 
-      const lineGroups = [];
-      let current = [];
-      children.forEach((node) => {
-        if (node.nodeType === 1 && node.tagName === "BR") {
-          if (current.length) lineGroups.push(current);
-          current = [];
-        } else {
-          current.push(node);
-        }
-      });
-      if (current.length) lineGroups.push(current);
-      if (!lineGroups.length) return;
+        const lineGroups = [];
+        let current = [];
+        children.forEach((node) => {
+          if (node.nodeType === 1 && node.tagName === "BR") {
+            if (current.length) lineGroups.push(current);
+            current = [];
+          } else {
+            current.push(node);
+          }
+        });
+        if (current.length) lineGroups.push(current);
+        if (!lineGroups.length) return;
 
-      heading.dataset.lineMasked = "1";
-      heading.textContent = "";
+        heading.dataset.lineMasked = "1";
+        heading.textContent = "";
 
-      const inners = [];
-      lineGroups.forEach((nodes) => {
-        const hasVisibleContent = nodes.some(
-          (n) => n.nodeType !== 3 || (n.textContent && n.textContent.trim().length > 0)
-        );
-        if (!hasVisibleContent) return;
+        lineGroups.forEach((nodes) => {
+          const hasVisibleContent = nodes.some(
+            (n) => n.nodeType !== 3 || (n.textContent && n.textContent.trim().length > 0)
+          );
+          if (!hasVisibleContent) return;
 
-        const mask = document.createElement("span");
-        mask.className = "yh-line-mask";
-        mask.style.paddingBottom = "0.08em";
-        mask.style.marginBottom = "-0.08em";
+          const mask = document.createElement("span");
+          mask.className = "yh-line-mask";
+          mask.style.paddingBottom = "0.08em";
+          mask.style.marginBottom = "-0.08em";
 
-        const inner = document.createElement("span");
-        inner.className = "yh-line-inner";
-        nodes.forEach((n) => inner.appendChild(n));
+          const inner = document.createElement("span");
+          inner.className = "yh-line-inner";
+          nodes.forEach((n) => inner.appendChild(n));
 
-        mask.appendChild(inner);
-        heading.appendChild(mask);
-        inners.push(inner);
-      });
+          mask.appendChild(inner);
+          heading.appendChild(mask);
+          inners.push(inner);
+        });
+      }
 
       if (!inners.length) return;
+
+      const rect = heading.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.96) {
+        gsap.set(inners, { yPercent: 0, clearProps: "transform" });
+        return;
+      }
+
       gsap.set(inners, { yPercent: 108 });
       gsap.to(inners, {
         yPercent: 0,
-        duration: isMobile ? 0.52 : 0.72,
-        stagger: isMobile ? 0.05 : 0.08,
+        duration: isMobile ? 0.46 : 0.68,
+        stagger: isMobile ? 0.04 : 0.08,
         ease: "power3.out",
         clearProps: "transform",
         scrollTrigger: {
           trigger: heading,
-          start: isMobile ? "top 95%" : "top 92%",
+          start: isMobile ? "top 98%" : "top 93%",
           once: true
         }
       });

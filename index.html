@@ -50,14 +50,14 @@
     "sameAs": ["https://www.instagram.com/huckleberry.inn"]
   }
   </script>
-  <link rel="preload" as="image" href="assets/frames/cake_001.webp" />
+  <link rel="preload" as="image" href="assets/frames/cake_001.webp" fetchpriority="high" />
   <!-- Editorial Fonts: Italiana + Instrument Serif + Instrument Sans + Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="stylesheet" href="style.css?v=5.4.0" />
-  <link rel="stylesheet" href="atelier-theme.css?v=9.0.0" />
+  <link rel="stylesheet" href="atelier-theme.css?v=9.4.0" />
 </head>
 <body class="yh-home-body">
   <div class="yh-scroll-progress" aria-hidden="true"></div>
@@ -119,13 +119,12 @@
     </div>
   </header>
 
-  <!-- 1. FULLSCREEN SCROLL-SCRUBBED ASMR CAKE CINEMA EXPERIENCE (Replaces 3D Hero) -->
+  <!-- 1. FULLSCREEN SCROLL-SCRUBBED BERRY-TO-LOTUS CAKE SEQUENCE -->
   <section class="yh-asmr-hero-track" aria-label="Scroll-Scrubbed Eggless Cake Creation Sequence">
     <div class="yh-asmr-hero-sticky" id="yh-asmr-sticky" data-cursor="Scroll">
       <div class="yh-asmr-canvas-wrap">
         <canvas id="yh-asmr-canvas" aria-hidden="true"></canvas>
-        <img id="yh-asmr-poster" class="yh-asmr-poster" src="assets/frames/cake_001.webp" alt="Semi-naked wild berry buttercream cake transitioning through salted caramel pour to Lotus Biscoff cheesecake" />
-        <video id="yh-asmr-video" class="yh-asmr-video" src="assets/media/atelier-cake-asmr.mp4" preload="metadata" playsinline muted aria-hidden="true"></video>
+        <img id="yh-asmr-poster" class="yh-asmr-poster" src="assets/frames/cake_001.webp" alt="Semi-naked wild berry buttercream cake transitioning to Lotus Biscoff cheesecake" />
       </div>
 
       <div class="yh-asmr-overlay">
@@ -134,31 +133,18 @@
             <span>Shafee Mohammed Rd • Nungambakkam</span>
             <span>● 100% Pure Veg Eggless</span>
           </div>
-
-          <button type="button" id="yh-asmr-sound-btn" class="yh-asmr-sound-btn" aria-pressed="false" data-cursor="Listen">
-            <span class="yh-eq-bars" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-            </span>
-            <span id="yh-asmr-sound-label">ASMR Sound</span>
-          </button>
         </div>
 
         <div class="yh-asmr-chapters" aria-live="polite">
           <!-- Chapter I -->
           <div class="yh-asmr-chapter is-active">
-            <span class="yh-asmr-step">01 / III • Studio Turn</span>
+            <span class="yh-asmr-step">01 / II • Studio Turn</span>
             <h1 class="yh-asmr-title">Wild Berries &amp;<br />Cultured Cream</h1>
             <p class="yh-asmr-sub">Hand-frosted eggless sponge crowned with blackberries, raspberries &amp; rosemary.</p>
           </div>
           <!-- Chapter II -->
           <div class="yh-asmr-chapter">
-            <span class="yh-asmr-step">02 / III • Slow Pour</span>
-            <h2 class="yh-asmr-title">Golden Salted<br />Caramel Drape</h2>
-            <p class="yh-asmr-sub">Velvety caramel cascading gently down chilled Madagascar vanilla cheesecake.</p>
-          </div>
-          <!-- Chapter III -->
-          <div class="yh-asmr-chapter">
-            <span class="yh-asmr-step">03 / III • Crisp Finale</span>
+            <span class="yh-asmr-step">02 / II • Crisp Finale</span>
             <h2 class="yh-asmr-title">Piped Chantilly &amp;<br />Lotus Crunch</h2>
             <p class="yh-asmr-sub">Airy cream rosettes, toasted spiced crumb &amp; Biscoff biscuits baked fresh every morning.</p>
           </div>
@@ -167,8 +153,7 @@
         <div class="yh-asmr-bottombar">
           <div class="yh-asmr-tab-list" role="tablist" aria-label="Cake reel chapters">
             <button type="button" class="yh-asmr-tab is-active" aria-pressed="true">01 Berry</button>
-            <button type="button" class="yh-asmr-tab" aria-pressed="false">02 Caramel</button>
-            <button type="button" class="yh-asmr-tab" aria-pressed="false">03 Lotus</button>
+            <button type="button" class="yh-asmr-tab" aria-pressed="false">02 Lotus</button>
           </div>
 
           <div class="yh-asmr-actions">
@@ -201,7 +186,7 @@
         </div>
         <div class="yh-leo-strip-star" aria-hidden="true">*</div>
         <div class="yh-leo-strip-right">
-          <span>Three Signatures: <strong>Berry • Caramel • Biscoff</strong></span>
+          <span>Signatures: <strong>Wild Berry • Lotus Biscoff</strong></span>
           <span>100% Pure Veg Eggless • Zero Premixes</span>
         </div>
       </div>
@@ -627,8 +612,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" defer></script>
-  <script src="hero-asmr-scroll.js?v=9.1.0" defer></script>
-  <script src="motion.js?v=9.0.0" defer></script>
+  <script src="hero-asmr-scroll.js?v=9.4.0" defer></script>
+  <script src="motion.js?v=9.4.0" defer></script>
 </body>
 </html>
