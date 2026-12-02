@@ -2711,6 +2711,8 @@ select.form-select:focus,
   margin: 18px 0;
   box-shadow: 0 20px 48px -12px rgba(44, 17, 51, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   text-align: center;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .qr-card-header {
@@ -2719,6 +2721,7 @@ select.form-select:focus,
 
 .qr-step-chip {
   display: inline-block;
+  max-width: 100%;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -2729,6 +2732,7 @@ select.form-select:focus,
   padding: 4px 12px;
   border-radius: 20px;
   margin-bottom: 6px;
+  line-height: 1.35;
 }
 
 .qr-advance-amount {
@@ -2774,6 +2778,9 @@ select.form-select:focus,
 .qr-upi-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 8px;
   background: rgba(212, 175, 55, 0.12);
   border: 1px solid rgba(212, 175, 55, 0.35);
@@ -2787,6 +2794,7 @@ select.form-select:focus,
   font-weight: 700;
   color: var(--color-plum-royal);
   letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
 }
 
 .btn-copy-upi {
@@ -5451,12 +5459,19 @@ dialog.order-dialog::backdrop {
 
 .checkout-page-shell {
   max-width: 1200px;
+  width: 100%;
   margin: 24px auto 64px;
   padding: 0 20px;
   display: grid;
-  grid-template-columns: 1.18fr 0.92fr;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
   gap: 24px;
   align-items: start;
+}
+
+.checkout-page-shell > *,
+.checkout-review-sticky {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .checkout-section-card {
@@ -5466,6 +5481,68 @@ dialog.order-dialog::backdrop {
   padding: 22px 24px;
   box-shadow: var(--shadow-subtle);
   margin-bottom: 18px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.checkout-form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.checkout-form-grid-email-pin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 125px;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.checkout-form-grid-last {
+  margin-bottom: 0;
+}
+
+.checkout-form-grid-2 > *,
+.checkout-form-grid-email-pin > * {
+  min-width: 0;
+}
+
+.checkout-section-card input:not([type="checkbox"]):not([type="radio"]),
+.checkout-section-card select,
+.checkout-section-card textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.checkout-section-card input[type="file"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.checkout-section-card .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.checkout-coupon-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checkout-coupon-input {
+  flex: 1 1 180px;
+  min-width: 0;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #D5C9BF;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  background: #FFF;
 }
 
 .checkout-section-head {
@@ -5477,6 +5554,10 @@ dialog.order-dialog::backdrop {
   padding-bottom: 12px;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--color-border);
+}
+
+.checkout-section-head > div {
+  min-width: 0;
 }
 
 .checkout-inline-rate-badge {
@@ -5528,6 +5609,9 @@ dialog.order-dialog::backdrop {
   background: #FFFFFF;
   color: var(--color-plum-royal);
   cursor: pointer;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
@@ -5581,13 +5665,13 @@ dialog.order-dialog::backdrop {
     top: 64px;
   }
   .checkout-page-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
-    padding: 0 14px;
+    padding: 0 12px;
     margin-top: 16px;
   }
   .checkout-section-card {
-    padding: 16px;
+    padding: 16px 14px;
     border-radius: 14px;
   }
   .checkout-review-sticky {
@@ -5596,5 +5680,32 @@ dialog.order-dialog::backdrop {
   .nav-account-btn {
     padding: 6px 10px;
     font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .checkout-form-grid-2,
+  .checkout-form-grid-email-pin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .checkout-sticky-rate-inner {
+    padding: 10px 14px;
+  }
+  .modal-payment-qr-card,
+  .payment-qr-card {
+    padding: 16px 14px;
+  }
+  .qr-step-chip {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+  }
+  .upi-id-code {
+    font-size: 0.82rem;
+  }
+  .btn-upi-app-link {
+    font-size: 0.8rem;
+    padding: 10px 12px;
+    line-height: 1.35;
   }
 }

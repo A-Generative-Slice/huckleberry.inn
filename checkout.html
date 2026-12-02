@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
-  <link rel="stylesheet" href="style.css?v=5.4.0" />
+  <link rel="stylesheet" href="style.css?v=5.4.2" />
   <link rel="stylesheet" href="atelier-theme.css?v=9.4.0" />
 </head>
 <body>
@@ -118,7 +118,7 @@
             <span class="checkout-inline-rate-badge">Payable: <strong class="co-live-total-inline">₹0</strong></span>
           </div>
 
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px;">
+          <div class="checkout-form-grid-2">
             <div>
               <label for="co-name" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Your Full Name *</label>
               <input type="text" id="co-name" autocomplete="name" required style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem;" />
@@ -129,7 +129,7 @@
             </div>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 125px; gap:12px; margin-bottom:12px;">
+          <div class="checkout-form-grid-email-pin">
             <div>
               <label for="co-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Verified Account Email *</label>
               <input type="email" id="co-email" autocomplete="email" readonly style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem; background:var(--color-surface-subtle); color:var(--color-text-muted);" />
@@ -153,7 +153,7 @@
             <textarea id="co-address" rows="2" placeholder="Door No., Building, Street, Area, Landmark" required style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem; resize:vertical;"></textarea>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="checkout-form-grid-2 checkout-form-grid-last">
             <div>
               <label for="co-date" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Delivery Date *</label>
               <input type="date" id="co-date" required style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem;" />
@@ -184,8 +184,8 @@
           <!-- Coupon Input + Quick Wallet Chips -->
           <div style="background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:14px; margin-bottom:16px;">
             <label for="co-coupon-input" style="display:block; font-size:0.78rem; font-weight:700; color:var(--color-plum-royal); margin-bottom:6px;">Account Coupon Code (One-Time Per Verified Account)</label>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input type="text" id="co-coupon-input" placeholder="TASTE39, DROPATDOOR, or FIRSTTRY" style="flex:1; min-width:190px; padding:9px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.88rem; text-transform:uppercase; background:#FFF;" />
+            <div class="checkout-coupon-row">
+              <input type="text" id="co-coupon-input" class="checkout-coupon-input" placeholder="TASTE39, DROPATDOOR, or FIRSTTRY" />
               <button type="button" id="co-btn-apply-coupon" class="btn btn-primary btn-sm">Apply</button>
               <button type="button" id="co-btn-clear-coupon" class="btn btn-secondary btn-sm" style="display:none;">Remove</button>
             </div>
@@ -259,7 +259,7 @@
 
           <!-- Mandatory Payment Screenshot Upload -->
           <div style="background: var(--yh-clay-bg); border: 1px dashed var(--yh-clay); padding: 14px; margin-bottom: 14px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
               <label for="co-proof-file" style="font-size:0.84rem; font-weight:700; color:var(--yh-clay);">Attach UPI Payment Screenshot *</label>
               <span style="font-size:0.68rem; font-weight:700; color:#FFF; background:var(--yh-clay); padding:2px 8px;">REQUIRED</span>
             </div>
