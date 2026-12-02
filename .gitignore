@@ -25,6 +25,7 @@ PROJECT_MEMORY.md
 *Commercial_Proposal*.pdf
 *Mobile_Deck*.pdf
 worker/.dev.vars
+worker/.wrangler/
 .firebase/
 firebase-debug.log
 firestore-debug.log

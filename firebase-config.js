@@ -22,7 +22,7 @@ window.HUCKLEBERRY_CONFIG = {
 
   // 2. Cloudflare Worker Email Relay (Keeps RESEND_API_KEY 100% secret server-side)
   // Example: "https://huckleberry-mail-relay.your-subdomain.workers.dev"
-  emailRelayUrl: "",
+  emailRelayUrl: "https://huckleberry-mail-relay.agenerativeslice.workers.dev",
 
   // 3. Meta Pixel ID (Paste 15-16 digit Pixel ID when ready — auto-initializes across all pages)
   metaPixelId: "",
