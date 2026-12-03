@@ -603,55 +603,67 @@ async function submitOrder({ order, proofDataUrl }) {
     statusLabel: "Payment Audit Required"
   };
 
-  const batch = writeBatch(db);
-  const now = serverTimestamp();
+  const buildOrderBatch = (includeDeliveryFee) => {
+    const batch = writeBatch(db);
+    const now = serverTimestamp();
+    const orderDoc = { ...sanitizedOrder, createdAt: now, updatedAt: now };
+    if (!includeDeliveryFee) delete orderDoc.deliveryFee;
 
-  batch.set(doc(db, "orders", token), {
-    ...sanitizedOrder,
-    createdAt: now,
-    updatedAt: now
-  });
+    batch.set(doc(db, "orders", token), orderDoc);
 
-  batch.set(doc(db, "order_proofs", token), {
-    orderId: token,
-    proofDataUrl,
-    utr: sanitizedOrder.utr,
-    createdAt: now
-  });
-
-  batch.set(doc(db, "order_tracking", token), {
-    token,
-    itemSummary: sanitizedOrder.itemSummary,
-    orderType: sanitizedOrder.orderType,
-    deliveryDate: sanitizedOrder.deliveryDate,
-    deliverySlot: sanitizedOrder.deliverySlot,
-    status: "pending",
-    statusLabel: "Payment Audit Required",
-    createdAt: now,
-    updatedAt: now
-  });
-
-  if (["TASTE39", "FIRSTTRY", "DROPATDOOR"].includes(couponCode)) {
-    const claimId = `${uid}_${couponCode}`;
-    batch.set(doc(db, "coupon_claims", claimId), {
-      uid,
-      coupon: couponCode,
+    batch.set(doc(db, "order_proofs", token), {
       orderId: token,
+      proofDataUrl,
+      utr: sanitizedOrder.utr,
       createdAt: now
     });
-    batch.update(doc(db, "users", uid), {
-      usedCoupons: arrayUnion(couponCode),
+
+    batch.set(doc(db, "order_tracking", token), {
+      token,
+      itemSummary: sanitizedOrder.itemSummary,
+      orderType: sanitizedOrder.orderType,
+      deliveryDate: sanitizedOrder.deliveryDate,
+      deliverySlot: sanitizedOrder.deliverySlot,
+      status: "pending",
+      statusLabel: "Payment Audit Required",
+      createdAt: now,
       updatedAt: now
     });
-  }
+
+    if (["TASTE39", "FIRSTTRY", "DROPATDOOR"].includes(couponCode)) {
+      const claimId = `${uid}_${couponCode}`;
+      batch.set(doc(db, "coupon_claims", claimId), {
+        uid,
+        coupon: couponCode,
+        orderId: token,
+        createdAt: now
+      });
+      batch.update(doc(db, "users", uid), {
+        usedCoupons: arrayUnion(couponCode),
+        updatedAt: now
+      });
+    }
+    return batch;
+  };
 
   try {
-    await batch.commit();
+    await buildOrderBatch(true).commit();
   } catch (err) {
-    if (["TASTE39", "FIRSTTRY", "DROPATDOOR"].includes(couponCode) && err && (err.code === "permission-denied" || String(err.message).includes("permission"))) {
-      throw new Error(`Coupon ${couponCode} has already been redeemed on your account. Each account can claim one-time offers once.`);
+    const isPerm = err && (err.code === "permission-denied" || String(err.message).includes("permission"));
+    if (isPerm) {
+      // Zero-downtime compatibility: if legacy firestore.rules (without `deliveryFee`) is still deployed,
+      // retry once without `deliveryFee` before surfacing coupon-already-used or permission errors.
+      try {
+        await buildOrderBatch(false).commit();
+      } catch (retryErr) {
+        if (["TASTE39", "FIRSTTRY", "DROPATDOOR"].includes(couponCode) && retryErr && (retryErr.code === "permission-denied" || String(retryErr.message).includes("permission"))) {
+          throw new Error(`Coupon ${couponCode} has already been redeemed on your account. Each account can claim one-time offers once.`);
+        }
+        throw retryErr;
+      }
+    } else {
+      throw err;
     }
-    throw err;
   }
 
   // Trigger authenticated automated email receipt + instant kitchen alert (non-blocking)
@@ -928,63 +940,76 @@ async function updateOrderStatus(orderId, newStatus, extra = {}) {
   const verifiedStages = ["baking", "delivery", "delivered"];
   let updatedOrderData = null;
 
-  await runTransaction(db, async (tx) => {
-    const orderRef = doc(db, "orders", orderId);
-    const trackingRef = doc(db, "order_tracking", orderId);
-    const orderSnap = await tx.get(orderRef);
-    if (!orderSnap.exists()) throw new Error(`Order #${orderId} not found.`);
-    const prevOrder = orderSnap.data();
-    updatedOrderData = prevOrder;
+  const executeStatusTx = async (includeStockLatch) => {
+    await runTransaction(db, async (tx) => {
+      const orderRef = doc(db, "orders", orderId);
+      const trackingRef = doc(db, "order_tracking", orderId);
+      const orderSnap = await tx.get(orderRef);
+      if (!orderSnap.exists()) throw new Error(`Order #${orderId} not found.`);
+      const prevOrder = orderSnap.data();
+      updatedOrderData = prevOrder;
 
-    const trackingSnap = await tx.get(trackingRef);
-    const isAdvancingToVerified = verifiedStages.includes(newStatus);
-    const shouldDeductFlash =
-      isAdvancingToVerified &&
-      prevOrder.orderType === "flash" &&
-      prevOrder.flashItemId &&
-      prevOrder.stockDeducted !== true;
+      const trackingSnap = await tx.get(trackingRef);
+      const isAdvancingToVerified = verifiedStages.includes(newStatus);
+      const shouldDeductFlash =
+        isAdvancingToVerified &&
+        prevOrder.orderType === "flash" &&
+        prevOrder.flashItemId &&
+        prevOrder.stockDeducted !== true &&
+        (includeStockLatch || !prevOrder.verifiedAt);
 
-    let flashRef = null;
-    let flashSnap = null;
-    if (shouldDeductFlash) {
-      flashRef = doc(db, "flash_items", prevOrder.flashItemId);
-      flashSnap = await tx.get(flashRef);
-    }
+      let flashRef = null;
+      let flashSnap = null;
+      if (shouldDeductFlash) {
+        flashRef = doc(db, "flash_items", prevOrder.flashItemId);
+        flashSnap = await tx.get(flashRef);
+      }
 
-    const now = serverTimestamp();
-    const orderUpdate = {
-      status: newStatus,
-      statusLabel: label,
-      updatedAt: now
-    };
-    if (isAdvancingToVerified && !prevOrder.verifiedAt) {
-      orderUpdate.verifiedAt = now;
-    }
-    if (shouldDeductFlash) {
-      orderUpdate.stockDeducted = true;
-    }
-
-    tx.update(orderRef, orderUpdate);
-
-    if (trackingSnap.exists()) {
-      tx.update(trackingRef, {
+      const now = serverTimestamp();
+      const orderUpdate = {
         status: newStatus,
         statusLabel: label,
         updatedAt: now
-      });
-    }
+      };
+      if (isAdvancingToVerified && !prevOrder.verifiedAt) {
+        orderUpdate.verifiedAt = now;
+      }
+      if (includeStockLatch && shouldDeductFlash) {
+        orderUpdate.stockDeducted = true;
+      }
 
-    if (shouldDeductFlash && flashRef && flashSnap && flashSnap.exists()) {
-      const cur = Number(flashSnap.data().qtyRemaining || 0);
-      const decQty = Math.max(1, Number(prevOrder.flashQty || extra.decrementFlashQty || 1));
-      const nextQty = Math.max(0, cur - decQty);
-      tx.update(flashRef, {
-        qtyRemaining: nextQty,
-        active: nextQty > 0,
-        updatedAt: now
-      });
+      tx.update(orderRef, orderUpdate);
+
+      if (trackingSnap.exists()) {
+        tx.update(trackingRef, {
+          status: newStatus,
+          statusLabel: label,
+          updatedAt: now
+        });
+      }
+
+      if (shouldDeductFlash && flashRef && flashSnap && flashSnap.exists()) {
+        const cur = Number(flashSnap.data().qtyRemaining || 0);
+        const decQty = Math.max(1, Number(prevOrder.flashQty || extra.decrementFlashQty || 1));
+        const nextQty = Math.max(0, cur - decQty);
+        tx.update(flashRef, {
+          qtyRemaining: nextQty,
+          active: nextQty > 0,
+          updatedAt: now
+        });
+      }
+    });
+  };
+
+  try {
+    await executeStatusTx(true);
+  } catch (err) {
+    if (err && (err.code === "permission-denied" || String(err.message).includes("permission"))) {
+      await executeStatusTx(false);
+    } else {
+      throw err;
     }
-  });
+  }
 
   // Trigger authenticated non-blocking customer status progress email if Email Relay is active
   if ((cfg.emailRelayUrl || "").trim() && ["baking", "delivery", "delivered", "cancelled"].includes(newStatus)) {

@@ -1389,6 +1389,254 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ==========================================================================
+  // 5b. Official Signature Cake Collection (38 Flavours) & Christmas 2026 Proposals
+  // ==========================================================================
+  const sigMenuMount = document.getElementById("yh-signature-cake-menu-mount");
+  const xmasMount = document.getElementById("yh-christmas-proposals-mount");
+
+  if (xmasMount && typeof HUCKLEBERRY_DATA !== "undefined" && Array.isArray(HUCKLEBERRY_DATA.christmasCorporatePackages)) {
+    xmasMount.innerHTML = `
+      <div class="yh-xmas-proposals-grid">
+        ${HUCKLEBERRY_DATA.christmasCorporatePackages.map((pkg) => {
+          const waMsg = `Hello Your Huckleberry! We would like to enquire about ${pkg.title} (${pkg.subtitle} — ${pkg.totalPrice}) for Christmas 2026 in Chennai.`;
+          const waHref = `https://wa.me/${pkg.whatsappNumber}?text=${encodeURIComponent(waMsg)}`;
+          return `
+            <article class="yh-xmas-card yh-xmas-card--${escapeHtml(pkg.theme)}">
+              <div class="yh-xmas-card-top">
+                <span class="yh-xmas-card-brand">Huckleberry • Chennai / Christmas 2026</span>
+                <span class="yh-xmas-card-tag">${escapeHtml(pkg.badge)}</span>
+              </div>
+              <img src="${escapeHtml(pkg.image)}" alt="${escapeHtml(pkg.title)}" class="yh-xmas-hero-photo" loading="lazy" decoding="async" />
+              <div class="yh-xmas-banner">
+                <h3>${escapeHtml(pkg.title)}</h3>
+                <p>${escapeHtml(pkg.subtitle)}</p>
+              </div>
+              <div class="yh-xmas-card-body">
+                <p style="font-size:0.88rem; color:#29222A; margin:0; line-height:1.6;">${escapeHtml(pkg.desc)}</p>
+                <ul class="yh-xmas-spec-list">
+                  ${pkg.specs.map((s) => `<li><strong>${escapeHtml(s.label)}</strong><span>${escapeHtml(s.value)}</span></li>`).join("")}
+                </ul>
+                <div class="yh-xmas-total-band">
+                  <span style="font-weight:700; font-size:0.92rem;">${escapeHtml(pkg.totalLabel)}</span>
+                  <span class="yh-xmas-price-gold">${escapeHtml(pkg.totalPrice)}</span>
+                </div>
+                <p style="font-size:0.78rem; color:#655157; margin:0;">${escapeHtml(pkg.footnote)}</p>
+                <div class="yh-xmas-cta-row">
+                  <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="yh-xmas-wa-btn">${escapeHtml(pkg.ctaText)} ➔</a>
+                  <span style="font-size:0.8rem; font-weight:700; color:#361E29;">+91 73387 77927 · @huckleberry.inn</span>
+                </div>
+              </div>
+            </article>`;
+        }).join("")}
+      </div>`;
+  }
+
+  let renderSignatureCakeDirectory = null;
+  if (sigMenuMount && typeof HUCKLEBERRY_DATA !== "undefined" && Array.isArray(HUCKLEBERRY_DATA.signatureCakeCollection)) {
+    const sigCats = HUCKLEBERRY_DATA.signatureCakeCategories || [];
+    const sigCakes = HUCKLEBERRY_DATA.signatureCakeCollection || [];
+    let activeSigTab = "classics";
+
+    function ensureCakeDetailDialog() {
+      let dlg = document.getElementById("yh-cake-detail-dialog");
+      if (dlg) return dlg;
+      dlg = document.createElement("dialog");
+      dlg.id = "yh-cake-detail-dialog";
+      dlg.className = "yh-cake-detail-dialog";
+      dlg.setAttribute("data-lenis-prevent", "");
+      dlg.innerHTML = `
+        <div class="yh-cake-modal-top">
+          <div>
+            <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:#EDC7BF;">HUCKLEBERRY / CHENNAI</div>
+            <div style="font-family:var(--font-editorial); font-style:italic; font-size:1.25rem; color:#FFF8ED;">Signature Cake Collection</div>
+          </div>
+          <button type="button" id="yh-cake-dlg-close" aria-label="Close cake details" style="background:none; border:none; color:#FFF8ED; font-size:1.65rem; line-height:1; cursor:pointer;">&times;</button>
+        </div>
+        <div class="yh-cake-modal-body" data-lenis-prevent>
+          <div class="yh-cake-modal-img-wrap">
+            <img id="yh-cake-dlg-img" src="" alt="" />
+          </div>
+          <div style="text-align:center; font-size:0.72rem; color:#655157; margin-bottom:12px;">Illustrative cake portrait · Customisation charged separately · 100% Pure Veg Eggless</div>
+          <h3 id="yh-cake-dlg-title" style="font-family:var(--font-editorial); font-size:1.7rem; font-weight:400; color:#361E29; margin:0 0 6px;"></h3>
+          <p id="yh-cake-dlg-desc" style="font-size:0.9rem; color:#29222A; margin:0 0 12px; line-height:1.55;"></p>
+          <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#A43F28;">Select Weight</div>
+          <div id="yh-cake-dlg-weights" class="yh-cake-weight-pills"></div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; border-top:1px solid #DFCBB7; padding-top:12px; margin-bottom:14px;">
+            <div>
+              <div id="yh-cake-dlg-price" style="font-size:1.35rem; font-weight:700; color:#361E29;"></div>
+              <div style="font-size:0.74rem; color:#655157;">Base flavour rate · Customisation charged separately</div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <button type="button" id="yh-cake-dlg-bag" class="btn btn-secondary" style="justify-content:center; padding:11px 12px;">+ Add to Bag</button>
+            <button type="button" id="yh-cake-dlg-order" class="btn btn-primary" style="justify-content:center; padding:11px 12px;">Order Now ➔</button>
+          </div>
+          <a id="yh-cake-dlg-wa" href="#" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:center; width:100%; background:#361E29; color:#FFF8ED; text-decoration:none; font-size:0.86rem; font-weight:600; padding:12px 16px;">Enquire on WhatsApp (+91 73387 77927)</a>
+        </div>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector("#yh-cake-dlg-close").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("close", () => {
+        if (window.__yhLenis && typeof window.__yhLenis.start === "function") window.__yhLenis.start();
+      });
+      return dlg;
+    }
+
+    function openSignatureCakeModal(cake) {
+      const dlg = ensureCakeDetailDialog();
+      const weights = [
+        { label: "0.5 kg", mult: 0.55 },
+        { label: "1.0 kg", mult: 1 },
+        { label: "1.5 kg", mult: 1.5 },
+        { label: "2.0 kg", mult: 2 }
+      ];
+      let chosenIdx = 1; // default 1.0 kg (official per-kg price)
+
+      const computePrice = (idx) => Math.round((cake.pricePerKg * weights[idx].mult) / 10) * 10;
+
+      dlg.querySelector("#yh-cake-dlg-img").src = cake.image;
+      dlg.querySelector("#yh-cake-dlg-img").alt = cake.name;
+      dlg.querySelector("#yh-cake-dlg-title").textContent = cake.name;
+      dlg.querySelector("#yh-cake-dlg-desc").textContent = cake.desc;
+
+      const weightsEl = dlg.querySelector("#yh-cake-dlg-weights");
+      const priceEl = dlg.querySelector("#yh-cake-dlg-price");
+      const waEl = dlg.querySelector("#yh-cake-dlg-wa");
+
+      function syncWeightUI() {
+        const p = computePrice(chosenIdx);
+        const w = weights[chosenIdx];
+        priceEl.textContent = `₹${p.toLocaleString("en-IN")} (${w.label})`;
+        weightsEl.innerHTML = weights
+          .map((wt, i) => `<button type="button" class="yh-cake-weight-pill${i === chosenIdx ? " is-active" : ""}" data-wt-idx="${i}">${wt.label} · ₹${computePrice(i).toLocaleString("en-IN")}</button>`)
+          .join("");
+        const waText = `Hello Your Huckleberry! I would like to enquire about ${cake.name} (${w.label} @ ₹${p.toLocaleString("en-IN")}) from the Signature Cake Collection.`;
+        waEl.href = `https://wa.me/917338777927?text=${encodeURIComponent(waText)}`;
+      }
+      syncWeightUI();
+
+      weightsEl.onclick = (e) => {
+        const btn = e.target.closest("[data-wt-idx]");
+        if (!btn) return;
+        chosenIdx = Number(btn.dataset.wtIdx);
+        syncWeightUI();
+      };
+
+      dlg.querySelector("#yh-cake-dlg-bag").onclick = () => {
+        const w = weights[chosenIdx];
+        const p = computePrice(chosenIdx);
+        dlg.close();
+        addToBag({ title: `${cake.name} (${w.label})`, price: p, qty: 1, image: cake.image, orderType: "custom" });
+      };
+
+      dlg.querySelector("#yh-cake-dlg-order").onclick = () => {
+        const w = weights[chosenIdx];
+        const p = computePrice(chosenIdx);
+        dlg.close();
+        launchFullPageCheckout({
+          orderType: "custom",
+          title: `${cake.name} (${w.label})`,
+          subtitle: `${cake.desc} • Customisation charged separately`,
+          price: p,
+          image: cake.image
+        });
+      };
+
+      if (window.__yhLenis && typeof window.__yhLenis.stop === "function") window.__yhLenis.stop();
+      if (!dlg.open) dlg.showModal();
+    }
+
+    renderSignatureCakeDirectory = (searchQuery = "") => {
+      const q = String(searchQuery || "").trim().toLowerCase();
+      const catObj = sigCats.find((c) => c.id === activeSigTab) || sigCats[0];
+      const filtered = q
+        ? sigCakes.filter((c) => c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.category.toLowerCase().includes(q))
+        : activeSigTab === "all"
+          ? sigCakes
+          : sigCakes.filter((c) => c.category === activeSigTab);
+
+      const headingTitle = q
+        ? `Signature Cake Search (${filtered.length})`
+        : activeSigTab === "all"
+          ? "All 38 Signature Cakes"
+          : catObj.heading;
+      const headingSub = q
+        ? `Tap any cake for its portrait, tasting note, weight options & instant booking.`
+        : `Tap a cake for its photo, weight selector and description. Prices per kg · Customisation charged separately`;
+
+      sigMenuMount.innerHTML = `
+        <div class="yh-sig-menu-shell">
+          <div class="yh-sig-header">
+            <div>
+              <div class="yh-sig-kicker">Huckleberry / Chennai · Official Per-Kg Menu</div>
+              <h2 class="yh-sig-title">Signature Cake Collection</h2>
+            </div>
+            <div class="yh-sig-crest-box">
+              <img src="assets/images/huckleberry-arch-logo.png" alt="Your Huckleberry Arch Crest" />
+            </div>
+          </div>
+          <div class="yh-sig-tabs-bar" role="tablist" aria-label="Signature Cake Categories">
+            ${sigCats.map((c) => {
+              const count = sigCakes.filter((x) => x.category === c.id).length;
+              return `<button type="button" role="tab" aria-selected="${activeSigTab === c.id && !q}" class="yh-sig-tab${activeSigTab === c.id && !q ? " is-active" : ""}" data-sig-tab="${escapeHtml(c.id)}">${escapeHtml(c.label)} (${count})</button>`;
+            }).join("")}
+            <button type="button" role="tab" aria-selected="${activeSigTab === "all" && !q}" class="yh-sig-tab${activeSigTab === "all" && !q ? " is-active" : ""}" data-sig-tab="all">All 38</button>
+          </div>
+          <div class="yh-sig-body">
+            <div class="yh-sig-cat-head">
+              <div>
+                <h3 class="yh-sig-cat-title">${escapeHtml(headingTitle)}</h3>
+                <p class="yh-sig-cat-sub">${escapeHtml(headingSub)}</p>
+              </div>
+              <a href="https://wa.me/917338777927?text=${encodeURIComponent("Hello Your Huckleberry! I would like to enquire from the Signature Cake Collection.")}" target="_blank" rel="noopener" style="font-size:0.8rem; font-weight:700; color:#A43F28; text-decoration:underline;">WhatsApp Cake Desk: +91 73387 77927 ↗</a>
+            </div>
+            ${filtered.length
+              ? `<ul class="yh-sig-ledger">
+                  ${filtered.map((cake) => `
+                    <li class="yh-sig-row" tabindex="0" role="button" data-sig-id="${escapeHtml(cake.id)}">
+                      <img src="${escapeHtml(cake.image)}" alt="${escapeHtml(cake.name)}" class="yh-sig-thumb" loading="lazy" decoding="async" />
+                      <div class="yh-sig-row-info">
+                        <span class="yh-sig-row-name">${escapeHtml(cake.name)}</span>
+                        <span class="yh-sig-row-desc">${escapeHtml(cake.desc)}</span>
+                      </div>
+                      <span class="yh-sig-row-price">₹${Number(cake.pricePerKg).toLocaleString("en-IN")} <span class="yh-sig-chevron" aria-hidden="true">›</span></span>
+                    </li>`).join("")}
+                </ul>`
+              : `<p style="padding:18px 0; color:#655157; font-size:0.9rem;">No signature cakes matched "${escapeHtml(q)}".</p>`}
+          </div>
+        </div>`;
+      return filtered.length;
+    };
+
+    sigMenuMount.addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-sig-tab]");
+      if (tab) {
+        activeSigTab = tab.dataset.sigTab;
+        const searchInput = document.getElementById("collection-search-input");
+        if (searchInput && searchInput.value) searchInput.value = "";
+        renderSignatureCakeDirectory("");
+        return;
+      }
+      const row = e.target.closest("[data-sig-id]");
+      if (row) {
+        const cake = sigCakes.find((c) => c.id === row.dataset.sigId);
+        if (cake) openSignatureCakeModal(cake);
+      }
+    });
+
+    sigMenuMount.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const row = e.target.closest("[data-sig-id]");
+      if (!row) return;
+      e.preventDefault();
+      const cake = sigCakes.find((c) => c.id === row.dataset.sigId);
+      if (cake) openSignatureCakeModal(cake);
+    });
+
+    renderSignatureCakeDirectory("");
+  }
+
+  // ==========================================================================
   // 6. Collection Page Search, Category Filters & Dual (+ Bag / Order Now) Actions
   // ==========================================================================
   const coutureFilterBar = document.getElementById("couture-filter-bar");
@@ -1406,6 +1654,28 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!coutureCards.length) return;
     const query = collectionSearchInput ? collectionSearchInput.value.trim().toLowerCase() : "";
     let visibleCount = 0;
+
+    const sigSection = document.getElementById("signature-cakes");
+    const xmasSection = document.getElementById("christmas-corporate");
+    const sigMatches = typeof renderSignatureCakeDirectory === "function" ? renderSignatureCakeDirectory(query) : 0;
+    if (sigSection) {
+      sigSection.style.display = activeCategory === "all" || activeCategory === "signature" || (Boolean(query) && sigMatches > 0) ? "block" : "none";
+    }
+    if (xmasSection) {
+      xmasSection.style.display = (activeCategory === "all" || activeCategory === "festive") && !query ? "block" : "none";
+    }
+
+    if (activeCategory === "signature") {
+      coutureCards.forEach((c) => c.classList.add("is-filtered-out"));
+      const promoCard = document.querySelector(".everyday-promo-card");
+      if (promoCard) promoCard.style.display = "none";
+      const festivePromoCard = document.querySelector(".festive-promo-card");
+      if (festivePromoCard) festivePromoCard.style.display = "none";
+      if (searchEmptyState) searchEmptyState.style.display = "none";
+      if (searchCounterChip) searchCounterChip.textContent = "Signature Cake Collection (38 Flavours)";
+      sigSection?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
 
     if (activeCategory === "flash") {
       coutureCards.forEach((c) => c.classList.add("is-filtered-out"));
@@ -1435,13 +1705,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    if (searchCounterChip) searchCounterChip.textContent = `Showing ${visibleCount} Creation${visibleCount === 1 ? "" : "s"}`;
+    if (searchCounterChip) {
+      const totalShown = visibleCount + (activeCategory === "all" || Boolean(query) ? sigMatches : 0);
+      searchCounterChip.textContent = `Showing ${totalShown} Creation${totalShown === 1 ? "" : "s"}`;
+    }
     const promoCard = document.querySelector(".everyday-promo-card");
     if (promoCard) promoCard.style.display = (activeCategory === "all" || activeCategory === "everyday") && !query ? "flex" : "none";
     const festivePromoCard = document.querySelector(".festive-promo-card");
     if (festivePromoCard) festivePromoCard.style.display = (activeCategory === "all" || activeCategory === "festive") && !query ? "flex" : "none";
     if (btnClearSearch) btnClearSearch.style.display = query ? "block" : "none";
-    if (searchEmptyState) searchEmptyState.style.display = visibleCount === 0 ? "block" : "none";
+    if (searchEmptyState) searchEmptyState.style.display = visibleCount === 0 && sigMatches === 0 ? "block" : "none";
   }
 
   if (coutureFilterBar && coutureCards.length > 0) {

@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
-  <link rel="stylesheet" href="style.css?v=5.4.2" />
-  <link rel="stylesheet" href="atelier-theme.css?v=9.4.0" />
+  <link rel="stylesheet" href="style.css?v=5.5.0" />
+  <link rel="stylesheet" href="atelier-theme.css?v=9.5.0" />
 </head>
 <body>
   <div class="yh-scroll-progress" aria-hidden="true"></div>
@@ -152,7 +152,8 @@
       <!-- Category Filter Pills (Clean horizontal swipe row on mobile) -->
       <div class="couture-filter-bar" id="couture-filter-bar">
         <button class="filter-pill active" data-filter="all">All Items</button>
-        <button class="filter-pill" data-filter="festive" style="border-color: var(--yh-clay) !important; color: var(--yh-clay) !important;">🎄 Festive Hampers</button>
+        <button class="filter-pill" data-filter="signature" style="border-color: var(--yh-ink) !important; color: var(--yh-ink) !important; font-weight: 700;">🎂 Signature Cakes (38)</button>
+        <button class="filter-pill" data-filter="festive" style="border-color: var(--yh-burgundy) !important; color: var(--yh-burgundy) !important;">🎄 Christmas &amp; Corporate</button>
         <button class="filter-pill" data-filter="everyday">Daily Desserts • 10% Off</button>
         <button class="filter-pill" data-filter="miniature">Mini Cakes</button>
         <button class="filter-pill" data-filter="tiered">Custom Tiers</button>
@@ -160,7 +161,7 @@
         <button class="filter-pill" data-filter="tarts">Tarts</button>
         <button class="filter-pill" data-filter="flavour">Flavours</button>
         <button class="filter-pill" data-filter="flash" style="border-color: var(--yh-clay) !important; color: var(--yh-clay) !important;">⚡ 7 PM Surplus</button>
-        <button type="button" class="filter-pill btn-open-trial-checkout" style="border-color: var(--yh-ink) !important; color: var(--yh-ink) !important; font-weight: 600;">✨ ₹39 Trial</button>
+        <button type="button" class="filter-pill btn-open-trial-checkout" style="border-color: var(--yh-emerald) !important; color: var(--yh-emerald) !important; font-weight: 600;">✨ ₹39 Trial</button>
       </div>
 
     </div>
@@ -169,6 +170,16 @@
   <!-- Live 7:00 PM - 7:30 PM Zero-Waste Evening Saver Mount -->
   <section style="max-width: 1240px; margin: 0 auto 24px; padding: 0 24px;">
     <div id="zero-waste-saver-mount"></div>
+  </section>
+
+  <!-- Official Huckleberry Signature Cake Collection (38 Flavours • Per kg Menu) -->
+  <section id="signature-cakes" style="max-width: 1240px; margin: 0 auto 20px; padding: 0 24px;">
+    <div id="yh-signature-cake-menu-mount"></div>
+  </section>
+
+  <!-- Official Christmas 2026 Corporate Events & Plum Cake Gifting Proposals -->
+  <section id="christmas-corporate" data-category-block="festive" style="max-width: 1240px; margin: 0 auto 24px; padding: 0 24px;">
+    <div id="yh-christmas-proposals-mount"></div>
   </section>
 
   <!-- Complete Categorized Collection Grid -->
@@ -208,10 +219,10 @@
 
         <!-- ==================== CATEGORY: FESTIVE HAMPERS & PLUM CAKES (4 ITEMS) ==================== -->
         <!-- Festive Item 1: Traditional Christmas Plum Cake Tin -->
-        <article class="couture-item-card yh-spotlight-card" data-category="festive" data-title="Traditional Christmas Plum Cake (Vintage Tin)" data-keywords="traditional christmas plum cake vintage tin fruit nut spices rum raisin festive holiday 500g 1kg">
-          <div class="couture-card-img" data-title="Traditional Christmas Plum Cake (Vintage Tin)" data-price="₹650" data-weight="500g • Vintage Tin" data-allergens="Wheat (Gluten), Dairy (Milk), Tree Nuts" data-storage="Room temperature in airtight tin for up to 30 days." data-img="assets/images/love-letter-swirls.jpg" data-quote="Macerated spiced fruit, roasted cashews, candied citrus, and warm holiday aroma." data-badge="FESTIVE CLASSIC" data-desc="Authentic holiday recipe loaded with black currants, raisins, candied peels, and warming winter spices. Presented in a collectible matte gold tin with holiday ribbon." data-tier="festive">
-            <img src="assets/images/love-letter-swirls.jpg" alt="Traditional Christmas Plum Cake in Vintage Tin" loading="lazy" />
-            <span class="couture-tag-badge" style="background: var(--color-terracotta); color: #FFFFFF;">FESTIVE CLASSIC</span>
+        <article class="couture-item-card yh-spotlight-card" data-category="festive" data-title="Traditional Christmas Plum Cake (Vintage Tin)" data-keywords="traditional christmas plum cake vintage tin fruit nut spices rum raisin festive holiday 500g 1kg 300g">
+          <div class="couture-card-img" data-title="Traditional Christmas Plum Cake (Vintage Tin)" data-price="₹650" data-weight="500g • Vintage Tin" data-allergens="Wheat (Gluten), Dairy (Milk), Tree Nuts" data-storage="Room temperature in airtight tin for up to 30 days." data-img="assets/images/menu/christmas-plum-cake-corporate.jpg" data-quote="Macerated spiced fruit, roasted cashews, candied citrus, and warm holiday aroma." data-badge="FESTIVE CLASSIC" data-desc="Authentic holiday recipe loaded with black currants, raisins, candied peels, and warming winter spices. Presented in a collectible matte gold tin with holiday ribbon." data-tier="festive">
+            <img src="assets/images/menu/christmas-plum-cake-corporate.jpg" alt="Traditional Christmas Plum Cake in Vintage Tin" loading="lazy" />
+            <span class="couture-tag-badge" style="background: var(--yh-emerald); color: #FFFAF1;">FESTIVE CLASSIC</span>
           </div>
           <div class="couture-card-body">
             <div class="card-title-row">
@@ -1243,9 +1254,9 @@
   </footer>
 
   <script src="firebase-config.js?v=5.4.1"></script>
-  <script type="module" src="firebase-service.js?v=10.5.0"></script>
-  <script src="data.js?v=5.5.0"></script>
-  <script src="app.js?v=5.5.0"></script>
+  <script type="module" src="firebase-service.js?v=10.6.0"></script>
+  <script src="data.js?v=5.6.0"></script>
+  <script src="app.js?v=5.6.0"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js" integrity="sha384-JCMGAgtMgo/19ttIm8BSnUFxOA5KAxaKT7jZdTDtaL0df8+CHKRo9XFCmhsvUlXG" crossorigin="anonymous" defer></script>

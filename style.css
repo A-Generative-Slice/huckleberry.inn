@@ -11,55 +11,55 @@
   --font-classical: 'Cinzel', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Palette - Chébel Parisian Quiet Luxury (Imperial Plum & Champagne Gold) */
-  --color-bg: #FAF8F5;
-  --color-surface: #FFFFFF;
-  --color-surface-subtle: #F6F2EC;
-  --color-surface-rose: #FAF4F5;
+  /* Official Huckleberry Brand Palette (Synced to Menu & Christmas 2026 PDFs) */
+  --color-bg: #FFF8ED;
+  --color-surface: #FFFAF1;
+  --color-surface-subtle: #F5EBDC;
+  --color-surface-rose: #FAF0EC;
 
-  /* Imperial Royal Plum (Chébel Signature rgb 55,26,64) */
-  --color-plum-royal: #371A40;
-  --color-plum-deep: #240E2B;
-  --color-plum-light: #522760;
-  --color-plum-subtle: rgba(55, 26, 64, 0.05);
+  /* Huckleberry Espresso Plum (#361E29) & Wine Burgundy (#661B38) */
+  --color-plum-royal: #361E29;
+  --color-plum-deep: #24121B;
+  --color-plum-light: #661B38;
+  --color-plum-subtle: rgba(54, 30, 41, 0.06);
 
   /* Primary Accent Mapping */
-  --color-bordeaux-dark: #240E2B;
-  --color-bordeaux: #371A40;
-  --color-bordeaux-soft: #522760;
+  --color-bordeaux-dark: #24121B;
+  --color-bordeaux: #661B38;
+  --color-bordeaux-soft: #7E2647;
 
-  /* 24K Antique Champagne Gold (WCAG 2.2 AA tuned) */
-  --color-gold: #C5A059;
-  --color-gold-champagne: #D4AF37;
-  --color-gold-light: #E5C396;
-  --color-gold-deep: #805819;
-  --color-gold-hairline: rgba(212, 175, 55, 0.38);
+  /* Antique Champagne Gold (Synced to PDF Quotation Accents) */
+  --color-gold: #CC984F;
+  --color-gold-champagne: #CC984F;
+  --color-gold-light: #E9C88A;
+  --color-gold-deep: #8F6429;
+  --color-gold-hairline: rgba(204, 152, 79, 0.38);
 
-  /* Spiced Terracotta (Festive & Evening Saver) */
-  --color-terracotta: #A83E1C;
-  --color-terracotta-dark: #7A2B12;
-  --color-terracotta-soft: #FDF4EF;
-  --color-terracotta-border: rgba(168, 62, 28, 0.28);
+  /* Spiced Terracotta Cinnamon (#A43F28 — Official PDF CTA Tone) */
+  --color-terracotta: #A43F28;
+  --color-terracotta-dark: #85311E;
+  --color-terracotta-soft: #FDF2EC;
+  --color-terracotta-border: rgba(164, 63, 40, 0.32);
   --nav-height: 69px;
 
-  /* Theobroma FSSAI Indian Vegetarian Green */
-  --color-veg-green: #0E7A53;
-  --color-veg-bg: #EAF7EF;
-  --color-veg-border: rgba(14, 122, 83, 0.28);
+  /* Royal Spruce Emerald (#074A42 — Official Plum Cake & Pure Veg Tone) */
+  --color-veg-green: #074A42;
+  --color-veg-bg: rgba(7, 74, 66, 0.09);
+  --color-veg-border: rgba(7, 74, 66, 0.28);
 
   /* Error & Neutral Semantics */
   --color-error: #B91C1C;
   --color-error-bg: #FEF2F2;
 
   /* Typography Colors (WCAG 2.2 AA/AAA Verified) */
-  --color-text-main: #1D181F;
-  --color-text-muted: #574E5A;
-  --color-text-light: #756A78;
+  --color-text-main: #29222A;
+  --color-text-muted: #655157;
+  --color-text-light: #7D6970;
 
-  /* Borders & Dividers */
-  --color-border: rgba(55, 26, 64, 0.08);
-  --color-border-subtle: rgba(55, 26, 64, 0.04);
-  --color-border-gold: rgba(212, 175, 55, 0.35);
+  /* Borders & Dividers (Warm Sand #DFCBB7 / #D4B99D) */
+  --color-border: #DFCBB7;
+  --color-border-subtle: rgba(223, 203, 183, 0.55);
+  --color-border-gold: #D4B99D;
 
   /* Radii */
   --radius-xs: 4px;
