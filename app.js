@@ -1248,6 +1248,21 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.addEventListener("click", (e) => {
+    const quickBtn = e.target.closest("[data-quick-bag]");
+    if (quickBtn) {
+      e.preventDefault();
+      addToBag(
+        {
+          title: quickBtn.dataset.title || "Daily Bake",
+          price: Number(quickBtn.dataset.price || 0),
+          qty: 1,
+          image: quickBtn.dataset.img || "",
+          orderType: quickBtn.dataset.orderType || "everyday"
+        },
+        quickBtn
+      );
+      return;
+    }
     const trialBtn = e.target.closest(".btn-open-trial-checkout");
     if (trialBtn) {
       e.preventDefault();
@@ -1745,7 +1760,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    const initialCategory = urlParams.get("category") || urlParams.get("filter");
+    const initialCategory = urlParams.get("tab") || urlParams.get("category") || urlParams.get("filter");
     if (initialCategory) {
       const targetPill = coutureFilterBar.querySelector(`.filter-pill[data-filter="${initialCategory}"]`);
       if (targetPill) targetPill.click();
