@@ -661,12 +661,12 @@
     }
 
     const gsap = window.gsap;
+    gsap.set(pill, { x: -120, y: -120, xPercent: 18, yPercent: 22, scale: 0.85, rotation: 0 });
+
     const xTo = gsap.quickTo(pill, "x", { duration: 0.22, ease: "power3.out" });
     const yTo = gsap.quickTo(pill, "y", { duration: 0.22, ease: "power3.out" });
     const rotTo = gsap.quickTo(pill, "rotation", { duration: 0.34, ease: "power2.out" });
     const scaleTo = gsap.quickTo(pill, "scale", { duration: 0.2, ease: "power2.out" });
-
-    gsap.set(pill, { x: -120, y: -120, xPercent: 18, yPercent: 22, scale: 0.85, rotation: 0 });
 
     let lastX = 0;
     let lastPos = null;

@@ -365,15 +365,15 @@ void main() {
       pumpQueue();
     }
 
-    // Seed boundary frames first so transition & scrub endpoints paint immediately
+    // Seed frame 0 immediately for instant first paint without blocking window.onload
     enqueueFrame(0, true);
-    enqueueFrame(BERRY_END_POS - 1, true);
-    enqueueFrame(BERRY_END_POS, true);
-    enqueueFrame(TOTAL_FRAMES - 1, true);
     pumpQueue();
 
-    if (!isVerySlowNet) {
-      const queueRemainingFrames = () => {
+    const scheduleDeferredFrames = () => {
+      enqueueFrame(BERRY_END_POS - 1, true);
+      enqueueFrame(BERRY_END_POS, true);
+      enqueueFrame(TOTAL_FRAMES - 1, true);
+      if (!isVerySlowNet) {
         const coarseStep = frameStride * 3;
         for (let i = 0; i < TOTAL_FRAMES; i += coarseStep) {
           if (isAllowedFrame(i)) enqueueFrame(i, false);
@@ -381,13 +381,22 @@ void main() {
         for (let i = 0; i < TOTAL_FRAMES; i += frameStride) {
           if (isAllowedFrame(i)) enqueueFrame(i, false);
         }
-        pumpQueue();
-      };
-      if (isLowRamOrMobile) {
-        setTimeout(queueRemainingFrames, 180);
-      } else {
-        queueRemainingFrames();
       }
+      pumpQueue();
+    };
+
+    const triggerDeferred = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(scheduleDeferredFrames, { timeout: 600 });
+      } else {
+        setTimeout(scheduleDeferredFrames, isLowRamOrMobile ? 250 : 120);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      triggerDeferred();
+    } else {
+      window.addEventListener("load", triggerDeferred, { once: true });
     }
 
     function findNearestLoaded(targetIdx) {
@@ -441,7 +450,7 @@ void main() {
       const dw = iw * scale;
       const dh = ih * scale;
       const dx = (w - dw) * 0.5 - state.pointerX * 6;
-      const dy = h * 0.43 - dh * 0.5;
+      const dy = h * 0.36 - dh * 0.5;
       return { w, h, iw, ih, dw, dh, dx, dy, isPortrait: true };
     }
 

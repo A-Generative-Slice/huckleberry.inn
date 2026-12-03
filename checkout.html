@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="stylesheet" href="style.css?v=5.5.0" />
-  <link rel="stylesheet" href="atelier-theme.css?v=9.5.0" />
+  <link rel="stylesheet" href="atelier-theme.css?v=9.6.0" />
 </head>
 <body>
   <div class="yh-scroll-progress" aria-hidden="true"></div>
@@ -29,6 +29,7 @@
         <ul class="nav-menu">
           <li><a href="index.html">Home</a></li>
           <li><a href="collection.html">Menu</a></li>
+          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
           <li><a href="atelier.html">Custom Cakes</a></li>
           <li><a href="pipeline.html">Track</a></li>
           <li><a href="gallery.html">Gallery</a></li>
@@ -51,14 +52,18 @@
     <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
     <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
       <ul class="mobile-drawer-links">
-        <li><a href="index.html" class="mobile-link"><span class="nav-item-icon">🏠</span><div class="nav-item-content"><span class="nav-item-title">Home</span><span class="nav-item-desc">Bestsellers &amp; Delivery Check</span></div><span class="nav-item-arrow">→</span></a></li>
-        <li><a href="collection.html" class="mobile-link"><span class="nav-item-icon">🍰</span><div class="nav-item-content"><span class="nav-item-title">Order Menu &amp; Hampers</span><span class="nav-item-desc">Daily Desserts &amp; 7 PM Surplus</span></div><span class="nav-item-arrow">→</span></a></li>
-        <li><a href="atelier.html" class="mobile-link"><span class="nav-item-icon">📞</span><div class="nav-item-content"><span class="nav-item-title">Custom &amp; Wedding Cakes</span><span class="nav-item-desc">Book a 10-Min Chef Call</span></div><span class="nav-item-arrow">→</span></a></li>
-        <li><a href="pipeline.html" class="mobile-link"><span class="nav-item-icon">📦</span><div class="nav-item-content"><span class="nav-item-title">Track Your Order</span><span class="nav-item-desc">Live Kitchen Status</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="index.html" class="mobile-link"><span class="nav-item-icon">🏠</span><div class="nav-item-content"><span class="nav-item-title">Home</span><span class="nav-item-desc">Overview &amp; Pincode Check</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="collection.html?category=festive" class="mobile-link" style="background: var(--color-terracotta-soft); border-left: 3px solid var(--color-terracotta);"><span class="nav-item-icon">🎄</span><div class="nav-item-content"><span class="nav-item-title" style="color: var(--color-terracotta-dark); font-weight: 700;">Festive &amp; Corporate Hampers</span><span class="nav-item-desc">Plum Cakes &amp; Holiday Boxes</span></div><span class="nav-item-arrow" style="color: var(--color-terracotta);">→</span></a></li>
+        <li><a href="collection.html" class="mobile-link"><span class="nav-item-icon">🍰</span><div class="nav-item-content"><span class="nav-item-title">Order Menu &amp; Desserts</span><span class="nav-item-desc">Ready-to-Order Cakes &amp; 10% Off Daily Menu</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="atelier.html" class="mobile-link"><span class="nav-item-icon">📞</span><div class="nav-item-content"><span class="nav-item-title">Custom &amp; Wedding Cakes</span><span class="nav-item-desc">Book a 10-Min Call with Chef Ridha</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="pipeline.html" class="mobile-link"><span class="nav-item-icon">📦</span><div class="nav-item-content"><span class="nav-item-title">Track Your Order</span><span class="nav-item-desc">Live Baking &amp; Delivery Progress</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="gallery.html" class="mobile-link"><span class="nav-item-icon">🖼️</span><div class="nav-item-content"><span class="nav-item-title">Cake Gallery</span><span class="nav-item-desc">Past Creations &amp; Inspiration</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="location.html" class="mobile-link"><span class="nav-item-icon">📍</span><div class="nav-item-content"><span class="nav-item-title">Studio &amp; Pickup</span><span class="nav-item-desc">Nungambakkam Location &amp; Map</span></div><span class="nav-item-arrow">→</span></a></li>
+        <li><a href="faq.html" class="mobile-link"><span class="nav-item-icon">❓</span><div class="nav-item-content"><span class="nav-item-title">FAQs &amp; Help</span><span class="nav-item-desc">100% Pure Veg Standards &amp; Delivery</span></div><span class="nav-item-arrow">→</span></a></li>
       </ul>
       <div class="mobile-drawer-footer">
         <a href="https://wa.me/918511839668" target="_blank" rel="noopener" class="drawer-whatsapp-btn">
-          <span class="wa-dot"></span><span>WhatsApp Help: +91 85118 39668</span>
+          <span class="wa-dot"></span><span>Chat on WhatsApp: +91 8511839668</span>
         </a>
       </div>
     </div>
@@ -79,6 +84,15 @@
   </div>
 
   <main id="yh-checkout-page-root">
+    <!-- Account Sync Loading State (Prevents flash of Sign In gate for returning customers) -->
+    <section id="co-loading-card" style="display:none; max-width:560px; margin:48px auto; padding:0 16px;">
+      <div class="checkout-section-card" style="text-align:center; padding:32px 24px;">
+        <div class="section-label-chip" style="margin-bottom:10px;">Preparing Checkout</div>
+        <h2 style="font-family:var(--font-editorial); font-size:1.65rem; color:var(--color-plum-royal); margin:0 0 8px;">Checking Your Verified Account...</h2>
+        <p style="font-size:0.9rem; color:var(--color-text-muted); margin:0;">Loading your saved Chennai delivery details and one-time coupons.</p>
+      </div>
+    </section>
+
     <!-- Guest Gate Banner (Shown if user has not signed into a verified account) -->
     <section id="co-auth-gate-card" style="display:none; max-width:560px; margin:48px auto; padding:0 16px;">
       <div class="checkout-section-card" style="text-align:center; padding:32px 24px;">
@@ -108,6 +122,17 @@
 
       <!-- LEFT COLUMN: Step 1 (Address & Delivery), Step 2 (Coupons & UPI QR) -->
       <div>
+        <!-- Inline Guest Sign-In Banner (Non-blocking: guests can still preview full price & delivery fees) -->
+        <div id="co-guest-inline-bar" style="display:none; background:var(--yh-surface); border:1.5px solid var(--yh-clay); padding:16px 18px; margin-bottom:16px; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:210px;">
+            <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--yh-clay);">One-Step Verification Before Booking</div>
+            <p style="font-size:0.84rem; color:var(--yh-ink-soft); margin:4px 0 0; line-height:1.45;">
+              Sign in or verify your email to auto-fill your Chennai address, apply <strong>TASTE39</strong> / <strong>DROPATDOOR</strong> coupons, and lock your oven slot.
+            </p>
+          </div>
+          <button type="button" id="co-btn-inline-auth" class="btn btn-primary btn-sm" style="white-space:nowrap;">Sign In / Verify Email ➔</button>
+        </div>
+
         <!-- Step 1: Address Entry Screen -->
         <section class="checkout-section-card" aria-labelledby="co-step1-heading">
           <div class="checkout-section-head">
@@ -132,7 +157,7 @@
           <div class="checkout-form-grid-email-pin">
             <div>
               <label for="co-email" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Verified Account Email *</label>
-              <input type="email" id="co-email" autocomplete="email" readonly style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem; background:var(--color-surface-subtle); color:var(--color-text-muted);" />
+              <input type="email" id="co-email" autocomplete="email" placeholder="Sign in above to verify email" readonly style="width:100%; padding:10px 12px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.9rem; background:var(--color-surface-subtle); color:var(--color-text-muted);" />
             </div>
             <div>
               <label for="co-pincode" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px; color:var(--color-plum-royal);">Chennai PIN *</label>
@@ -309,7 +334,7 @@
       <div class="footer-columns">
         <div class="footer-brand">
           <h3>Your Huckleberry</h3>
-          <p>100% Pure Veg Eggless Haute Pâtisserie · Shafee Mohammed Road, Nungambakkam, Chennai 600006.</p>
+          <p>Luxury artisanal cakes and Miniature Couture patisserie by @huckleberry.inn, Shafee Mohammed Road, Nungambakkam, Chennai 600006. 100% Pure Veg Eggless Haute Pâtisserie.</p>
         </div>
         <div>
           <h4 class="footer-col-title">Atelier Menu</h4>
@@ -318,27 +343,30 @@
             <li><a href="collection.html">Order Menu &amp; Hampers</a></li>
             <li><a href="atelier.html">Custom &amp; Wedding Cakes</a></li>
             <li><a href="pipeline.html">Track Your Order</a></li>
-            <li><a href="policies.html">Refund &amp; Privacy Policies</a></li>
+            <li><a href="gallery.html">Cake Gallery</a></li>
+            <li><a href="location.html">Shafee Mohammed Rd Studio</a></li>
+            <li><a href="faq.html">FAQs</a></li>
+            <li><a href="policies.html">Store Policies &amp; Privacy</a></li>
           </ul>
         </div>
         <div>
-          <h4 class="footer-col-title">Visit &amp; Contact</h4>
-          <ul class="footer-links-list">
-            <li><a href="tel:+918511839668">+91 8511839668</a></li>
-            <li><a href="mailto:orders@yourhuckleberry.in">orders@yourhuckleberry.in</a></li>
-          </ul>
+          <h4 class="footer-col-title">Kitchen Contact</h4>
+          <p style="font-size: 0.84rem; margin-bottom: 6px;">Shafee Mohammed Road, Nungambakkam, Chennai 600006</p>
+          <p style="font-size: 0.84rem; margin-bottom: 6px;">WhatsApp Kitchen: <a href="tel:+918511839668">+91 8511839668</a></p>
+          <p style="font-size: 0.84rem; margin-bottom: 6px;">Orders Email: <a href="mailto:orders@yourhuckleberry.in">orders@yourhuckleberry.in</a></p>
+          <p style="font-size: 0.84rem;">Instagram: <a href="https://www.instagram.com/huckleberry.inn" target="_blank" rel="noopener">@huckleberry.inn</a></p>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>© 2026 Your Huckleberry (@huckleberry.inn) · Chennai</span>
-        <span>100% Pure Vegetarian · 0% Eggs</span>
+      <div class="footer-legal-bar">
+        <div>© 2026 Your Huckleberry (<a href="https://yourhuckleberry.in">yourhuckleberry.in</a>). All rights reserved.</div>
+        <div>100% Pure Veg Eggless Haute Pâtisserie • Engineered by <a href="https://github.com/A-Generative-Slice" target="_blank" rel="noopener">A Generative Slice</a></div>
       </div>
     </div>
   </footer>
 
   <script src="firebase-config.js?v=5.4.1"></script>
   <script type="module" src="firebase-service.js?v=10.6.0"></script>
-  <script src="data.js?v=5.6.0"></script>
-  <script src="app.js?v=5.6.0"></script>
+  <script src="data.js?v=5.7.0"></script>
+  <script src="app.js?v=5.7.0"></script>
 </body>
 </html>

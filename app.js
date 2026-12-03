@@ -346,8 +346,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const deliveryDiscount = coupon.valid ? coupon.deliveryDiscount : 0;
       const discount = itemDiscount + deliveryDiscount;
       const netDelivery = Math.max(0, effectiveFee - deliveryDiscount);
-      const netItems = Math.max(1, subtotal - itemDiscount);
-      const grandTotal = Math.max(1, netItems + netDelivery);
+      const netItems = subtotal > 0 ? Math.max(1, subtotal - itemDiscount) : 0;
+      const grandTotal = subtotal > 0 ? Math.max(1, netItems + netDelivery) : 0;
 
       return {
         items: safeItems,
@@ -394,6 +394,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (mobileNavBackdrop) { mobileNavBackdrop.classList.remove("open"); mobileNavBackdrop.setAttribute("aria-hidden", "true"); }
     document.body.classList.remove("nav-open");
     document.body.style.overflow = "";
+    if (window.__yhLenis && typeof window.__yhLenis.start === "function") {
+      window.__yhLenis.start();
+    }
   }
 
   function openMobileNav() {
@@ -401,6 +404,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (mobileNavToggle) { mobileNavToggle.classList.add("open"); mobileNavToggle.setAttribute("aria-expanded", "true"); }
     if (mobileNavBackdrop) { mobileNavBackdrop.classList.add("open"); mobileNavBackdrop.setAttribute("aria-hidden", "false"); }
     document.body.classList.add("nav-open");
+    if (window.__yhLenis && typeof window.__yhLenis.stop === "function") {
+      window.__yhLenis.stop();
+    }
   }
 
   if (mobileNavToggle && mobileNavDrawer) {
@@ -420,7 +426,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (e.key === "Escape" && mobileNavDrawer.classList.contains("open")) closeMobileNav();
     });
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 900 && mobileNavDrawer.classList.contains("open")) closeMobileNav();
+      if (window.innerWidth > 1180 && mobileNavDrawer.classList.contains("open")) closeMobileNav();
     });
   }
 
@@ -529,7 +535,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <!-- SIGNUP FLOW -->
           <div id="acc-panel-signup">
             <div id="acc-signup-step1">
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <div class="auth-grid-2">
                 <div>
                   <label for="su-name" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Full Name *</label>
                   <input type="text" id="su-name" autocomplete="name" placeholder="Sneha Reddy" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
@@ -543,7 +549,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <label for="su-email" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Email Address (Receives OTP) *</label>
                 <input type="email" id="su-email" autocomplete="email" placeholder="you@example.com" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
               </div>
-              <div style="display:grid; grid-template-columns:1fr 110px; gap:8px; margin-bottom:8px;">
+              <div class="auth-grid-addr-pin">
                 <div>
                   <label for="su-address" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Chennai Delivery Address *</label>
                   <input type="text" id="su-address" autocomplete="street-address" placeholder="Door No., Street, Area" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
@@ -564,7 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div id="acc-dup-alert" style="display:none; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:12px; padding:14px; margin-top:10px;">
               <div style="font-weight:700; color:#991B1B; font-size:0.88rem; margin-bottom:4px;">Account Already Registered</div>
               <p style="font-size:0.8rem; color:#7F1D1D; margin:0 0 10px;">
-                An account with <strong id="acc-dup-email-label"></strong> already exists. Duplicate registration is blocked—please sign in or reset your password via <strong>orders@yourhuckleberry.in</strong>.
+                An account with <strong id="acc-dup-email-label"></strong> already exists. Duplicate registration is blocked. Please sign in or reset your password via <strong>orders@yourhuckleberry.in</strong>.
               </p>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" id="acc-btn-dup-forgot" class="btn btn-primary btn-sm">Forgot Password? Send Email Reset</button>
@@ -611,7 +617,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div id="prof-coupons-row" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div class="auth-grid-2">
             <div>
               <label for="prof-name" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Full Name *</label>
               <input type="text" id="prof-name" autocomplete="name" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
@@ -621,7 +627,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <input type="tel" id="prof-phone" autocomplete="tel" placeholder="10-digit mobile" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
             </div>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 110px; gap:8px; margin-bottom:12px;">
+          <div class="auth-grid-addr-pin">
             <div>
               <label for="prof-address" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Delivery Address *</label>
               <input type="text" id="prof-address" autocomplete="street-address" placeholder="Door No., Street, Area" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
@@ -826,7 +832,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!res.profile) {
           // Recover authenticated accounts without a `users/{uid}` doc instead of trapping in login loop
           dlg._renderState("Almost done! Add your Chennai delivery details once to complete your profile.");
-          showToast("Signed in — please complete your delivery profile", "✓");
+          showToast("Signed in. Please complete your delivery profile.", "✓");
           return;
         }
         dlg.close();
@@ -919,7 +925,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const effectiveBanner =
         gateReason ||
         (authState.user && !authState.profile
-          ? "Your account is signed in—complete your Chennai delivery details below once to unlock Checkout & Coupons."
+          ? "Your account is signed in. Complete your Chennai delivery details below once to unlock Checkout & Coupons."
           : "");
       gateBanner.textContent = effectiveBanner;
       gateBanner.style.display = effectiveBanner ? "block" : "none";
@@ -1111,41 +1117,39 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function addToBag(item, triggerBtn) {
-    requireAccountThen("Create or sign in to your free Huckleberry account to unlock your Bag & Checkout.", () => {
-      const key = `${item.title}__${item.price}`;
-      const thumb = resolveProductImage(item.title, item.image);
-      const existing = orderBag.find((x) => x.key === key);
-      if (existing) {
-        existing.qty = Math.min(50, existing.qty + (item.qty || 1));
-        if (!existing.image) existing.image = thumb;
-      } else {
-        if (orderBag.length >= 20) {
-          showToast("Bag limit is 20 different items per order.", "⚠️");
-          return;
-        }
-        orderBag.push({
-          key,
-          title: item.title,
-          price: Number(item.price),
-          qty: item.qty || 1,
-          image: thumb,
-          orderType: item.orderType || "everyday"
-        });
+    const key = `${item.title}__${item.price}`;
+    const thumb = resolveProductImage(item.title, item.image);
+    const existing = orderBag.find((x) => x.key === key);
+    if (existing) {
+      existing.qty = Math.min(50, existing.qty + (item.qty || 1));
+      if (!existing.image) existing.image = thumb;
+    } else {
+      if (orderBag.length >= 20) {
+        showToast("Bag limit is 20 different items per order.", "⚠️");
+        return;
       }
-      saveBag(true);
-      if (triggerBtn) {
-        const origText = triggerBtn.dataset.origLabel || "+ Bag";
-        triggerBtn.dataset.origLabel = origText;
-        triggerBtn.textContent = "✓ Added";
-        triggerBtn.classList.add("added");
-        clearTimeout(triggerBtn._addedTimer);
-        triggerBtn._addedTimer = setTimeout(() => {
-          triggerBtn.textContent = origText;
-          triggerBtn.classList.remove("added");
-        }, 900);
-      }
-      showToast(`Added ${item.title} to your bag`, "✓");
-    });
+      orderBag.push({
+        key,
+        title: item.title,
+        price: Number(item.price),
+        qty: item.qty || 1,
+        image: thumb,
+        orderType: item.orderType || "everyday"
+      });
+    }
+    saveBag(true);
+    if (triggerBtn) {
+      const origText = triggerBtn.dataset.origLabel || "+ Bag";
+      triggerBtn.dataset.origLabel = origText;
+      triggerBtn.textContent = "✓ Added";
+      triggerBtn.classList.add("added");
+      clearTimeout(triggerBtn._addedTimer);
+      triggerBtn._addedTimer = setTimeout(() => {
+        triggerBtn.textContent = origText;
+        triggerBtn.classList.remove("added");
+      }, 900);
+    }
+    showToast(`Added ${item.title} to your bag`, "✓");
   }
 
   function ensureStickyBagBar() {
@@ -1205,23 +1209,21 @@ document.addEventListener("DOMContentLoaded", () => {
   // 4. Full-Page Checkout Navigation & Helpers
   // ==========================================================================
   function launchFullPageCheckout(config) {
-    requireAccountThen("Sign in or verify your Huckleberry account before proceeding to booking & payment.", () => {
-      const draft = {
-        isBagMode: Boolean(config.isBagMode),
-        orderType: config.orderType || "everyday",
-        title: config.title || "Atelier Treat",
-        subtitle: config.subtitle || "100% Pure Veg Eggless • Nungambakkam Kitchen",
-        price: Number(config.price || 0),
-        qty: Number(config.qty || 1),
-        image: resolveProductImage(config.title, config.image),
-        variants: config.variants || null,
-        couponCode: config.couponCode || "",
-        maxQty: Number(config.maxQty || 50),
-        flashItemId: config.flashItemId || ""
-      };
-      writeStoredJson("yh_checkout_draft_v2", draft, STORAGE_TTL_24H);
-      window.location.href = `checkout.html?mode=${encodeURIComponent(draft.isBagMode ? "bag" : draft.orderType)}`;
-    });
+    const draft = {
+      isBagMode: Boolean(config.isBagMode),
+      orderType: config.orderType || "everyday",
+      title: config.title || "Atelier Treat",
+      subtitle: config.subtitle || "100% Pure Veg Eggless • Nungambakkam Kitchen",
+      price: Number(config.price || 0),
+      qty: Number(config.qty || 1),
+      image: resolveProductImage(config.title, config.image),
+      variants: config.variants || null,
+      couponCode: config.couponCode || "",
+      maxQty: Number(config.maxQty || 50),
+      flashItemId: config.flashItemId || ""
+    };
+    writeStoredJson("yh_checkout_draft_v2", draft, STORAGE_TTL_24H);
+    window.location.href = `checkout.html?mode=${encodeURIComponent(draft.isBagMode ? "bag" : draft.orderType)}`;
   }
 
   function openBagCheckout() {
@@ -1311,11 +1313,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                   </div>
                   <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px dashed var(--color-border);">
-                    <div>
-                      <span style="font-size:1.12rem; font-weight:800; color:var(--color-terracotta);">₹${Number(item.flashPrice)}</span>
-                      <span style="font-size:0.78rem; color:var(--color-text-light); text-decoration:line-through; margin-left:6px;">₹${Number(item.originalPrice)}</span>
+                    <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 6px; min-width:0;">
+                      <span style="font-size:1.1rem; font-weight:800; color:var(--color-terracotta); white-space:nowrap;">₹${Number(item.flashPrice).toLocaleString("en-IN")}</span>
+                      <span style="font-size:0.78rem; color:var(--color-text-light); text-decoration:line-through; white-space:nowrap;">₹${Number(item.originalPrice).toLocaleString("en-IN")}</span>
                     </div>
-                    <button type="button" class="btn btn-sm btn-grab-flash" data-flash-id="${escapeHtml(item.id)}" ${disabled ? "disabled" : ""} style="background:${disabled ? "#E2D9CE" : "var(--color-terracotta)"}; color:${disabled ? "#574E5A" : "#FFF"}; font-weight:700; padding:8px 13px; border-radius:8px; border:none; cursor:${disabled ? "not-allowed" : "pointer"};">
+                    <button type="button" class="btn btn-sm btn-grab-flash" data-flash-id="${escapeHtml(item.id)}" ${disabled ? "disabled" : ""} style="background:${disabled ? "#E2D9CE" : "var(--color-terracotta)"}; color:${disabled ? "#574E5A" : "#FFF"}; font-weight:700; font-size:0.76rem; padding:8px 11px; border-radius:8px; border:none; white-space:nowrap; flex-shrink:0; cursor:${disabled ? "not-allowed" : "pointer"};">
                       ${btnText}
                     </button>
                   </div>
@@ -1331,7 +1333,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
             <div style="max-width:650px;">
               <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:${canOrderNow ? "#FFF" : "var(--color-terracotta-dark)"}; background:${canOrderNow ? "var(--color-terracotta)" : "var(--color-terracotta-soft)"}; border:1px solid var(--color-terracotta-border); padding:3px 10px; border-radius:999px; margin-bottom:6px;">
-                ${canOrderNow ? "⚡ LIVE NOW • 7:00 TO 7:30 PM SURPLUS RESCUE" : "⏳ WAITING BANNER • OPENS DAILY 7:00 TO 7:30 PM IST"}
+                ${canOrderNow ? "⚡ LIVE NOW • 7:00 TO 7:30 PM SURPLUS RESCUE" : "⏳ EVENING SURPLUS • OPENS DAILY 7:00 TO 7:30 PM IST"}
               </div>
               <h2 style="font-family:var(--font-editorial); font-size:1.38rem; color:var(--color-plum-royal); margin:0 0 4px;">
                 ${canOrderNow ? "Fresh Closing-Hour Surplus Treats Ready Now" : "Preview Tonight's Surplus & Leftover Cake Rescue"}
@@ -1398,7 +1400,7 @@ document.addEventListener("DOMContentLoaded", () => {
     xmasMount.innerHTML = `
       <div class="yh-xmas-proposals-grid">
         ${HUCKLEBERRY_DATA.christmasCorporatePackages.map((pkg) => {
-          const waMsg = `Hello Your Huckleberry! We would like to enquire about ${pkg.title} (${pkg.subtitle} — ${pkg.totalPrice}) for Christmas 2026 in Chennai.`;
+          const waMsg = `Hello Your Huckleberry! We would like to enquire about ${pkg.title} (${pkg.subtitle}, ${pkg.totalPrice}) for Christmas 2026 in Chennai.`;
           const waHref = `https://wa.me/${pkg.whatsappNumber}?text=${encodeURIComponent(waMsg)}`;
           return `
             <article class="yh-xmas-card yh-xmas-card--${escapeHtml(pkg.theme)}">
@@ -1655,11 +1657,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const query = collectionSearchInput ? collectionSearchInput.value.trim().toLowerCase() : "";
     let visibleCount = 0;
 
+    if (btnClearSearch) btnClearSearch.style.display = query ? "block" : "none";
+
     const sigSection = document.getElementById("signature-cakes");
     const xmasSection = document.getElementById("christmas-corporate");
+    const flashSectionWrap = flashMount ? flashMount.closest("section") : null;
+    const totalSigCatalog = (typeof HUCKLEBERRY_DATA !== "undefined" && Array.isArray(HUCKLEBERRY_DATA.signatureCakeCollection))
+      ? HUCKLEBERRY_DATA.signatureCakeCollection.length
+      : 38;
     const sigMatches = typeof renderSignatureCakeDirectory === "function" ? renderSignatureCakeDirectory(query) : 0;
+
+    if (flashSectionWrap) {
+      flashSectionWrap.style.display = query && activeCategory !== "flash" ? "none" : "block";
+    }
     if (sigSection) {
-      sigSection.style.display = activeCategory === "all" || activeCategory === "signature" || (Boolean(query) && sigMatches > 0) ? "block" : "none";
+      sigSection.style.display = query
+        ? (sigMatches > 0 ? "block" : "none")
+        : (activeCategory === "all" || activeCategory === "signature" ? "block" : "none");
     }
     if (xmasSection) {
       xmasSection.style.display = (activeCategory === "all" || activeCategory === "festive") && !query ? "block" : "none";
@@ -1671,9 +1685,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (promoCard) promoCard.style.display = "none";
       const festivePromoCard = document.querySelector(".festive-promo-card");
       if (festivePromoCard) festivePromoCard.style.display = "none";
-      if (searchEmptyState) searchEmptyState.style.display = "none";
-      if (searchCounterChip) searchCounterChip.textContent = "Signature Cake Collection (38 Flavours)";
-      sigSection?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (searchEmptyState) searchEmptyState.style.display = query && sigMatches === 0 ? "block" : "none";
+      if (searchCounterChip) searchCounterChip.textContent = query ? `Showing ${sigMatches} Signature Cake${sigMatches === 1 ? "" : "s"}` : `Signature Cake Collection (${totalSigCatalog} Flavours)`;
+      if (!query) sigSection?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
     }
 
@@ -1706,15 +1720,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (searchCounterChip) {
-      const totalShown = visibleCount + (activeCategory === "all" || Boolean(query) ? sigMatches : 0);
+      const sigContribution = query ? sigMatches : (activeCategory === "all" ? totalSigCatalog : 0);
+      const totalShown = visibleCount + sigContribution;
       searchCounterChip.textContent = `Showing ${totalShown} Creation${totalShown === 1 ? "" : "s"}`;
     }
     const promoCard = document.querySelector(".everyday-promo-card");
     if (promoCard) promoCard.style.display = (activeCategory === "all" || activeCategory === "everyday") && !query ? "flex" : "none";
     const festivePromoCard = document.querySelector(".festive-promo-card");
     if (festivePromoCard) festivePromoCard.style.display = (activeCategory === "all" || activeCategory === "festive") && !query ? "flex" : "none";
-    if (btnClearSearch) btnClearSearch.style.display = query ? "block" : "none";
-    if (searchEmptyState) searchEmptyState.style.display = visibleCount === 0 && sigMatches === 0 ? "block" : "none";
+    if (searchEmptyState) searchEmptyState.style.display = visibleCount === 0 && (query ? sigMatches === 0 : true) ? "block" : "none";
   }
 
   if (coutureFilterBar && coutureCards.length > 0) {
@@ -1775,22 +1789,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const thumb = resolveProductImage(title, imgSrc);
+        let selectedVariantIdx = 0;
 
         const launchSingleCheckout = (e) => {
           e.preventDefault();
+          const reorderedVariants = variants
+            ? [variants[selectedVariantIdx], ...variants.filter((_, i) => i !== selectedVariantIdx)]
+            : null;
           launchFullPageCheckout({
             orderType: category === "festive" ? "festive" : "everyday",
             title,
             subtitle: `${weight ? weight + " • " : ""}${quote || "100% Pure Veg Eggless"}`,
-            price: priceNum,
+            price: variants ? Number(variants[selectedVariantIdx].price) : priceNum,
             image: thumb,
-            variants
+            variants: reorderedVariants
           });
         };
 
         const targetBtn = actionLink;
         if (targetBtn && !footer.querySelector(".card-action-group")) {
-          let selectedVariantIdx = 0;
           if (variants && variants.length > 1) {
             const cardBody = card.querySelector(".couture-card-body");
             if (cardBody && !cardBody.querySelector(".variant-pill-row")) {
@@ -1841,7 +1858,7 @@ document.addEventListener("DOMContentLoaded", () => {
           targetBtn.textContent = "Order Now ➔";
           targetBtn.className = "btn btn-sm btn-primary";
           targetBtn.removeAttribute("target");
-          targetBtn.href = "#";
+          targetBtn.href = "checkout.html";
           targetBtn.addEventListener("click", (e) => {
             e.preventDefault();
             const reorderedVariants = variants
@@ -1887,6 +1904,7 @@ document.addEventListener("DOMContentLoaded", () => {
       draft = { isBagMode: true, orderType: hasFestive ? "festive" : "everyday", couponCode: "" };
     }
 
+    const loadingCard = document.getElementById("co-loading-card");
     const authGateCard = document.getElementById("co-auth-gate-card");
     const emptyCard = document.getElementById("co-empty-card");
     const mainShell = document.getElementById("co-main-shell");
@@ -1941,6 +1959,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("co-btn-open-auth")?.addEventListener("click", () => {
       openAccountModal("Sign in or create your verified Huckleberry account to complete checkout.");
+    });
+    document.getElementById("co-btn-inline-auth")?.addEventListener("click", () => {
+      openAccountModal("Sign in or create your verified Huckleberry account to unlock coupons and lock your baking slot.");
     });
 
     function getActiveItems() {
@@ -2035,7 +2056,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function refreshCheckoutUI() {
+      // Never overwrite the confirmed Order Success screen if auth/profile events fire afterwards
+      if (successCard && successCard.style.display === "block") return;
+
       if (!draft || (draft.isBagMode && !orderBag.length)) {
+        if (loadingCard) loadingCard.style.display = "none";
         stickyBar.style.display = "none";
         authGateCard.style.display = "none";
         mainShell.style.display = "none";
@@ -2043,24 +2068,35 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (!isCustomerSignedIn()) {
+      if (!authState.resolved && !isCustomerSignedIn()) {
+        if (loadingCard) loadingCard.style.display = "block";
         stickyBar.style.display = "none";
+        authGateCard.style.display = "none";
         emptyCard.style.display = "none";
         mainShell.style.display = "none";
-        authGateCard.style.display = "block";
-        const authBtn = document.getElementById("co-btn-open-auth");
-        if (authBtn) {
-          authBtn.textContent = authState.user && !authState.profile
-            ? "Complete Delivery Profile to Continue ➔"
-            : "Sign In / Create Verified Account ➔";
-        }
         return;
       }
 
+      if (loadingCard) loadingCard.style.display = "none";
       authGateCard.style.display = "none";
       emptyCard.style.display = "none";
       mainShell.style.display = "grid";
       stickyBar.style.display = "block";
+
+      const inlineAuthBar = document.getElementById("co-guest-inline-bar");
+      const inlineAuthBtn = document.getElementById("co-btn-inline-auth");
+      if (inlineAuthBar) {
+        if (!isCustomerSignedIn()) {
+          inlineAuthBar.style.display = "flex";
+          if (inlineAuthBtn) {
+            inlineAuthBtn.textContent = authState.user && !authState.profile
+              ? "Complete Delivery Profile ➔"
+              : "Sign In / Verify Email ➔";
+          }
+        } else {
+          inlineAuthBar.style.display = "none";
+        }
+      }
 
       const zSel = document.getElementById("co-zone");
       const rawFee = Number(zSel?.selectedOptions?.[0]?.dataset?.fee || 0);
@@ -2106,12 +2142,14 @@ document.addEventListener("DOMContentLoaded", () => {
       // Update Price Breakdown Card
       document.getElementById("co-sum-subtotal").textContent = `₹${calc.subtotal.toLocaleString("en-IN")}`;
       const discRow = document.getElementById("co-sum-discount-row");
+      const discValEl = document.getElementById("co-sum-discount");
       if (calc.discount > 0) {
         discRow.style.display = "flex";
         document.getElementById("co-sum-discount-label").textContent = `Coupon (${calc.coupon.code})`;
-        document.getElementById("co-sum-discount").textContent = `-₹${calc.discount.toLocaleString("en-IN")}`;
+        discValEl.textContent = `-₹${calc.discount.toLocaleString("en-IN")}`;
       } else {
         discRow.style.display = "none";
+        discValEl.textContent = "-₹0";
       }
       document.getElementById("co-sum-delivery").textContent =
         calc.deliveryDiscount > 0 ? "₹0 (Free via DROPATDOOR)" : (calc.netDelivery > 0 ? `₹${calc.netDelivery}` : "₹0 (Pickup)");
@@ -2121,9 +2159,10 @@ document.addEventListener("DOMContentLoaded", () => {
       // Update UPI QR & Deep-Link
       const upi = getUpiInfo();
       document.getElementById("co-qr-img").src = upi.qrUrl;
-      document.getElementById("co-payee-name").textContent = upi.payee;
+      document.getElementById("co-payee-name").textContent = `Your Huckleberry (${upi.payee})`;
       document.getElementById("co-upi-id").textContent = upi.upiId;
-      document.querySelector(".btn-copy-upi").dataset.upi = upi.upiId;
+      const coCopyBtn = document.querySelector(".btn-copy-upi");
+      if (coCopyBtn) coCopyBtn.dataset.upi = upi.upiId;
       document.getElementById("co-upi-payable-label").textContent = `Pay ₹${calc.payableNow.toLocaleString("en-IN")} via UPI`;
       document.getElementById("co-upi-breakdown").textContent =
         `Grand Total: ₹${calc.payableNow.toLocaleString("en-IN")} (Matches Review Panel 100%)`;
@@ -2136,7 +2175,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const cMsg = document.getElementById("co-coupon-msg");
       const clearBtn = document.getElementById("co-btn-clear-coupon");
       cInput.value = appliedCoupon;
-      clearBtn.style.display = appliedCoupon ? "inline-flex" : "none";
+      clearBtn.style.display = appliedCoupon && calc.coupon.valid ? "inline-flex" : "none";
       if (appliedCoupon) {
         cMsg.style.display = "block";
         cMsg.style.color = calc.coupon.valid ? "var(--color-veg-green)" : "var(--color-error)";
@@ -2218,7 +2257,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.getElementById("co-btn-apply-coupon")?.addEventListener("click", () => {
-      appliedCoupon = document.getElementById("co-coupon-input").value.trim().toUpperCase();
+      const code = document.getElementById("co-coupon-input").value.trim().toUpperCase();
+      if (code && !isCustomerSignedIn()) {
+        requireAccountThen("Sign in or verify your email to apply one-time coupons (TASTE39, DROPATDOOR, FIRSTTRY).", () => {
+          appliedCoupon = code;
+          saveCheckoutFormDraft();
+          refreshCheckoutUI();
+        });
+        return;
+      }
+      appliedCoupon = code;
       saveCheckoutFormDraft();
       refreshCheckoutUI();
     });
@@ -2230,7 +2278,16 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("co-coupon-chips")?.addEventListener("click", (e) => {
       const chip = e.target.closest("[data-coupon]");
       if (!chip || chip.disabled) return;
-      appliedCoupon = chip.dataset.coupon;
+      const code = chip.dataset.coupon;
+      if (!isCustomerSignedIn()) {
+        requireAccountThen(`Sign in or verify your email to claim coupon ${code}.`, () => {
+          appliedCoupon = code;
+          saveCheckoutFormDraft();
+          refreshCheckoutUI();
+        });
+        return;
+      }
+      appliedCoupon = code;
       saveCheckoutFormDraft();
       refreshCheckoutUI();
     });
@@ -2322,7 +2379,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (draft.flashItemId && live.qtyRemaining < calc.totalQty) {
               throw new Error(
                 live.qtyRemaining <= 0
-                  ? "Sorry — this surplus treat just sold out! If you already paid via UPI, message +91 85118 39668 for an instant swap or refund."
+                  ? "Sorry, this surplus treat just sold out! If you already paid via UPI, message +91 85118 39668 for an instant swap or refund."
                   : `Only ${live.qtyRemaining} box(es) remaining right now. Please reduce quantity to ${live.qtyRemaining}.`
               );
             }
@@ -2419,6 +2476,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const photoInput = document.getElementById("consult-photos");
     const photoPreviewWrap = document.getElementById("consult-photo-previews");
     const consultStatusBox = document.getElementById("consult-submit-status");
+    const consultDateInput = document.getElementById("consult-date");
+    if (consultDateInput) consultDateInput.min = getTodayDateString();
 
     function renderConsultThumbs() {
       if (!photoPreviewWrap) return;
@@ -2466,6 +2525,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const preferredCallSlot = document.getElementById("consult-call-slot")?.value || "Afternoon, 2 PM to 5 PM";
       const notes = document.getElementById("consult-notes")?.value.trim() || "";
       const website = document.getElementById("consult-website")?.value.trim() || "";
+
+      if (eventDate && eventDate < getTodayDateString()) {
+        if (consultStatusBox) {
+          consultStatusBox.style.display = "block";
+          consultStatusBox.style.background = "var(--color-error-bg)";
+          consultStatusBox.style.color = "var(--color-error)";
+          consultStatusBox.style.border = "1px solid rgba(185,28,28,0.25)";
+          consultStatusBox.textContent = "⚠️ Please choose today or a future celebration date.";
+        }
+        return;
+      }
 
       if (btn) { btn.disabled = true; btn.textContent = "Scheduling Voice Call..."; }
       try {
@@ -2539,11 +2609,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const cloud = getCloud();
       const res = cloud ? await cloud.lookupOrderTracking(fullToken) : { configured: false, found: false, token: fullToken };
       if (!res.configured) {
-        tokenResult.innerHTML = `<div class="order-pipeline-card" style="border: 1.5px solid var(--color-border-gold); padding: 22px;"><div style="font-weight:700; color:var(--color-plum-royal); margin-bottom:8px;">Token #${escapeHtml(fullToken)} • WhatsApp Status Check</div><a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Check Status on WhatsApp ➔</a></div>`;
+        tokenResult.innerHTML = `<div class="order-pipeline-card" style="border: 1.5px solid var(--color-border-gold); padding: 22px;"><div style="font-weight:700; color:var(--color-plum-royal); margin-bottom:8px;">Token #${escapeHtml(fullToken)} • WhatsApp Status Check</div><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Check Status on WhatsApp ➔</a></div>`;
         return;
       }
       if (!res.found) {
-        tokenResult.innerHTML = `<div class="order-pipeline-card" style="border: 1.5px solid var(--color-error); padding: 22px;"><div style="font-weight:700; color:var(--color-error); margin-bottom:6px;">Token #${escapeHtml(fullToken)} Not Found</div><p style="font-size:0.88rem; color:var(--color-text-muted); margin-bottom:14px;">Please double-check the token from your order confirmation screen.</p><a href="${waHref}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Verify on WhatsApp ➔</a></div>`;
+        tokenResult.innerHTML = `<div class="order-pipeline-card" style="border: 1.5px solid var(--color-error); padding: 22px;"><div style="font-weight:700; color:var(--color-error); margin-bottom:6px;">Token #${escapeHtml(fullToken)} Not Found</div><p style="font-size:0.88rem; color:var(--color-text-muted); margin-bottom:14px;">Please double-check the token from your order confirmation screen.</p><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Verify on WhatsApp ➔</a></div>`;
         return;
       }
 
@@ -2560,7 +2630,7 @@ document.addEventListener("DOMContentLoaded", () => {
               This order was marked <strong>Cancelled</strong> by our kitchen team. If you need to reschedule your baking slot or check a refund, reach out directly on WhatsApp below.
             </p>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1; min-width:190px; justify-content:center;">Contact Kitchen on WhatsApp ➔</a>
+              <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1; min-width:190px; justify-content:center;">Contact Kitchen on WhatsApp ➔</a>
               <a href="tel:+918511839668" class="btn btn-secondary btn-sm">Call Kitchen</a>
             </div>
           </div>`;
@@ -2587,7 +2657,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ${stages.map((st, idx) => `<div style="text-align:center; padding:9px 6px; border-radius:8px; font-size:0.76rem; font-weight:700; background:${idx <= activeIdx ? "var(--color-plum-royal)" : "var(--color-surface-subtle)"}; color:${idx <= activeIdx ? "#FAF8F5" : "var(--color-text-muted)"};">${idx <= activeIdx ? "✓ " : ""}${st.label}</div>`).join("")}
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1; min-width:190px; justify-content:center;">Message Kitchen Concierge ➔</a>
+            <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1; min-width:190px; justify-content:center;">Message Kitchen Concierge ➔</a>
             <a href="tel:+918511839668" class="btn btn-secondary btn-sm">Call Kitchen</a>
           </div>
         </div>`;

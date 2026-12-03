@@ -61,6 +61,14 @@ function esc(str) {
   }[c]));
 }
 
+function cleanHeader(str, maxLen = 140) {
+  return String(str ?? "")
+    .replace(/[\r\n\t\x00-\x1F\x7F]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLen);
+}
+
 function getClientIp(request) {
   return (
     request.headers.get("CF-Connecting-IP") ||
@@ -294,6 +302,22 @@ async function orderTrackingExists(env, token) {
   }
 }
 
+/**
+ * Verifies an email is registered via zero-PII SHA-256 `email_registry/{hash}`.
+ */
+async function emailRegistryExists(env, email) {
+  if (!EMAIL_RE.test(email)) return false;
+  const hash = await sha256Hex(email);
+  const projectId = env.FIREBASE_PROJECT_ID || "your-huckleberry";
+  const docUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/email_registry/${encodeURIComponent(hash)}`;
+  try {
+    const res = await fetch(docUrl, { method: "GET" });
+    return res.status === 200;
+  } catch {
+    return false;
+  }
+}
+
 async function sendResendEmail(env, { from, to, subject, html, replyTo }) {
   if (!env.RESEND_API_KEY) {
     throw new Error("RESEND_API_KEY secret is not configured in Cloudflare Worker.");
@@ -402,18 +426,18 @@ export default {
           from: ordersFrom,
           to: cleanEmail,
           replyTo: kitchenTo,
-          subject: `Order Received #${esc(cleanToken)} — Your Huckleberry Chennai`,
+          subject: `Order Received #${cleanHeader(cleanToken, 32)} | Your Huckleberry Chennai`,
           html: `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #2D1820; border: 1px solid #EFE4D8; border-radius: 14px; overflow: hidden;">
-              <div style="background: #3E1929; color: #FAF7F2; padding: 22px 24px;">
-                <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E2C088;">Your Huckleberry • Nungambakkam, Chennai</div>
+            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #29222A; border: 1px solid #DFCBB7; border-radius: 14px; overflow: hidden;">
+              <div style="background: #361E29; color: #FFF8ED; padding: 22px 24px;">
+                <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E9C88A;">Your Huckleberry • Nungambakkam, Chennai</div>
                 <h1 style="margin: 6px 0 0; font-size: 20px;">Thank You, ${esc(customerName)}!</h1>
               </div>
               <div style="padding: 22px 24px; background: #FFFFFF;">
                 <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.6;">
                   We have received your booking slip and UPI payment proof for token <strong>#${esc(cleanToken)}</strong>. Chef Ridha's kitchen team will verify your transfer and begin baking!
                 </p>
-                <div style="background: #FAF7F2; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px;">
+                <div style="background: #FFF8ED; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px;">
                   <div><strong>Order Token:</strong> #${esc(cleanToken)}</div>
                   <div><strong>Selection:</strong> ${esc(itemSummary)}</div>
                   <div><strong>Total:</strong> ₹${esc(total)} (Paid/Advance: ₹${esc(advanceAmount)})</div>
@@ -422,9 +446,9 @@ export default {
                   ${utr ? `<div><strong>UPI Ref / UTR:</strong> ${esc(utr)}</div>` : ""}
                 </div>
                 <p style="text-align: center; margin: 18px 0;">
-                  <a href="${trackUrl}" style="background: #3E1929; color: #FFFFFF; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">Track Live Kitchen Status ➔</a>
+                  <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">Track Live Kitchen Status ➔</a>
                 </p>
-                <p style="font-size: 12px; color: #6B5C61; margin-top: 16px;">
+                <p style="font-size: 12px; color: #655157; margin-top: 16px;">
                   100% Pure Veg Eggless Haute Pâtisserie • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
                   WhatsApp Concierge: +91 85118 39668
                 </p>
@@ -437,10 +461,10 @@ export default {
           from: ordersFrom,
           to: kitchenTo,
           replyTo: cleanEmail,
-          subject: `🔔 NEW ORDER #${esc(cleanToken)} (₹${esc(total)}) — ${esc(customerName)} [${esc(orderType || "web")}]`,
+          subject: `NEW ORDER #${cleanHeader(cleanToken, 32)} (₹${cleanHeader(total, 16)}) | ${cleanHeader(customerName, 50)} [${cleanHeader(orderType || "web", 20)}]`,
           html: `
-            <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #0F172A;">
-              <h2 style="color: #C2410C; margin-bottom: 10px;">New Paid Order Awaiting Verification</h2>
+            <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #29222A;">
+              <h2 style="color: #A43F28; margin-bottom: 10px;">New Paid Order Awaiting Verification</h2>
               <p><strong>Token:</strong> #${esc(cleanToken)} (${esc(orderType)})<br/>
               <strong>Customer:</strong> ${esc(customerName)} • ${esc(customerPhone)} • ${esc(cleanEmail)}<br/>
               <strong>Items:</strong> ${esc(itemSummary)}<br/>
@@ -449,7 +473,7 @@ export default {
               <strong>Slot:</strong> ${esc(deliveryDate)} • ${esc(deliverySlot)}<br/>
               <strong>Address:</strong> ${esc(address)}</p>
               <p style="margin-top: 16px;">
-                <a href="${adminUrl}" style="background: #FF5C00; color: #FFFFFF; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Kitchen Command &amp; Verify Screenshot ➔</a>
+                <a href="${adminUrl}" style="background: #A43F28; color: #FFF8ED; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Kitchen Command &amp; Verify Screenshot ➔</a>
               </p>
             </div>`
         });
@@ -481,22 +505,22 @@ export default {
 
         const STATUS_COPY = {
           baking: {
-            subject: `Payment Verified & Baking Started #${esc(cleanToken)} — Your Huckleberry`,
-            heading: "Your Payment Is Verified — Baking Has Begun!",
+            subject: `Payment Verified & Baking Started #${cleanHeader(cleanToken, 32)} | Your Huckleberry`,
+            heading: "Your Payment Is Verified, Baking Has Begun!",
             body: "Chef Ridha's kitchen has verified your UPI payment and started freshly preparing your 100% Pure Veg Eggless creation."
           },
           delivery: {
-            subject: `Out for Delivery #${esc(cleanToken)} — Your Huckleberry Chennai`,
+            subject: `Out for Delivery #${cleanHeader(cleanToken, 32)} | Your Huckleberry Chennai`,
             heading: "Your Creation Is On Its Way!",
             body: "Your order has left our Nungambakkam kitchen in zero-melt cold packaging and is heading to your Chennai address."
           },
           delivered: {
-            subject: `Order Delivered #${esc(cleanToken)} — Enjoy Your Huckleberry!`,
-            heading: "Delivered — Made to Be Savoured Slowly",
-            body: "We hope your celebration is unforgettable! Keep chilled at 4°C–8°C and bring to room temperature 15 minutes before slicing."
+            subject: `Order Delivered #${cleanHeader(cleanToken, 32)} | Enjoy Your Huckleberry!`,
+            heading: "Delivered, Made to Be Savoured Slowly",
+            body: "We hope your celebration is unforgettable! Keep chilled at 4°C to 8°C and bring to room temperature 15 minutes before slicing."
           },
           cancelled: {
-            subject: `Order Update #${esc(cleanToken)} — Your Huckleberry Chennai`,
+            subject: `Order Update #${cleanHeader(cleanToken, 32)} | Your Huckleberry Chennai`,
             heading: "Order Status Update",
             body: "Your order has been marked cancelled. If you have any questions or need to reschedule your slot, reply directly to this email or WhatsApp us at +91 85118 39668."
           }
@@ -513,23 +537,23 @@ export default {
           replyTo: kitchenTo,
           subject: copy.subject,
           html: `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #2D1820; border: 1px solid #EFE4D8; border-radius: 14px; overflow: hidden;">
-              <div style="background: #3E1929; color: #FAF7F2; padding: 22px 24px;">
-                <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E2C088;">Your Huckleberry • Nungambakkam, Chennai</div>
+            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #29222A; border: 1px solid #DFCBB7; border-radius: 14px; overflow: hidden;">
+              <div style="background: #361E29; color: #FFF8ED; padding: 22px 24px;">
+                <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E9C88A;">Your Huckleberry • Nungambakkam, Chennai</div>
                 <h1 style="margin: 6px 0 0; font-size: 19px;">${copy.heading}</h1>
               </div>
               <div style="padding: 22px 24px; background: #FFFFFF;">
                 <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.6;">Hi ${esc(customerName || "there")},</p>
                 <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6;">${copy.body}</p>
-                <div style="background: #FAF7F2; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px;">
+                <div style="background: #FFF8ED; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px;">
                   <div><strong>Order Token:</strong> #${esc(cleanToken)}</div>
                   ${itemSummary ? `<div><strong>Selection:</strong> ${esc(itemSummary)}</div>` : ""}
                   ${deliveryDate ? `<div><strong>Slot:</strong> ${esc(deliveryDate)} ${deliverySlot ? `• ${esc(deliverySlot)}` : ""}</div>` : ""}
                 </div>
                 <p style="text-align: center; margin: 18px 0;">
-                  <a href="${trackUrl}" style="background: #3E1929; color: #FFFFFF; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">View Live Order Tracker ➔</a>
+                  <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">View Live Order Tracker ➔</a>
                 </p>
-                <p style="font-size: 12px; color: #6B5C61; margin-top: 16px;">
+                <p style="font-size: 12px; color: #655157; margin-top: 16px;">
                   Your Huckleberry • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
                   WhatsApp Concierge: +91 85118 39668
                 </p>
@@ -572,10 +596,10 @@ export default {
           from: ordersFrom,
           to: kitchenTo,
           replyTo: cleanEmail,
-          subject: `🎂 BESPOKE CONSULTATION: ${esc(name)} — ${esc(eventDate)} (${esc(guestCount)} guests)`,
+          subject: `BESPOKE CONSULTATION: ${cleanHeader(name, 50)} | ${cleanHeader(eventDate, 24)} (${cleanHeader(guestCount, 24)} guests)`,
           html: `
-            <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #0F172A;">
-              <h2 style="color: #7C2D12;">New Wedding / Milestone Voice Call Request</h2>
+            <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #29222A;">
+              <h2 style="color: #A43F28;">New Wedding / Milestone Voice Call Request</h2>
               <p><strong>Client:</strong> ${esc(name)}<br/>
               <strong>Phone:</strong> ${esc(phone)}<br/>
               <strong>Email:</strong> ${esc(cleanEmail)}<br/>
@@ -584,7 +608,7 @@ export default {
               <strong>Preferred 10-Min Call Slot:</strong> ${esc(preferredCallSlot)}<br/>
               <strong>Dream Cake Photos Attached:</strong> ${esc(photoCount || 0)}<br/>
               <strong>Notes:</strong> ${esc(notes)}</p>
-              <p><a href="https://yourhuckleberry.in/admin.html" style="background: #3E1929; color: #FFFFFF; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;">View Reference Photos in Admin ➔</a></p>
+              <p><a href="https://yourhuckleberry.in/admin.html" style="background: #361E29; color: #FFF8ED; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;">View Reference Photos in Admin ➔</a></p>
             </div>`
         });
 
@@ -592,10 +616,10 @@ export default {
           from: ordersFrom,
           to: cleanEmail,
           replyTo: kitchenTo,
-          subject: `Consultation Call Requested — Chef Ridha, Your Huckleberry`,
+          subject: `Consultation Call Requested | Chef Ridha, Your Huckleberry`,
           html: `
-            <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #2D1820;">
-              <h2 style="color: #3E1929;">We've Received Your Bespoke Cake Request</h2>
+            <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #29222A;">
+              <h2 style="color: #361E29;">We've Received Your Bespoke Cake Request</h2>
               <p>Hi ${esc(name)}, thank you for reaching out to Your Huckleberry! Chef Ridha has received your event details (${esc(eventDate)} • ${esc(guestCount)} guests) and preferred 10-minute call window (${esc(preferredCallSlot)}).</p>
               <p>We will reach out to you on <strong>${esc(phone)}</strong> shortly. For immediate inspiration sharing, message us anytime on WhatsApp at <strong>+91 85118 39668</strong>.</p>
             </div>`
@@ -639,11 +663,11 @@ export default {
           to: email,
           subject: `${code} is your Your Huckleberry verification code`,
           html: `
-            <div style="font-family: -apple-system, sans-serif; max-width: 480px; color: #2D1820; padding: 20px; border: 1px solid #EFE4D8; border-radius: 12px;">
-              <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #C29557;">Your Huckleberry Chennai</div>
-              <h2 style="margin: 8px 0; color: #3E1929;">Your 6-Digit Verification Code</h2>
-              <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #3E1929; background: #FAF7F2; padding: 14px; text-align: center; border-radius: 8px; margin: 14px 0;">${code}</div>
-              <p style="font-size: 13px; color: #6B5C61;">Valid for 10 minutes (max 5 attempts). If you did not request this code on yourhuckleberry.in, you can safely ignore this email.</p>
+            <div style="font-family: -apple-system, sans-serif; max-width: 480px; color: #29222A; padding: 20px; border: 1px solid #DFCBB7; border-radius: 12px;">
+              <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8F6429;">Your Huckleberry Chennai</div>
+              <h2 style="margin: 8px 0; color: #361E29;">Your 6-Digit Verification Code</h2>
+              <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #361E29; background: #FFF8ED; padding: 14px; text-align: center; border-radius: 8px; margin: 14px 0;">${code}</div>
+              <p style="font-size: 13px; color: #655157;">Valid for 10 minutes (max 5 attempts). If you did not request this code on yourhuckleberry.in, you can safely ignore this email.</p>
             </div>`
         });
 
@@ -707,22 +731,29 @@ export default {
           return jsonResp({ ok: false, error: "Recovery email already sent recently. Check your inbox or Spam folder." }, 429, headers);
         }
 
+        // Only send branded reminders to accounts registered in Firestore email_registry
+        // (returns generic { ok: true } silently when absent to prevent email enumeration & third-party spam)
+        const registered = await emailRegistryExists(env, email);
+        if (!registered) {
+          return jsonResp({ ok: true }, 200, headers);
+        }
+
         await sendResendEmail(env, {
           from: authFrom,
           to: email,
           replyTo: kitchenTo,
           subject: "Your Huckleberry Account Login & Password Reset",
           html: `
-            <div style="font-family: -apple-system, sans-serif; max-width: 520px; color: #2D1820; padding: 22px; border: 1px solid #EFE4D8; border-radius: 14px;">
-              <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #C29557;">Your Huckleberry Chennai</div>
-              <h2 style="margin: 8px 0 12px; color: #3E1929;">Account Access &amp; Password Recovery</h2>
+            <div style="font-family: -apple-system, sans-serif; max-width: 520px; color: #29222A; padding: 22px; border: 1px solid #DFCBB7; border-radius: 14px;">
+              <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #8F6429;">Your Huckleberry Chennai</div>
+              <h2 style="margin: 8px 0 12px; color: #361E29;">Account Access &amp; Password Recovery</h2>
               <p style="font-size: 14px; line-height: 1.6;">
                 Hi there! A password reset was requested for your account on <strong>yourhuckleberry.in</strong> (<strong>${esc(email)}</strong>).
               </p>
               <p style="font-size: 14px; line-height: 1.6;">
                 Please check your inbox for the secure <strong>Reset Password link</strong> so you can set a new password right away and sign in with your saved delivery address &amp; coupons.
               </p>
-              <p style="font-size: 13px; color: #6B5C61; margin-top: 14px;">
+              <p style="font-size: 13px; color: #655157; margin-top: 14px;">
                 Did not see the reset email? Check your Promotions/Spam folder for <em>noreply@your-huckleberry.firebaseapp.com</em>, or message us on WhatsApp at <strong>+91 85118 39668</strong>.
               </p>
             </div>`

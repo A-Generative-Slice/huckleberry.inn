@@ -62,7 +62,7 @@ flowchart TD
 ```
 
 ### 2.1 Web Hosting & Global Edge Distribution
-- **Hosting Provider**: **GitHub Pages** with automated continuous deployment from the `main` branch of [`A-Generative-Slice/huckleberry.inn`](https://github.com/A-Generative-Slice/huckleberry.inn).
+- **Hosting Provider**: **GitHub Pages** serving `https://yourhuckleberry.in` from the `huckleberry-frontend` branch (kept in sync with `main`) of [`A-Generative-Slice/huckleberry.inn`](https://github.com/A-Generative-Slice/huckleberry.inn).
 - **Edge CDN**: Global Anycast CDN provided by Fastly, caching assets across dozens of global points-of-presence (PoPs) with sub-30ms TTFB (Time to First Byte) in India.
 - **SSL / TLS**: Automated 2048-bit Let's Encrypt SSL/TLS certificates with automated 90-day renewal, enforcing strict HTTPS redirection and HSTS headers.
 
@@ -81,7 +81,7 @@ flowchart TD
     - `2606:50c0:8001::153`
     - `2606:50c0:8002::153`
     - `2606:50c0:8003::153`
-  - **CNAME File**: Static root file [`CNAME`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/CNAME) bound to `yourhuckleberry.in`.
+  - **CNAME File**: Static root file [`CNAME`](CNAME) bound to `yourhuckleberry.in`.
 
 ### 2.3 Financial & Payment Infrastructure
 - **Payment Method**: UPI (Unified Payments Interface) — India's premier real-time payment rail.
@@ -169,20 +169,22 @@ The repository contains **73 curated visual assets** totaling **~22.4 MB**, cate
 ## 4. Project Engineering & Architectural Complexity
 
 ### 4.1 Codebase Metrics & Scale
-| Language / File Type | File Name | Lines of Code | Size (Bytes) | Architectural Role |
-| :--- | :--- | :--- | :--- | :--- |
-| **HTML5** | [`atelier.html`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/atelier.html) | 516 | ~24 KB | 5-Step Bespoke Cake Architect & Live Canvas |
-| **HTML5** | [`collection.html`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/collection.html) | 1,139 | ~64 KB | 34-Item Categorized Catalog & Live Search |
-| **HTML5** | [`index.html`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/index.html) | 483 | ~22 KB | Editorial Landing Page & Brand Manifesto |
-| **HTML5** | [`pipeline.html`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/pipeline.html) | 344 | ~16 KB | Kitchen Process Transparency & Token Verification |
-| **HTML5** | [`gallery.html`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/gallery.html) | 408 | ~19 KB | Visual Archival Gallery & Wedding Tier Portfolio |
-| **HTML5** | [`faq.html`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/faq.html) | 362 | ~18 KB | Cold-Chain Transit & Dietary Certification FAQ |
-| **HTML5** | [`location.html`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/location.html) | 311 | ~14 KB | Nungambakkam Kitchen Hub & Turn-by-Turn GPS |
-| **CSS3** | [`style.css`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/style.css) | 4,501 | ~165 KB | Glassmorphic Design System, Breakpoints & Animations |
-| **JavaScript (ES6+)** | [`app.js`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/app.js) | 751 | ~31 KB | Reactive State Controller, UPI & WhatsApp Engine |
-| **JavaScript (Data)** | [`data.js`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/data.js) | 705 | ~28 KB | Centralized Catalog, Pricing & Pincode Matrix |
-| **Markdown** | [`README.md`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/README.md) | ~400 | ~18 KB | Master Engineering Report & Documentation |
-| **TOTAL** | **11 Primary Files** | **~9,920 Lines** | **~420 KB Code** | **Zero Third-Party Bundles or Node Runtimes** |
+| Language / File Type | File Name | Architectural Role |
+| :--- | :--- | :--- |
+| **HTML5** | [`index.html`](index.html) | Editorial Landing Page, Scroll-Scrubbed Cake Hero & Brand Manifesto |
+| **HTML5** | [`collection.html`](collection.html) | 38-Cake Signature Collection, Festive Hampers, Everyday Desserts & 7 PM Surplus |
+| **HTML5** | [`checkout.html`](checkout.html) | Verified-Account Full-Page UPI Checkout, Coupon Wallet & Proof Upload |
+| **HTML5** | [`atelier.html`](atelier.html) | Custom & Wedding Cake 10-Min Chef Call Booking + Reference Photo Upload |
+| **HTML5** | [`pipeline.html`](pipeline.html) | Live `#HK-XXXXXX` Order Token Tracker & 4-Stage Kitchen Workflow |
+| **HTML5** | [`gallery.html`](gallery.html) | Visual Archival Gallery & Wedding Tier Portfolio |
+| **HTML5** | [`faq.html`](faq.html) | Cold-Chain Transit, UPI & Pure Veg Eggless FAQs |
+| **HTML5** | [`location.html`](location.html) | Nungambakkam Studio Hub & Turn-by-Turn GPS |
+| **HTML5** | [`policies.html`](policies.html) | Booking, Direct UPI, Refund & Privacy Policy |
+| **HTML5** | [`admin.html`](admin.html) | Secured Kitchen Operations Command Center (Orders, 7 PM Surplus, Calls, Buyers CSV) |
+| **CSS3** | [`style.css`](style.css) + [`atelier-theme.css`](atelier-theme.css) | Official Huckleberry 3-PDF Design System, Breakpoints & Tactile Micro-Interactions |
+| **JavaScript** | [`app.js`](app.js), [`data.js`](data.js), [`firebase-service.js`](firebase-service.js), [`hero-asmr-scroll.js`](hero-asmr-scroll.js), [`motion.js`](motion.js) | Storefront State, PricingEngine, Verified OTP Auth, Cloud Sync & WebGL2 Hero |
+| **Worker** | [`worker/email-relay.js`](worker/email-relay.js) | Hardened Cloudflare Worker Resend Relay (RS256 Firebase JWT, Admin Check, 6-Digit OTP) |
+| **Security** | [`firestore.rules`](firestore.rules) | Strict Zero-Warning Firestore RBAC, Pricing & Atomic Coupon Rules |
 
 ### 4.2 Engineering Highlights & Technical Complexity
 
@@ -262,7 +264,7 @@ graph LR
 ## 6. Customer Details, Ordering & Admin Panel Architecture
 
 ### 6.1 Customer Data Collection in Checkout
-To ensure the kitchen receives complete fulfillment information upfront, Step 5 of [`atelier.html`](file:///sdcard/antigravity/A-Generative-Slice/huckleberry.inn/atelier.html) collects:
+To ensure the kitchen receives complete fulfillment information upfront, [`checkout.html`](checkout.html) and [`atelier.html`](atelier.html) collect:
 1. **Your Full Name** (`#cust-name`)
 2. **WhatsApp / Phone Number** (`#cust-phone`)
 3. **Delivery Address & Landmark / Pickup Note** (`#cust-address`)
@@ -356,8 +358,8 @@ _Dispatched via yourhuckleberry.in (@huckleberry.inn)_
 | :--- | :--- | :--- |
 | **Phase 1** | Website UI/UX, full-page `checkout.html`, OTP auth code, GitHub Pages (`yourhuckleberry.in`), HTTPS, Firebase Firestore (`your-huckleberry`), Admin (`admin.html`) | ✅ **LIVE** |
 | **Phase 2** | Zoho Mail India (`orders@`, `corporate@`, `hello@`) + BigRock MX / SPF / DKIM / DMARC anti-spam records (16/16 verified) | ✅ **LIVE** |
-| **Phase 3** | Resend domain verification + Cloudflare Worker (`worker/email-relay.js`) deploy + paste Worker URL into `emailRelayUrl` in `firebase-config.js` *(unlocks live Email OTP signup, Order Booked receipts, Consultations & Order Status updates!)* | ⏳ **NEXT** |
-| **Phase 4** | Separate **private** GitHub repo running daily 50/day corporate pitching via Ridha's Gmail SMTP App Password (`Reply-To: corporate@yourhuckleberry.in`) | ⏳ **PLANNED** |
+| **Phase 3** | Resend domain verification (`yourhuckleberry.in`) + hardened Cloudflare Worker (`huckleberry-mail-relay`, RS256 Firebase JWT auth, Admin check, 6-digit HMAC OTP, edge rate limiting) + live `emailRelayUrl` wired in `firebase-config.js` | ✅ **LIVE** |
+| **Phase 4** | Separate **private** outreach repository (`huckleberry-pitch`) for daily corporate pitching (`Reply-To: corporate@yourhuckleberry.in`) | ✅ **CONFIGURED** |
 
 ---
 
@@ -404,10 +406,11 @@ node --check data.js
 
 ### Deploying Updates
 ```bash
-# Stage, commit, and push directly to GitHub Pages
+# Stage, commit, and push to BOTH main and live GitHub Pages branch (huckleberry-frontend)
 git add .
 git commit -m "feat: your descriptive commit message"
-git push origin main
+git push -4 origin main
+git push -4 origin main:huckleberry-frontend
 ```
 GitHub Pages automatically deploys the updated site to [yourhuckleberry.in](https://yourhuckleberry.in/) in approximately 60 seconds.
 

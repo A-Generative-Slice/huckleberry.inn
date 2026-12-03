@@ -709,8 +709,8 @@ const HUCKLEBERRY_DATA = {
       answer: "We offer direct temperature-controlled doorstep dispatches across Nungambakkam, Thousand Lights, Alwarpet, T. Nagar, Gopalapuram, Kilpauk, Anna Nagar, Adyar, Besant Nagar, ECR, and OMR. You are also welcome to schedule complimentary direct pickup at our Shafee Mohammed Road atelier."
     },
     {
-      question: "Why is a 50% advance deposit requested upon booking?",
-      answer: "Because every milestone cake is custom-baked from scratch to your specific architecture, flavor profile, and piped inscription, the 50% advance secures your date and kitchen capacity, guaranteeing dedicated oven time and fresh artisanal ingredient sourcing."
+      question: "How does Direct UPI payment work for menu orders vs custom wedding cakes?",
+      answer: "Online menu treats, Signature Cakes, festive hampers, ₹39 Trial treats, and 7 PM Surplus boxes confirm directly via full UPI checkout with zero gateway fees. Custom wedding and multi-tier centerpieces planned on Chef Ridha's call lock your oven slot with a 50% UPI advance."
     },
     {
       question: "Can I customize the color palette, piped plaque inscription, or dietary needs?",
@@ -749,7 +749,7 @@ const HUCKLEBERRY_DATA = {
     },
     {
       step: "04",
-      name: "50% Token Deposit & UPI QR Reservation",
+      name: "Direct UPI QR & Slot Reservation",
       tagline: "Real-Time Slot Lock",
       desc: "Instant booking slip generated for direct WhatsApp kitchen verification with token #HK-XXXX and instant UPI QR scan.",
       detail: "Guarantees dedicated oven time and scratch baking on your celebration morning. UPI ID: eoteatop@okicici",
@@ -823,7 +823,7 @@ const HUCKLEBERRY_DATA = {
     { id: "sig-lotus-biscoff-indulgence", category: "reserve", name: "Lotus Biscoff Indulgence", pricePerKg: 2290, desc: "A Biscoff-forward cake with the spiced caramel flavour of Lotus biscuits.", image: "assets/images/menu/lotus-biscoff-indulgence.jpg" },
     { id: "sig-fresh-strawberry-shortcake", category: "reserve", name: "Fresh Strawberry Shortcake", pricePerKg: 2290, desc: "Fresh strawberries and soft cream in a light shortcake.", image: "assets/images/menu/fresh-strawberry-shortcake.jpg" },
     { id: "sig-ferrero-rocher-luxe", category: "reserve", name: "Ferrero Rocher Luxe", pricePerKg: 2390, desc: "A Ferrero Rocher-inspired pairing of chocolate, hazelnut and crunch.", image: "assets/images/menu/ferrero-rocher-luxe.jpg" },
-    { id: "sig-cloud-cake-duo", category: "reserve", name: "Cloud Cake — Strawberry or Chocolate", pricePerKg: 2390, desc: "An airy cake with a soft cream finish, available in strawberry or chocolate.", image: "assets/images/menu/cloud-cake-strawberry-chocolate.jpg" }
+    { id: "sig-cloud-cake-duo", category: "reserve", name: "Cloud Cake (Strawberry or Chocolate)", pricePerKg: 2390, desc: "An airy cake with a soft cream finish, available in strawberry or chocolate.", image: "assets/images/menu/cloud-cake-strawberry-chocolate.jpg" }
   ],
 
   // Official Christmas 2026 Corporate Proposals (Synced to Christmas Proposal & Plum Cake Quotation PDFs)

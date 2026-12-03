@@ -194,18 +194,6 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Verify uid field matches caller on create (standard ownership guard)
-    function uidUnchanged() {
-      return !('uid' in request.resource.data) ||
-        (isAuthenticated() && request.resource.data.uid == request.auth.uid);
-    }
-
-    // Ensure uid field cannot be modified on update (standard ownership guard)
-    function uidNotModified() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == resource.data.uid;
-    }
-
     // Trusted RBAC check: Kitchen Admin allowlist provisioned exclusively via Console / Admin SDK
     function isAdmin() {
       return isAuthenticated() &&
@@ -424,13 +412,20 @@ service cloud.firestore {
                 data.total >= (data.subtotal + data.deliveryFee - data.discount) &&
                 data.total <= (data.subtotal + data.deliveryFee - data.discount) + 1
               )
-            : (data.discount <= data.subtotal + 500)
+            : (
+                data.discount <= data.subtotal + 500 &&
+                data.total >= (data.subtotal - data.discount) &&
+                data.total <= (data.subtotal + 5000 - data.discount) + 1
+              )
         ) &&
         data.couponCode.upper() in ['', 'TASTE39', 'FIRSTTRY', 'DROPATDOOR'] &&
         (data.couponCode != '' || data.discount == 0) &&
         (data.couponCode.upper() != 'TASTE39' || (data.orderType != 'flash' && data.discount <= 39)) &&
         (data.couponCode.upper() != 'FIRSTTRY' || (data.orderType == 'flash' && data.discount <= 30)) &&
-        (data.couponCode.upper() != 'DROPATDOOR' || (data.orderType != 'flash' && (!('deliveryFee' in data) || data.discount <= data.deliveryFee)));
+        (data.couponCode.upper() != 'DROPATDOOR' || (
+          data.orderType != 'flash' &&
+          (('deliveryFee' in data) ? data.discount <= data.deliveryFee : data.discount <= 500)
+        ));
     }
 
     // Single-read stock & active check helper for flash_items/{flashItemId}
@@ -444,7 +439,7 @@ service cloud.firestore {
       return data.flashItemId.size() >= 1 &&
         data.flashItemId.matches('^[A-Za-z0-9_-]{1,80}$') &&
         data.flashQty >= 1 &&
-        (!('deliveryFee' in data) || data.deliveryFee >= 120) &&
+        (('deliveryFee' in data) ? data.deliveryFee >= 120 : data.total >= (data.subtotal + 120 - data.discount)) &&
         !(data.couponCode.upper() in ['TASTE39', 'DROPATDOOR']) &&
         exists(/databases/$(database)/documents/flash_config/evening_saver) &&
         get(/databases/$(database)/documents/flash_config/evening_saver).data.active == true &&
@@ -457,10 +452,9 @@ service cloud.firestore {
 
     function isValidOrderCreate(data, orderId) {
       return hasAuthEmail() &&
-        data.userId == request.auth.uid &&
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         hasOnlyAllowedFields(orderCreateAllowedFields()) &&
         isValidOrderCore(data, orderId) &&
+        data.userId == request.auth.uid &&
         data.customerEmail.lower() == authEmailLower() &&
         isValidOrderPricing(data) &&
         data.hasProof == true &&
@@ -468,6 +462,7 @@ service cloud.firestore {
         data.statusLabel == 'Payment Audit Required' &&
         data.createdAt == request.time &&
         data.updatedAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         // Atomic batch integrity: enforce mandatory screenshot proof doc in the same batch
         existsAfter(/databases/$(database)/documents/order_proofs/$(orderId)) &&
         // Surplus / Flash rescue guard: live active window, live stock, mandatory delivery fee

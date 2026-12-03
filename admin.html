@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kitchen Operations Command Center | Your Huckleberry Chennai</title>
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -352,7 +352,7 @@
   <!-- 0. Loading State -->
   <section id="view-loading" class="gate-screen">
     <div class="gate-card" style="text-align: center;">
-      <img src="assets/logo.jpg" alt="Your Huckleberry Logo" style="width: 56px; height: 56px; border-radius: 14px; border: 1.5px solid #D4AF37; margin-bottom: 14px;" />
+      <img src="assets/images/huckleberry-arch-logo.png" alt="Your Huckleberry Logo" style="width: 56px; height: 56px; border-radius: 14px; border: 1.5px solid #D4AF37; margin-bottom: 14px;" />
       <h2 class="gate-title" style="margin-bottom: 6px;">Your Huckleberry Kitchen</h2>
       <p id="loading-status-text" style="font-size: 0.88rem; color: var(--muted);">Connecting to Kitchen Cloud...</p>
     </div>
@@ -362,7 +362,7 @@
   <section id="view-setup-required" class="gate-screen hidden">
     <div class="gate-card">
       <div class="gate-brand">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="Your Huckleberry Logo" />
         <div><h2>Kitchen Setup</h2><p>Cloud connection pending</p></div>
       </div>
       <div class="info-box">Kitchen Operations cloud service is not connected yet. Please verify your configuration or try again shortly.</div>
@@ -374,7 +374,7 @@
   <section id="view-login" class="gate-screen hidden">
     <div class="gate-card">
       <div class="gate-brand">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="Your Huckleberry Logo" />
         <div><h2>Your Huckleberry Kitchen</h2><p>Authorized Kitchen Staff Sign In</p></div>
       </div>
       <div id="login-error" class="error-banner" role="alert"></div>
@@ -397,7 +397,7 @@
   <section id="view-unauthorized" class="gate-screen hidden">
     <div class="gate-card">
       <div class="gate-brand">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="Your Huckleberry Logo" />
         <div><h2>Staff Access Required</h2><p>Signed in as <span id="unauth-email"></span></p></div>
       </div>
       <div class="info-box">
@@ -414,7 +414,7 @@
   <div id="view-dashboard" class="hidden" style="display: flex; flex-direction: column; flex: 1;">
     <header class="admin-header">
       <div class="header-brand">
-        <img src="assets/logo.jpg" alt="Your Huckleberry Logo" />
+        <img src="assets/images/huckleberry-arch-logo.png" alt="Your Huckleberry Logo" />
         <div>
           <h1>Your Huckleberry Kitchen</h1>
           <span class="sub-badge"><span class="live-dot"></span> Live Cloud Sync • <span id="admin-user-email">Huckleberry Admin</span></span>
@@ -823,11 +823,11 @@
           const trackLink = `https://yourhuckleberry.in/pipeline.html?token=${encodeURIComponent(o.id)}`;
           const stageMsg =
             o.status === "baking" ? "Your payment is verified and your order is now baking fresh in our Nungambakkam kitchen!"
-            : o.status === "delivery" ? "Your Your Huckleberry order is packed and out for AC delivery!"
-            : o.status === "delivered" ? "Your Your Huckleberry order has been delivered. Enjoy every bite!"
+            : o.status === "delivery" ? "Your Huckleberry order is packed and out for AC delivery!"
+            : o.status === "delivered" ? "Your Huckleberry order has been delivered. Enjoy every bite!"
             : "We received your order slip and are checking your UPI transfer now.";
           const waText = `Hello ${o.customerName || ""}, update on Your Huckleberry Order #${o.id}: ${stageMsg}\nTrack live: ${trackLink}`;
-          const waHref = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(waText)}` : "#";
+          const waHref = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(waText)}` : "";
 
           return `
             <article class="order-card ${o.status === "pending" ? "needs-audit" : ""}" data-order-id="${escapeHtml(o.id)}">
@@ -867,7 +867,7 @@
 
               <div class="secondary-actions-row">
                 <button type="button" class="btn btn-outline btn-sm btn-copy-ticket" data-order-id="${escapeHtml(o.id)}">Copy Prep Slip</button>
-                <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">WhatsApp Buyer</a>
+                ${waHref ? `<a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">WhatsApp Buyer</a>` : ""}
                 <select id="order-status-${escapeHtml(o.id)}" name="order-status" class="select-status order-status-select" data-order-id="${escapeHtml(o.id)}" aria-label="Change order stage">
                   <option value="pending" ${o.status === "pending" ? "selected" : ""}>1. Verify Payment</option>
                   <option value="baking" ${o.status === "baking" ? "selected" : ""}>2. Bake &amp; Prep</option>
@@ -1344,7 +1344,7 @@
           const dataUrl = await window.HuckleberryCloud.compressImageToDataUrl(file, 720, 0.62, 52000);
           pendingFlashBannerImage = dataUrl;
           renderFlashBannerControls();
-          showToast(`Banner photo ready (${Math.round(dataUrl.length / 1024)} KB) — tap Save Banner Photo.`);
+          showToast(`Banner photo ready (${Math.round(dataUrl.length / 1024)} KB). Tap Save Banner Photo.`);
         } catch (err) {
           showToast(`Banner image error: ${err.message}`);
         }
