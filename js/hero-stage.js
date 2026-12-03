@@ -95,8 +95,9 @@
     const dw = (cAspect > iAspect ? cw : ch * iAspect) * zoom;
     const dh = dw / iAspect;
 
-    const panPlum = smoothstep(128, 174, floatIdx);
-    const subjectX = compact ? lerp(0.5, 0.72, panPlum) : 0.5;
+    // On full-screen portrait mobile, keep box centered (0.50) then smoothly track floating tart right (0.685)
+    const panPlum = smoothstep(126, 174, floatIdx);
+    const subjectX = compact ? lerp(0.5, 0.685, panPlum) : 0.5;
     const dx = Math.max(cw - dw, Math.min(0, cw * 0.5 - dw * subjectX));
     const dy = (ch - dh) * 0.5;
     return { dx, dy, dw, dh };
@@ -158,34 +159,33 @@
     stage.dataset.act = p < 0.56 ? "cream" : "plum";
     if (barEl) barEl.style.transform = `scaleX(${Math.max(0.015, p).toFixed(4)})`;
 
-    // Beat 0: Opening H1 fades cleanly out as box lid lifts (0.00 -> 0.14)
-    const introA = 1 - smoothstep(0.03, 0.14, p);
+    // Beat 0: Compact opening card clears quickly on first scroll so full-screen animation shines (0.00 -> 0.09 mobile, 0.14 desktop)
+    const compact = window.innerWidth < 768;
+    const introA = 1 - smoothstep(0.015, compact ? 0.09 : 0.14, p);
     applyKinetic(introEl, introA, 14 * (1 - introA), 1, true);
 
-    // Beat 1: Brand Reveal "Your Huckleberry" during box unwrap & chocolate rain (crisp full opacity 0.19 -> 0.51 on mobile)
-    const compact = window.innerWidth < 768;
-    const titleA = compact
-      ? ramp(p, 0.14, 0.19, 0.51, 0.56)
-      : ramp(p, 0.24, 0.30, 0.415, 0.465);
-    const titleRise = (1 - smoothstep(compact ? 0.14 : 0.24, 0.34, p)) * 14;
-    const titleScale = 0.97 + 0.03 * smoothstep(compact ? 0.14 : 0.24, 0.34, p);
+    // Beat 1: Brand Reveal "Your Huckleberry" floats cleanly in the top cream sky (0.24 -> 0.44)
+    const titleA = ramp(p, 0.23, 0.29, 0.40, 0.45);
+    const titleRise = (1 - smoothstep(0.23, 0.36, p)) * 14;
+    const titleScale = 0.97 + 0.03 * smoothstep(0.23, 0.36, p);
     applyKinetic(titleEl, titleA, titleRise, titleScale, false);
 
-    // Beat 2-3: 3-Step Craft Highlights as tart sweeps into deep plum & explodes into ingredients (0.56 -> 0.83)
-    const railStart = compact ? 0.55 : 0.61;
-    const railA = ramp(p, railStart, railStart + 0.05, 0.79, 0.835);
-    const railY = (1 - smoothstep(railStart, railStart + 0.05, p)) * 16 - smoothstep(0.79, 0.835, p) * 14;
+    // Beat 2 (0.45 -> 0.63): Uninterrupted full-screen levitation & cream-to-plum sweep!
+    // Beat 3 (0.63 -> 0.83): Sleek compact craft highlights on deep plum
+    const railStart = compact ? 0.64 : 0.61;
+    const railA = ramp(p, railStart, railStart + 0.045, 0.79, 0.835);
+    const railY = (1 - smoothstep(railStart, railStart + 0.045, p)) * 14 - smoothstep(0.79, 0.835, p) * 12;
     applyKinetic(railEl, railA, railY, 1, false);
     if (railA > 0.01) {
-      const activeStep = p < 0.66 ? 0 : (p < 0.74 ? 1 : 2);
+      const activeStep = p < 0.70 ? 0 : (p < 0.76 ? 1 : 2);
       steps.forEach((el, i) => {
         el.classList.toggle("is-current", i === activeStep);
         el.classList.toggle("is-done", i < activeStep);
       });
     }
 
-    // Beat 4: Finale Direct Tart Order Card (0.83 -> 1.00)
-    const buyA = smoothstep(0.83, 0.89, p);
+    // Beat 4: Finale Direct Tart Order Card (0.84 -> 1.00)
+    const buyA = smoothstep(0.84, 0.895, p);
     applyKinetic(buyEl, buyA, 16 * (1 - buyA), 0.985 + 0.015 * buyA, true);
 
     // Sync 4 chapter jump buttons (Unwrap | Float | Craft | Order)
