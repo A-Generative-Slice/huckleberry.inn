@@ -53,10 +53,10 @@
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="css/tokens.css?v=2.4.0" as="style" />
-  <link rel="preload" href="css/components.css?v=2.5.0" as="style" />
+  <link rel="preload" href="css/components.css?v=2.6.0" as="style" />
   <link rel="preload" as="image" href="assets/hero-stage/poster-m.avif?v=2.2" type="image/avif" media="(max-width: 767px)" fetchpriority="high" />
   <link rel="preload" as="image" href="assets/hero-stage/poster-d.avif?v=2.2" type="image/avif" media="(min-width: 768px)" fetchpriority="high" />
-  <link rel="stylesheet" href="css/main.css?v=2.5.0" />
+  <link rel="stylesheet" href="css/main.css?v=2.6.0" />
 </head>
 <body data-page="home">
   <div id="site-header"></div>
@@ -81,97 +81,100 @@
         <canvas id="hs-canvas" class="hs-canvas" aria-hidden="true"></canvas>
       </div>
 
-      <!-- Beat 0: Opening H1 & Primary CTAs -->
-      <div id="hs-intro" class="hs-layer hs-intro is-active">
-        <div class="hs-intro-box stack-sm">
-          <span class="hs-eyebrow">Nungambakkam, Chennai · 100% Eggless</span>
-          <h1>Eggless cakes, baked fresh in Nungambakkam.</h1>
-          <p>Pure vegetarian. Belgian chocolate. French butter. No premixes. Scroll to unwrap our signature Belgian Caramel Chocolate Tart.</p>
-          <div class="row-sm">
-            <a href="collection.html?tab=everyday" class="btn btn-light">Order Today's Bakes</a>
-            <a href="custom-cakes.html" class="btn btn-ghost-light">Custom Cakes</a>
-          </div>
-          <!-- TODO: Chef Ridha to add 14-digit FSSAI registration number -->
-          <p class="text-xs">FSSAI [NUMBER] · Open Tue–Sun, 11 AM–9 PM · Free pickup in Nungambakkam</p>
-        </div>
-      </div>
-
-      <!-- Beat 1: Brand Reveal Over Open Tart Box -->
-      <div id="hs-brand-reveal" class="hs-layer hs-brand-reveal" aria-hidden="true">
-        <h2>Your Huckleberry</h2>
-        <p>Belgian Caramel Chocolate Tart · 100% Pure Veg</p>
-      </div>
-
-      <!-- Beat 2-3: 3-Step Craft Story Rail -->
-      <div id="hs-rail" class="hs-layer hs-rail">
-        <div class="hs-rail-inner">
-          <ol class="hs-steps">
-            <li class="hs-step is-current" data-hs-step="0">
-              <span class="hs-dot">01</span>
-              <div class="stack-xs">
-                <h3>100% Pure Veg &amp; Eggless</h3>
-                <p>Crisp dark cocoa sablé shell baked fresh every morning with French cultured butter and zero premixes.</p>
-              </div>
-            </li>
-            <li class="hs-step" data-hs-step="1">
-              <span class="hs-dot">02</span>
-              <div class="stack-xs">
-                <h3>70% Belgian Couverture</h3>
-                <p>Hand-tempered dark Belgian chocolate ganache layered over slow-cooked golden salted caramel.</p>
-              </div>
-            </li>
-            <li class="hs-step" data-hs-step="2">
-              <span class="hs-dot">03</span>
-              <div class="stack-xs">
-                <h3>Finished with 24k Gold Leaf</h3>
-                <p>Crowned with a crisp hand-curled dark chocolate ribbon, ready for Chennai delivery or Nungambakkam pickup.</p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </div>
-
-      <!-- Beat 4: Finale Direct Order Card -->
-      <div id="hs-buy-card" class="hs-layer hs-buy">
-        <div class="hs-buy-box stack-sm">
-          <span class="hs-eyebrow">Signature Bake · 100% Eggless</span>
-          <h2>Belgian Caramel Chocolate Tart</h2>
-          <p>Crisp dark cocoa crust, molten salted caramel, 70% Belgian ganache, and 24k gold leaf. Ready for Chennai delivery or free pickup.</p>
-          <div class="hs-pack-grid" role="group" aria-label="Choose tart box size">
-            <button type="button" class="hs-pack is-active" data-hs-pack="0" aria-pressed="true">
-              <span>Single</span>
-              <strong>₹420</strong>
-            </button>
-            <button type="button" class="hs-pack" data-hs-pack="1" aria-pressed="false">
-              <span>Box of 2</span>
-              <strong>₹820</strong>
-            </button>
-            <button type="button" class="hs-pack" data-hs-pack="2" aria-pressed="false">
-              <span>Box of 4</span>
-              <strong>₹1,550</strong>
-            </button>
-          </div>
-          <div class="row-sm">
-            <div class="hs-qty" role="group" aria-label="Select quantity">
-              <button type="button" id="hs-qty-dec" aria-label="Decrease quantity">−</button>
-              <span id="hs-qty-val">01</span>
-              <button type="button" id="hs-qty-inc" aria-label="Increase quantity">+</button>
+      <!-- Beat 0-4 Content Deck (overlays on desktop, clean lower panel below cinema frame on mobile) -->
+      <div class="hs-deck">
+        <!-- Beat 0: Opening H1 & Primary CTAs -->
+        <div id="hs-intro" class="hs-layer hs-intro is-active">
+          <div class="hs-intro-box stack-sm">
+            <span class="hs-eyebrow">Nungambakkam, Chennai · 100% Eggless</span>
+            <h1>Eggless cakes, baked fresh in Nungambakkam.</h1>
+            <p>Pure vegetarian. Belgian chocolate. French butter. No premixes. Scroll to unwrap our signature Belgian Caramel Chocolate Tart.</p>
+            <div class="row-sm">
+              <a href="collection.html?tab=everyday" class="btn btn-light">Order Today's Bakes</a>
+              <a href="custom-cakes.html" class="btn btn-ghost-light">Custom Cakes</a>
             </div>
-            <button type="button" id="hs-btn-bag" class="btn btn-ghost-light btn-sm">+ Bag</button>
+            <!-- TODO: Chef Ridha to add 14-digit FSSAI registration number -->
+            <p class="text-xs">FSSAI [NUMBER] · Open Tue–Sun, 11 AM–9 PM · Free pickup in Nungambakkam</p>
           </div>
-          <button type="button" id="hs-btn-order" class="btn btn-light btn-full">Order Now · ₹420</button>
         </div>
-      </div>
 
-      <!-- Persistent Bottom Stage Controls -->
-      <div class="hs-controls">
-        <div class="hs-jumps" role="group" aria-label="Jump to story chapter">
-          <button type="button" class="hs-jump is-active" data-hs-jump="0.34">Unwrap</button>
-          <button type="button" class="hs-jump" data-hs-jump="0.54">Float</button>
-          <button type="button" class="hs-jump" data-hs-jump="0.72">Craft</button>
-          <button type="button" class="hs-jump" data-hs-jump="0.96">Order</button>
+        <!-- Beat 1: Brand Reveal Over Open Tart Box -->
+        <div id="hs-brand-reveal" class="hs-layer hs-brand-reveal" aria-hidden="true">
+          <h2>Your Huckleberry</h2>
+          <p>Belgian Caramel Chocolate Tart · 100% Pure Veg</p>
         </div>
-        <a href="#today-bakes" class="hs-skip">Skip</a>
+
+        <!-- Beat 2-3: 3-Step Craft Story Rail -->
+        <div id="hs-rail" class="hs-layer hs-rail">
+          <div class="hs-rail-inner">
+            <ol class="hs-steps">
+              <li class="hs-step is-current" data-hs-step="0">
+                <span class="hs-dot">01</span>
+                <div class="stack-xs">
+                  <h3>100% Pure Veg &amp; Eggless</h3>
+                  <p>Crisp dark cocoa sablé shell baked fresh every morning with French cultured butter and zero premixes.</p>
+                </div>
+              </li>
+              <li class="hs-step" data-hs-step="1">
+                <span class="hs-dot">02</span>
+                <div class="stack-xs">
+                  <h3>70% Belgian Couverture</h3>
+                  <p>Hand-tempered dark Belgian chocolate ganache layered over slow-cooked golden salted caramel.</p>
+                </div>
+              </li>
+              <li class="hs-step" data-hs-step="2">
+                <span class="hs-dot">03</span>
+                <div class="stack-xs">
+                  <h3>Finished with 24k Gold Leaf</h3>
+                  <p>Crowned with a crisp hand-curled dark chocolate ribbon, ready for Chennai delivery or Nungambakkam pickup.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Beat 4: Finale Direct Order Card -->
+        <div id="hs-buy-card" class="hs-layer hs-buy">
+          <div class="hs-buy-box stack-sm">
+            <span class="hs-eyebrow">Signature Bake · 100% Eggless</span>
+            <h2>Belgian Caramel Chocolate Tart</h2>
+            <p>Crisp dark cocoa crust, molten salted caramel, 70% Belgian ganache, and 24k gold leaf. Ready for Chennai delivery or free pickup.</p>
+            <div class="hs-pack-grid" role="group" aria-label="Choose tart box size">
+              <button type="button" class="hs-pack is-active" data-hs-pack="0" aria-pressed="true">
+                <span>Single</span>
+                <strong>₹420</strong>
+              </button>
+              <button type="button" class="hs-pack" data-hs-pack="1" aria-pressed="false">
+                <span>Box of 2</span>
+                <strong>₹820</strong>
+              </button>
+              <button type="button" class="hs-pack" data-hs-pack="2" aria-pressed="false">
+                <span>Box of 4</span>
+                <strong>₹1,550</strong>
+              </button>
+            </div>
+            <div class="row-sm">
+              <div class="hs-qty" role="group" aria-label="Select quantity">
+                <button type="button" id="hs-qty-dec" aria-label="Decrease quantity">−</button>
+                <span id="hs-qty-val">01</span>
+                <button type="button" id="hs-qty-inc" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="button" id="hs-btn-bag" class="btn btn-ghost-light btn-sm">+ Bag</button>
+            </div>
+            <button type="button" id="hs-btn-order" class="btn btn-light btn-full">Order Now · ₹420</button>
+          </div>
+        </div>
+
+        <!-- Persistent Bottom Stage Controls -->
+        <div class="hs-controls">
+          <div class="hs-jumps" role="group" aria-label="Jump to story chapter">
+            <button type="button" class="hs-jump is-active" data-hs-jump="0.34">Unwrap</button>
+            <button type="button" class="hs-jump" data-hs-jump="0.54">Float</button>
+            <button type="button" class="hs-jump" data-hs-jump="0.72">Craft</button>
+            <button type="button" class="hs-jump" data-hs-jump="0.96">Order</button>
+          </div>
+          <a href="#today-bakes" class="hs-skip">Skip</a>
+        </div>
       </div>
 
       <div class="hs-progress" aria-hidden="true">
@@ -487,7 +490,7 @@
   <div id="site-footer"></div>
 
   <script src="js/include.js?v=2.0.0" defer></script>
-  <script src="js/hero-stage.js?v=2.5.0" defer></script>
+  <script src="js/hero-stage.js?v=2.6.0" defer></script>
   <script src="firebase-config.js?v=5.4.1" defer></script>
   <script type="module" src="firebase-service.js?v=10.6.0"></script>
   <script src="data.js?v=5.8.0" defer></script>
