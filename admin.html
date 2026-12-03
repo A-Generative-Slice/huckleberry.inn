@@ -306,7 +306,19 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       overflow-x: auto; -webkit-overflow-scrolling: touch;
     }
-    table.data-table { width: 100%; min-width: 680px; border-collapse: collapse; text-align: left; font-size: 0.86rem; }
+    table.data-table { width: 100%; min-width: 860px; border-collapse: collapse; text-align: left; font-size: 0.86rem; }
+    .buyer-submeta { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    .value-badge {
+      display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; white-space: nowrap; letter-spacing: 0.02em;
+    }
+    .value-vip { background: #FDF3D7; color: #7C5308; border: 1px solid rgba(197, 160, 89, 0.55); }
+    .value-repeat { background: #F3E8FF; color: var(--plum); }
+    .value-verified { background: var(--green-soft); color: var(--green); }
+    .value-progress { background: var(--blue-soft); color: var(--blue); }
+    .value-hotbag { background: var(--terracotta-soft); color: var(--terracotta); }
+    .value-lead { background: var(--surface-subtle); color: var(--plum); }
+    .value-new { background: #F3F4F6; color: var(--muted); }
     table.data-table th {
       background: var(--surface-subtle); padding: 12px 14px; font-weight: 700; font-size: 0.76rem;
       text-transform: uppercase; color: var(--plum); border-bottom: 1px solid var(--border);
@@ -592,12 +604,14 @@
                 <th>WhatsApp</th>
                 <th>Pincode</th>
                 <th>Orders</th>
-                <th>Total Spend</th>
+                <th>In Bag Value</th>
+                <th>Delivered Spend</th>
+                <th>Customer Value</th>
                 <th>Offers Used</th>
               </tr>
             </thead>
             <tbody id="customers-table-body">
-              <tr><td colspan="7" style="text-align: center; color: var(--muted);">Verified buyers will appear here automatically.</td></tr>
+              <tr><td colspan="9" style="text-align: center; color: var(--muted);">Verified buyers will appear here automatically.</td></tr>
             </tbody>
           </table>
         </div>
@@ -624,7 +638,7 @@
   <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
 
   <script src="firebase-config.js?v=5.4.1"></script>
-  <script type="module" src="firebase-service.js?v=5.4.0"></script>
+  <script type="module" src="firebase-service.js?v=10.2.0"></script>
   <script>
     (function () {
       let allOrders = [];
@@ -890,39 +904,109 @@
         }).join("");
       }
 
+      /** Evaluates separate customer tier rating from realized delivered spend, active pipeline, and live bag intent. */
+      function evaluateCustomerTier(b) {
+        if (b.deliveredSpend >= 3000 || b.deliveredOrders >= 3) {
+          return { label: "★ VIP Patron", cls: "value-vip" };
+        }
+        if (b.deliveredOrders >= 2 || b.deliveredSpend >= 1500) {
+          return { label: "Repeat Buyer", cls: "value-repeat" };
+        }
+        if (b.deliveredOrders >= 1) {
+          return { label: "Verified Buyer", cls: "value-verified" };
+        }
+        if (b.activeOrders > 0) {
+          return { label: "Order In Progress", cls: "value-progress" };
+        }
+        if (b.bagValue > 0) {
+          return { label: "Hot Bag Lead", cls: "value-hotbag" };
+        }
+        if (b.hasConsult) {
+          return { label: "Custom Cake Lead", cls: "value-lead" };
+        }
+        return { label: "New Member", cls: "value-new" };
+      }
+
       function computeBuyers() {
         const map = new Map();
+        const ensureBuyer = (key, seed) => {
+          if (!map.has(key)) {
+            map.set(key, {
+              name: seed.name || "Member",
+              email: seed.email || "",
+              phone: seed.phone || "",
+              pincode: seed.pincode || "",
+              orders: 0,
+              deliveredOrders: 0,
+              activeOrders: 0,
+              deliveredSpend: 0,
+              activeSpend: 0,
+              bagValue: Number(seed.bagValue || 0),
+              bagItemCount: Number(seed.bagItemCount || 0),
+              hasConsult: Boolean(seed.hasConsult),
+              coupons: new Set(seed.coupons || [])
+            });
+          }
+          return map.get(key);
+        };
+
         allUsers.forEach((u) => {
           const key = (u.email || u.normalizedPhone || u.id).toLowerCase();
-          map.set(key, {
+          ensureBuyer(key, {
             name: u.fullName || "Member",
             email: u.email || "",
             phone: u.phone || "",
             pincode: u.pincode || "",
-            orders: 0,
-            spend: 0,
-            coupons: new Set(Array.isArray(u.usedCoupons) ? u.usedCoupons : [])
+            bagValue: Number(u.bagValue || 0),
+            bagItemCount: Number(u.bagItemCount || 0),
+            coupons: Array.isArray(u.usedCoupons) ? u.usedCoupons : []
           });
         });
+
         allOrders.forEach((o) => {
           const key = (o.customerEmail || o.normalizedPhone || o.id).toLowerCase();
-          const existing = map.get(key) || {
-            name: o.customerName || "Guest", email: o.customerEmail || "", phone: o.customerPhone || "",
-            pincode: o.pincode || "", orders: 0, spend: 0, coupons: new Set()
-          };
-          existing.orders += 1;
-          if (o.status !== "cancelled") existing.spend += Number(o.total || 0);
-          if (o.couponCode) existing.coupons.add(o.couponCode);
-          if (!existing.pincode && o.pincode) existing.pincode = o.pincode;
-          map.set(key, existing);
+          const b = ensureBuyer(key, {
+            name: o.customerName || "Guest",
+            email: o.customerEmail || "",
+            phone: o.customerPhone || "",
+            pincode: o.pincode || ""
+          });
+          const orderTotal = Number(o.total || 0);
+          if (o.status !== "cancelled") {
+            b.orders += 1;
+          }
+          if (o.status === "delivered") {
+            b.deliveredOrders += 1;
+            b.deliveredSpend += orderTotal;
+          } else if (o.status !== "cancelled") {
+            b.activeOrders += 1;
+            b.activeSpend += orderTotal;
+          }
+          if (o.couponCode) b.coupons.add(o.couponCode);
+          if (!b.pincode && o.pincode) b.pincode = o.pincode;
         });
+
         allConsultations.forEach((c) => {
           const key = (c.email || c.phone || c.id).toLowerCase();
-          if (!map.has(key)) {
-            map.set(key, { name: c.name || "Lead", email: c.email || "", phone: c.phone || "", pincode: "Custom Call", orders: 0, spend: 0, coupons: new Set(["Custom Cake Call"]) });
-          }
+          const b = ensureBuyer(key, {
+            name: c.name || "Lead",
+            email: c.email || "",
+            phone: c.phone || "",
+            pincode: "Custom Call",
+            hasConsult: true,
+            coupons: ["Custom Cake Call"]
+          });
+          b.hasConsult = true;
         });
-        return Array.from(map.values());
+
+        return Array.from(map.values())
+          .map((b) => ({ ...b, valueTier: evaluateCustomerTier(b) }))
+          .sort((a, b) =>
+            (b.deliveredSpend - a.deliveredSpend) ||
+            (b.activeSpend - a.activeSpend) ||
+            (b.bagValue - a.bagValue) ||
+            (b.orders - a.orders)
+          );
       }
 
       function renderCustomers() {
@@ -931,20 +1015,44 @@
         const tbody = document.getElementById("customers-table-body");
         if (!tbody) return;
         if (!buyers.length) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Verified Chennai buyers appear here automatically.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">Verified Chennai buyers appear here automatically.</td></tr>`;
           return;
         }
-        tbody.innerHTML = buyers.map((b) => `
-          <tr>
-            <td><strong>${escapeHtml(b.name)}</strong></td>
-            <td>${escapeHtml(b.email)}</td>
-            <td>${escapeHtml(b.phone)}</td>
-            <td>${escapeHtml(b.pincode || "N/A")}</td>
-            <td>${b.orders}</td>
-            <td><strong>₹${b.spend.toLocaleString("en-IN")}</strong></td>
-            <td>${escapeHtml(Array.from(b.coupons).join(", ") || "None")}</td>
-          </tr>
-        `).join("");
+        tbody.innerHTML = buyers.map((b) => {
+          const orderSub = b.deliveredOrders > 0 && b.activeOrders > 0
+            ? `${b.deliveredOrders} delivered · ${b.activeOrders} active`
+            : b.deliveredOrders > 0
+              ? `${b.deliveredOrders} delivered`
+              : b.activeOrders > 0
+                ? `${b.activeOrders} in progress`
+                : "No orders yet";
+          const bagHtml = b.bagValue > 0
+            ? `<strong style="color:var(--terracotta);">₹${b.bagValue.toLocaleString("en-IN")}</strong><span class="buyer-submeta">${b.bagItemCount} item${b.bagItemCount === 1 ? "" : "s"} in bag</span>`
+            : `<span style="color:var(--muted);">₹0</span>`;
+          const deliveredHtml = `<strong style="color:${b.deliveredSpend > 0 ? "var(--green)" : "var(--muted)"};">₹${b.deliveredSpend.toLocaleString("en-IN")}</strong>${b.activeSpend > 0 ? `<span class="buyer-submeta">+₹${b.activeSpend.toLocaleString("en-IN")} active</span>` : ""}`;
+          const potentialVal = b.activeSpend + b.bagValue;
+          const valueSub = b.deliveredSpend > 0 && potentialVal > 0
+            ? `Realized ₹${b.deliveredSpend.toLocaleString("en-IN")} · +₹${potentialVal.toLocaleString("en-IN")} pipe`
+            : b.deliveredSpend > 0
+              ? `Lifetime: ₹${b.deliveredSpend.toLocaleString("en-IN")}`
+              : potentialVal > 0
+                ? `Potential: ₹${potentialVal.toLocaleString("en-IN")}`
+                : "₹0 spent yet";
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(b.name)}</strong></td>
+              <td>${escapeHtml(b.email)}</td>
+              <td>${escapeHtml(b.phone)}</td>
+              <td>${escapeHtml(b.pincode || "N/A")}</td>
+              <td><strong>${b.orders}</strong><span class="buyer-submeta">${escapeHtml(orderSub)}</span></td>
+              <td>${bagHtml}</td>
+              <td>${deliveredHtml}</td>
+              <td><span class="value-badge ${b.valueTier.cls}">${escapeHtml(b.valueTier.label)}</span><span class="buyer-submeta">${escapeHtml(valueSub)}</span></td>
+              <td>${escapeHtml(Array.from(b.coupons).join(", ") || "None")}</td>
+            </tr>
+          `;
+        }).join("");
       }
 
       function downloadCsv(filename, headers, rows) {
@@ -1171,8 +1279,16 @@
         if (!buyers.length) return showToast("No verified buyers to export yet.");
         downloadCsv(
           `your_huckleberry_customers_${new Date().toISOString().slice(0, 10)}.csv`,
-          ["Name", "Email", "WhatsApp", "Pincode", "TotalOrders", "TotalSpendINR", "OffersUsed"],
-          buyers.map((b) => [b.name, b.email, b.phone, b.pincode, b.orders, b.spend, Array.from(b.coupons).join("; ")])
+          [
+            "Name", "Email", "WhatsApp", "Pincode", "TotalOrders", "DeliveredOrders",
+            "InBagItems", "InBagValueINR", "DeliveredSpendINR", "ActiveOrderSpendINR",
+            "CustomerValueTier", "OffersUsed"
+          ],
+          buyers.map((b) => [
+            b.name, b.email, b.phone, b.pincode, b.orders, b.deliveredOrders,
+            b.bagItemCount, b.bagValue, b.deliveredSpend, b.activeSpend,
+            b.valueTier.label, Array.from(b.coupons).join("; ")
+          ])
         );
         showToast("Verified Chennai Buyers CSV downloaded!");
       });

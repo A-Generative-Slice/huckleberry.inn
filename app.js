@@ -857,6 +857,7 @@ document.addEventListener("DOMContentLoaded", () => {
       authState.user = user;
       authState.profile = profile;
       syncNavAccountDisplay();
+      if (isCustomerSignedIn() && orderBag.length > 0) queueBagCloudSync(true);
       document.dispatchEvent(new CustomEvent("yh:auth-changed"));
     });
   });
@@ -943,12 +944,34 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   let orderBag = loadBag();
+  let _bagSyncTimer = null;
+  let _lastSyncedBagSig = "";
 
-  function saveBag(shouldBump = false) {
+  function queueBagCloudSync(immediate = false) {
+    if (!isCustomerSignedIn()) return;
+    const bagValue = orderBag.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 1), 0);
+    const bagItemCount = orderBag.reduce((s, i) => s + Math.max(0, parseInt(i.qty || 0, 10) || 0), 0);
+    const sig = `${authState.user.uid}|${bagValue}|${bagItemCount}`;
+    if (sig === _lastSyncedBagSig) return;
+
+    const push = async () => {
+      const cloud = getCloud();
+      if (!cloud || !cloud.syncCustomerBagState || !isCustomerSignedIn()) return;
+      const ok = await cloud.syncCustomerBagState({ bagValue, bagItemCount });
+      if (ok) _lastSyncedBagSig = sig;
+    };
+
+    clearTimeout(_bagSyncTimer);
+    if (immediate) push();
+    else _bagSyncTimer = setTimeout(push, 450);
+  }
+
+  function saveBag(shouldBump = false, syncImmediate = false) {
     try {
       sessionStorage.setItem("yh_order_bag", JSON.stringify(orderBag));
     } catch (_) {}
     renderStickyBagBar(shouldBump);
+    queueBagCloudSync(syncImmediate);
   }
 
   function addToBag(item, triggerBtn) {
@@ -1799,7 +1822,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (draft.isBagMode) {
           orderBag = [];
-          saveBag();
+          saveBag(false, true);
         }
         sessionStorage.removeItem("yh_checkout_draft");
 

@@ -364,6 +364,8 @@ async function registerCustomerAccount({ fullName, email, password, phone, addre
     address: cleanAddr,
     pincode: cleanPin,
     usedCoupons: [],
+    bagValue: 0,
+    bagItemCount: 0,
     emailVerified: true,
     createdAt: now,
     updatedAt: now
@@ -433,6 +435,27 @@ async function updateCustomerProfile({ fullName, phone, address, pincode }) {
     updatedAt: serverTimestamp()
   });
   return getCustomerProfile(uid);
+}
+
+/**
+ * Persists the signed-in customer's live Order Bag subtotal and item count
+ * on `users/{uid}` so Admin Buyers CSV shows current in-bag value.
+ */
+async function syncCustomerBagState({ bagValue, bagItemCount }) {
+  if (!cloudReady || !auth || !db || !auth.currentUser) return false;
+  const safeVal = Math.max(0, Math.min(500000, Math.round(Number(bagValue || 0) * 100) / 100));
+  const safeCount = Math.max(0, Math.min(200, Math.floor(Number(bagItemCount || 0))));
+  try {
+    await updateDoc(doc(db, "users", auth.currentUser.uid), {
+      bagValue: safeVal,
+      bagItemCount: safeCount,
+      updatedAt: serverTimestamp()
+    });
+    return true;
+  } catch (err) {
+    console.warn("[HuckleberryCloud] Bag state sync skipped:", err?.code || err?.message);
+    return false;
+  }
 }
 
 function getCurrentCustomerUser() {
@@ -924,6 +947,7 @@ window.HuckleberryCloud = {
   sendCustomerPasswordRecovery,
   getCustomerProfile,
   updateCustomerProfile,
+  syncCustomerBagState,
   getCurrentCustomerUser,
   onCustomerAuthChange,
   signOutCustomer: signOutAdmin,

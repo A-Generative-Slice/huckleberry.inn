@@ -13,6 +13,24 @@ rules_version = '2';
 // Access: Self `get` only (allows admin UI to verify allowlist status);
 //         all client `list`, `create`, `update`, `delete` are denied.
 //
+// Collection: users (Private Customer Account Profiles — contains PII)
+// Document ID: {uid} (Firebase Auth UID of verified customer)
+// Access: Owner `get`/`create`/`update`; Admin `get`/`list`/`delete`.
+// Fields:
+//   - uid: string (required, immutable, == uid)
+//   - fullName: string (required, 1–120 chars)
+//   - email: string (required, immutable, 5–160 chars, valid email format)
+//   - phone: string (required, 8–24 chars)
+//   - normalizedPhone: string (required, 10–15 digits)
+//   - address: string (required, 3–500 chars)
+//   - pincode: string (required, 6–12 chars)
+//   - usedCoupons: list (required, [] on create; monotonic non-shrinking, max 10 on update)
+//   - emailVerified: bool (required, immutable, must be true on create)
+//   - bagValue: number (optional, live Order Bag subtotal in INR, 0–500000)
+//   - bagItemCount: int (optional, live Order Bag item count, 0–200)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time on create and update)
+//
 // Collection: orders (Private Full Order Records — contains PII)
 // Document ID: {orderId} (Token e.g. "HK-8K4M2P", 5–24 chars matching ^[A-Za-z0-9_-]{5,24}$)
 // Access: Public `create` only; Admin-only `read`, `update`, `delete`.
@@ -455,6 +473,7 @@ service cloud.firestore {
     }
 
     // Validators for Customer Profiles (users/{uid}) and Pre-OTP Email Duplicate Registry
+    // Required core profile fields (excludes optional bag fields for backwards compatibility)
     function customerProfileFields() {
       return [
         'uid', 'fullName', 'email', 'phone', 'normalizedPhone',
@@ -462,9 +481,24 @@ service cloud.firestore {
       ];
     }
 
+    // Allowed profile fields (core required fields + optional live order-bag summary)
+    function customerProfileAllowedFields() {
+      return [
+        'uid', 'fullName', 'email', 'phone', 'normalizedPhone',
+        'address', 'pincode', 'usedCoupons', 'emailVerified',
+        'bagValue', 'bagItemCount', 'createdAt', 'updatedAt'
+      ];
+    }
+
+    // Optional live order-bag summary validator (shared across create & update)
+    function isValidCustomerBagSummary(data) {
+      return (!('bagValue' in data) || isValidNumberRange(data.bagValue, 0, 500000)) &&
+        (!('bagItemCount' in data) || isValidIntRange(data.bagItemCount, 0, 200));
+    }
+
     function isValidCustomerCreate(data, uid) {
       return isOwner(uid) &&
-        hasOnlyAllowedFields(customerProfileFields()) &&
+        hasOnlyAllowedFields(customerProfileAllowedFields()) &&
         hasRequiredFields(customerProfileFields()) &&
         data.uid == uid &&
         isValidString(data.fullName, 1, 120) &&
@@ -476,13 +510,14 @@ service cloud.firestore {
         data.usedCoupons is list &&
         data.usedCoupons.size() == 0 &&
         data.emailVerified == true &&
+        isValidCustomerBagSummary(data) &&
         data.createdAt == request.time &&
         data.updatedAt == request.time;
     }
 
     function isValidCustomerUpdate(data, prevData, uid) {
       return isOwner(uid) &&
-        hasOnlyAllowedFields(customerProfileFields()) &&
+        hasOnlyAllowedFields(customerProfileAllowedFields()) &&
         hasRequiredFields(customerProfileFields()) &&
         areImmutableFieldsUnchanged(['uid', 'email', 'emailVerified', 'createdAt']) &&
         isValidString(data.fullName, 1, 120) &&
@@ -494,6 +529,7 @@ service cloud.firestore {
         data.usedCoupons.size() >= prevData.usedCoupons.size() &&
         data.usedCoupons.size() <= 10 &&
         data.usedCoupons.hasAll(prevData.usedCoupons) &&
+        isValidCustomerBagSummary(data) &&
         data.updatedAt == request.time;
     }
 
