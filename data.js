@@ -1,5 +1,5 @@
 /**
- * Your Huckleberry (@huckleberry.inn) - Catalog & Atelier Data
+ * Your Huckleberry (@huckleberry.inn) - Catalog & Bakery Data
  * Shafee Mohammed Road, Thousand Lights / Nungambakkam, Chennai
  */
 
@@ -39,7 +39,7 @@ const HUCKLEBERRY_DATA = {
   tiers: [
     {
       id: "mini-couture",
-      name: "Mini Couture Box",
+      name: "Mini Cake Box of 4",
       tag: "Gift Set (4 Pcs)",
       servings: "4 Individual Cakes",
       weightKg: "0.6 kg",
@@ -91,7 +91,7 @@ const HUCKLEBERRY_DATA = {
       weightGrams: "2500g",
       basePrice: 3950,
       image: "assets/images/tier-two-tier-milestone.jpg",
-      description: "Vintage Lambeth Victorian ruffles, draped garlands, blush buttercream roses and pearls.",
+      description: "Hand-piped vintage ruffles, draped garlands, blush buttercream roses, and edible pearls.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Soy"],
       storage: "Keep chilled in celebratory case. Bring to room temperature 20 mins prior to presentation.",
@@ -106,7 +106,7 @@ const HUCKLEBERRY_DATA = {
       weightGrams: "4500g",
       basePrice: 6500,
       image: "assets/images/tier-three-tier-grand.jpg",
-      description: "Victorian Lambeth royal icing architecture with intricate baroque lace and 24K edible gold leaf.",
+      description: "Hand-piped royal icing details with fine lace borders and edible gold leaf.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Soy"],
       storage: "Keep chilled in temperature-controlled display. Rest 25 mins prior to cutting.",
@@ -154,7 +154,7 @@ const HUCKLEBERRY_DATA = {
       colorHex: "#EAD69A",
       frostingHex: "#FFF9E6",
       image: "assets/images/flavour-vanilla-chantilly.jpg",
-      badge: "Artisanal"
+      badge: "Chef Pick"
     },
     {
       id: "sicilian-lemon",
@@ -178,11 +178,11 @@ const HUCKLEBERRY_DATA = {
     }
   ],
 
-  // Artisanal Finishes
+  // Cake Finishes
   finishes: [
     {
       id: "vintage-lambeth",
-      name: "Vintage Lambeth (Ruffles & Pearls)",
+      name: "Hand-Piped Vintage (Ruffles & Pearls)",
       desc: "Victorian ruffled garlands, shell borders, and delicate luster pearls",
       priceAdd: 350
     },
@@ -216,12 +216,12 @@ const HUCKLEBERRY_DATA = {
     { zone: "OMR, Velachery & Rest of Chennai", pin: "600096", fee: 300 }
   ],
 
-  // The 8 Signature Creations with haute pâtisserie styling & Theobroma retail specs
+  // The 8 Signature Creations
   showcaseCreations: [
     {
       id: "showcase-moment",
       title: "She’s The Moment",
-      subtitle: "Vintage Lambeth Celebration Tier",
+      subtitle: "Hand-Piped Celebration Tier",
       category: "tiered",
       weight: "2.5 kg (Two-Tier)",
       weightGrams: "2500g",
@@ -231,13 +231,13 @@ const HUCKLEBERRY_DATA = {
       flavor: "Persian Lychee Rose & Raspberry",
       price: "₹3,950",
       image: "assets/images/tier-two-tier-milestone.jpg",
-      quote: "Graceful Victorian garlands, hand-piped pink roses, and soft heirloom pearls.",
+      quote: "Hand-piped garlands, pink buttercream roses, and edible sugar pearls.",
       highlight: "Instagram Showcase"
     },
     {
       id: "showcase-mini-couture",
-      title: "The Mini Couture Collection",
-      subtitle: "Haute Pâtisserie in Miniature",
+      title: "Mini Cake Box of 4",
+      subtitle: "4 Individual Hand-Piped Mini Cakes",
       category: "miniature",
       weight: "Box of 4, 600g",
       weightGrams: "600g",
@@ -253,7 +253,7 @@ const HUCKLEBERRY_DATA = {
     {
       id: "showcase-ballgown",
       title: "The Pink Ruffled Ballgown",
-      subtitle: "Miniature Couture Edition",
+      subtitle: "Mini Cake Edition",
       category: "miniature",
       weight: "Individual Petite (150g)",
       weightGrams: "150g",
@@ -264,7 +264,7 @@ const HUCKLEBERRY_DATA = {
       price: "₹350",
       image: "assets/images/mini-pink-ballgown.jpg",
       quote: "Every swirl, pearl and ribbon is placed with care to turn moments into memories.",
-      highlight: "Mini Couture"
+      highlight: "Mini Cake"
     },
     {
       id: "showcase-love-letter",
@@ -307,7 +307,7 @@ const HUCKLEBERRY_DATA = {
       weightGrams: "500g",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Soy"],
-      storage: "Keep chilled. Rest 15 mins at room temperature for velvety ganache bloom.",
+      storage: "Keep chilled. Rest 15 mins at room temperature for soft ganache texture.",
       flavor: "Belgian Noir Chocolate Fudge",
       price: "₹850",
       image: "assets/images/bento-noir-clean.jpg",
@@ -317,7 +317,7 @@ const HUCKLEBERRY_DATA = {
     {
       id: "showcase-white-candle",
       title: "White Chocolate Candle Bliss",
-      subtitle: "Miniature Couture Edition",
+      subtitle: "Mini Cake Edition",
       category: "miniature",
       weight: "Individual Petite (150g)",
       weightGrams: "150g",
@@ -328,12 +328,12 @@ const HUCKLEBERRY_DATA = {
       price: "₹350",
       image: "assets/images/mini-white-candle.jpg",
       quote: "Sweetly minimal. Perfectly luxurious. Made to melt hearts.",
-      highlight: "Mini Couture"
+      highlight: "Mini Cake"
     },
     {
       id: "showcase-floral-rosette",
       title: "Floral & Feminine Rosette",
-      subtitle: "Miniature Couture Edition",
+      subtitle: "Mini Cake Edition",
       category: "miniature",
       weight: "Individual Petite (150g)",
       weightGrams: "150g",
@@ -344,7 +344,7 @@ const HUCKLEBERRY_DATA = {
       price: "₹350",
       image: "assets/images/mini-floral-rosette.jpg",
       quote: "A bloom of buttercream beauty in every little bite.",
-      highlight: "Mini Couture"
+      highlight: "Mini Cake"
     }
   ],
 
@@ -362,7 +362,7 @@ const HUCKLEBERRY_DATA = {
       discountedPrice: "₹216",
       image: "assets/images/item-ferrero-rocher.jpg",
       quote: "Layered gianduja hazelnut mousse, crispy praline wafer, and whole Ferrero Rocher.",
-      desc: "Decadent square-cut hazelnut pastry layered with 70% Callebaut dark ganache, crunchy wafer feuilletine, and roasted hazelnuts, crowned with an artisan Ferrero Rocher truffle orb.",
+      desc: "Square-cut hazelnut pastry layered with 70% Callebaut dark ganache, crunchy wafer feuilletine, and roasted hazelnuts, topped with a whole Ferrero Rocher.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Soy", "Tree Nuts (Hazelnut)"],
       storage: "Keep refrigerated at 4°C to 8°C. Best enjoyed within 48 hours.",
@@ -379,7 +379,7 @@ const HUCKLEBERRY_DATA = {
       price: "₹220",
       discountedPrice: "₹198",
       image: "assets/images/item-cheesecake.jpg",
-      quote: "Caramelized golden top, dense velvety custard center, and buttery graham crust.",
+      quote: "Caramelized golden top, dense smooth custard center, and buttery graham crust.",
       desc: "Pure eggless New York style baked cheesecake crafted with rich Philadelphia cream cheese, Madagascar vanilla bean, and a slow-baked caramelized top.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)"],
@@ -398,7 +398,7 @@ const HUCKLEBERRY_DATA = {
       discountedPrice: "₹180",
       image: "assets/images/item-raspberry-cake.jpg",
       quote: "Vibrant ruby raspberry coulis, light almond sponge, and fresh wild berries.",
-      desc: "Artisan layered gateau featuring light vanilla almond genois sponge, tangy wild raspberry compote, whipped mascarpone cream, and fresh whole raspberries.",
+      desc: "Layered eggless cake featuring light vanilla almond genois sponge, tangy wild raspberry compote, whipped mascarpone cream, and fresh whole raspberries.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Tree Nuts (Almond)"],
       storage: "Keep refrigerated. Best enjoyed chilled.",
@@ -415,7 +415,7 @@ const HUCKLEBERRY_DATA = {
       price: "₹200",
       discountedPrice: "₹180",
       image: "assets/images/item-crunch-tub.jpg",
-      quote: "Layers of velvety chocolate mousse, butter biscuit crunch, and praline pearls.",
+      quote: "Layers of smooth chocolate mousse, butter biscuit crunch, and praline pearls.",
       desc: "Crystal dessert tub loaded with alternating layers of whipped Belgian chocolate mousse, toasted sablé crumble, salted caramel drizzle, and golden crunchy pearls.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Soy"],
@@ -559,7 +559,7 @@ const HUCKLEBERRY_DATA = {
       price: "₹65",
       discountedPrice: "₹58",
       image: "assets/images/item-cupcake.jpg",
-      quote: "Velvety cocoa sponge crowned with a sky-high swirl of chocolate fudge buttercream.",
+      quote: "Soft cocoa sponge crowned with a sky-high swirl of chocolate fudge buttercream.",
       desc: "Classic dark cocoa cupcake in fluted paper casing, piped with an indulgent tower of whipped chocolate buttercream and delicate chocolate vermicelli.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Soy"],
@@ -577,7 +577,7 @@ const HUCKLEBERRY_DATA = {
       price: "₹99",
       discountedPrice: "₹89",
       image: "assets/images/item-nutella-cookie.jpg",
-      quote: "Chunky Levain-style artisan cookie with roasted hazelnuts and molten Nutella core.",
+      quote: "Chunky Levain-style cookie with roasted hazelnuts and molten Nutella core.",
       desc: "Thick, chewy, golden-brown cookie loaded with chocolate chips and roasted hazelnuts, baked with a gooey heart of pure Nutella that oozes when broken open.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Tree Nuts (Hazelnut)", "Soy"],
@@ -614,7 +614,7 @@ const HUCKLEBERRY_DATA = {
       discountedPrice: "₹45",
       image: "assets/images/item-cake-pops-vanilla.jpg",
       quote: "Festive duo of pink and white glazed vanilla cake pops tied with satin ribbon.",
-      desc: "Two artisanal spherical vanilla sponge cake pops coated in glossy pastel raspberry and white chocolate candy shells with sprinkles, hand-tied with a lovely satin ribbon.",
+      desc: "Two eggless vanilla sponge cake pops coated in glossy pastel raspberry and white chocolate candy shells with sprinkles, hand-tied with a lovely satin ribbon.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)"],
       storage: "Keep chilled in cool dry place.",
@@ -645,12 +645,12 @@ const HUCKLEBERRY_DATA = {
       title: "Corporate Executive Celebration Hamper",
       subtitle: "Grand Office & Client Festive Box",
       category: "festive",
-      weight: "Curated 6-Item Luxury Box",
+      weight: "6-Item Festive Gift Box",
       price: "₹1,450",
       basePrice: 1450,
       image: "assets/images/tier-mini-couture.jpg",
       quote: "The definitive corporate holiday gifting hamper designed for Chennai's premier teams.",
-      desc: "Includes 1 Rich Plum Cake (350g), 2 Fudgy Belgian Chocolate Brownies, 4 Savory Herb Puff Crisps, 1 Artisanal Spiced Hot Chocolate Jar, and custom corporate greeting cards.",
+      desc: "Includes 1 Rich Plum Cake (350g), 2 Fudgy Belgian Chocolate Brownies, 4 Savory Herb Puff Crisps, 1 Spiced Hot Chocolate Jar, and custom corporate greeting cards.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Tree Nuts"],
       moq: "Minimum 10 Boxes for Corporate Discount",
@@ -658,15 +658,15 @@ const HUCKLEBERRY_DATA = {
     },
     {
       id: "hamper-mini-couture-trunk",
-      title: "Miniature Couture Luxe Gifting Set",
+      title: "Mini Cake Gift Trunk (4-Piece Set)",
       subtitle: "Four Individual Designer Cakes",
       category: "festive",
       weight: "Box of 4, 600g",
       price: "₹1,200",
       basePrice: 1200,
       image: "assets/images/mini-couture-collection.jpg",
-      quote: "Bespoke miniature haute pâtisserie presented in crystal display cases.",
-      desc: "Four miniature couture cakes (Pink Ballgown, Ivory Candle Bliss, Rose Rosette, and Noir Star Petite) presented in clear individual display capsules with satin ribbon bows.",
+      quote: "Four hand-piped mini cakes packed in clear individual keepsake cases.",
+      desc: "Four hand-piped mini cakes (Pink Ballgown, Ivory Candle Bliss, Rose Rosette, and Noir Star Petite) presented in clear individual display capsules with satin ribbon bows.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)"],
       moq: "1 Box (Retail) / 5 Boxes (Corporate)",
@@ -681,7 +681,7 @@ const HUCKLEBERRY_DATA = {
       price: "₹2,200",
       basePrice: 2200,
       image: "assets/images/atelier-kitchen-craft.jpg",
-      quote: "Flaky artisanal puffs and tea cake slices for office year-end parties.",
+      quote: "Flaky eggless puffs and tea cake slices for office year-end parties.",
       desc: "Generous party sharing box containing 15 flaky herb & paneer savory puffs, 10 Belgian brownie squares, and 10 sliced lemon tea cake bites. Zero mess, ready to serve.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)"],
@@ -694,11 +694,11 @@ const HUCKLEBERRY_DATA = {
   faqs: [
     {
       question: "Are all creations at Your Huckleberry 100% vegetarian / eggless?",
-      answer: "Yes, absolutely. Every creation at Your Huckleberry is handcrafted with a 100% pure eggless vegetarian recipe. We use premium French dairy, high-fat cultured butter, and Belgian couverture chocolate to ensure our sponge retains supreme moisture, velvety crumb, and rich mouthfeel without ever using egg."
+      answer: "Yes, absolutely. Every creation at Your Huckleberry is handcrafted with a 100% pure eggless vegetarian recipe. We use premium French dairy, high-fat cultured butter, and Belgian couverture chocolate to ensure our sponge retains supreme moisture, smooth crumb, and rich mouthfeel without ever using egg."
     },
     {
       question: "How far in advance should I place my cake order?",
-      answer: "For our Mini Couture boxes and signature slices, same-day and next-day pickup or dispatch are often available based on daily kitchen batches. For custom celebration tiers (Single Tier Classic and Two-Tier Grand Milestone), we recommend locking your slot 24 to 48 hours in advance to allow our pastry chefs ample time for delicate Lambeth piping and stabilization."
+      answer: "For our Mini Cake boxes and daily slices, same-day and next-day pickup or delivery are often available based on daily kitchen batches. For custom celebration tiers (Single Tier Classic and Two-Tier Grand Milestone), we recommend booking 24 to 48 hours ahead for fresh hand-piped detailing and chilled setting."
     },
     {
       question: "How should I store and serve my cake in Chennai's climate?",
@@ -706,7 +706,7 @@ const HUCKLEBERRY_DATA = {
     },
     {
       question: "What delivery options and service areas are available across Chennai?",
-      answer: "We offer direct temperature-controlled doorstep dispatches across Nungambakkam, Thousand Lights, Alwarpet, T. Nagar, Gopalapuram, Kilpauk, Anna Nagar, Adyar, Besant Nagar, ECR, and OMR. You are also welcome to schedule complimentary direct pickup at our Shafee Mohammed Road atelier."
+      answer: "We offer direct temperature-controlled doorstep dispatches across Nungambakkam, Thousand Lights, Alwarpet, T. Nagar, Gopalapuram, Kilpauk, Anna Nagar, Adyar, Besant Nagar, ECR, and OMR. You are also welcome to schedule complimentary direct pickup at our Shafee Mohammed Road kitchen."
     },
     {
       question: "How does Direct UPI payment work for menu orders vs custom wedding cakes?",
@@ -722,16 +722,16 @@ const HUCKLEBERRY_DATA = {
   pipelineStages: [
     {
       step: "01",
-      name: "Bespoke Consultation & Architecture Curation",
+      name: "10-Minute Call with Chef Ridha",
       tagline: "Portion Precision & Sketches",
-      desc: "Select scale from Mini Couture Quad (600g) to Three-Tier Grand Cake (4.5kg). Sketch review and Pantone tint matching.",
-      detail: "Eliminates portion ambiguity. Every scale is calibrated for intimate celebrations or 45-guest royal gatherings.",
+      desc: "Choose your cake size from a Mini Cake Box of 4 (600g) to a Three-Tier Wedding Cake (4.5 kg) and share up to 3 inspiration photos.",
+      detail: "Eliminates portion ambiguity. Every cake size is matched to your guest count, from intimate dinners to 45-guest weddings.",
       image: "assets/images/pipeline-step1-consult.jpg",
       icon: "01"
     },
     {
       step: "02",
-      name: "Flavour & Pure Veg Eggless Haute Baking",
+      name: "Pure Veg Eggless Scratch Baking",
       tagline: "Ingredient Provenance",
       desc: "100% Eggless Genois sponge crafted with Belgian Callebaut, Madagascar vanilla beans, and French cultured butter.",
       detail: "Clean-label ingredients. Strictly zero gelatine, zero egg wash, and zero artificial stabilizers.",
@@ -740,9 +740,9 @@ const HUCKLEBERRY_DATA = {
     },
     {
       step: "03",
-      name: "Atelier Lambeth Hand-Piping & Pearls",
-      tagline: "Artisanal Haute Pâtisserie",
-      desc: "Intricate Victorian Lambeth swags, heirloom luster pearls, and hand-piped plaque calligraphy.",
+      name: "Hand-Piped Finishing & Edible Pearls",
+      tagline: "100% Pure Veg Eggless",
+      desc: "Hand-piped buttercream swags, edible luster pearls, and hand-piped plaque calligraphy.",
       detail: "Unrushed piping precision executed by specialized pastry chefs in our Nungambakkam kitchen.",
       image: "assets/images/atelier-kitchen-craft.jpg",
       icon: "03"
@@ -760,7 +760,7 @@ const HUCKLEBERRY_DATA = {
       step: "05",
       name: "Cold-Chain Dispatch & Thermal Transit",
       tagline: "Zero-Melt Delivery",
-      desc: "Specialized temperature-controlled delivery across Chennai or complimentary atelier pickup.",
+      desc: "Specialized temperature-controlled delivery across Chennai or free pickup at our Nungambakkam kitchen.",
       detail: "Delivered in reinforced display cases with satin silk ribbons, ready to centerpiece your event.",
       image: "assets/images/tier-mini-couture.jpg",
       icon: "05"
@@ -799,7 +799,7 @@ const HUCKLEBERRY_DATA = {
     { id: "sig-london-caramel", category: "signatures", name: "London Caramel Cake", pricePerKg: 2090, desc: "A caramel-forward Huckleberry signature with a rounded, buttery finish.", image: "assets/images/menu/london-caramel-cake.jpg" },
     { id: "sig-mango-white-choc", category: "signatures", name: "Mango White Chocolate", pricePerKg: 2090, desc: "Sunny mango meets the mellow sweetness of white chocolate.", image: "assets/images/menu/mango-white-chocolate.jpg" },
     { id: "sig-nutella-noir", category: "signatures", name: "Nutella Noir Indulgence", pricePerKg: 2090, desc: "Chocolate and hazelnut come together in a rich, Nutella-forward cake.", image: "assets/images/menu/nutella-noir-indulgence.jpg" },
-    { id: "sig-velvet-choc-truffle", category: "signatures", name: "Velvet Chocolate Truffle", pricePerKg: 2090, desc: "A chocolate truffle cake with a deep cocoa flavour and a velvety finish.", image: "assets/images/menu/velvet-chocolate-truffle.jpg" },
+    { id: "sig-velvet-choc-truffle", category: "signatures", name: "Velvet Chocolate Truffle", pricePerKg: 2090, desc: "A chocolate truffle cake with a deep cocoa flavour and a smooth finish.", image: "assets/images/menu/velvet-chocolate-truffle.jpg" },
     { id: "sig-lotus-vanilla-biscoff", category: "signatures", name: "Lotus Vanilla Biscoff Dream", pricePerKg: 2090, desc: "Soft vanilla balanced by the spiced caramel notes of Lotus Biscoff.", image: "assets/images/menu/lotus-vanilla-biscoff-dream.jpg" },
     { id: "sig-lemon-blueberry-white-choc", category: "signatures", name: "Lemon Blueberry White Chocolate", pricePerKg: 2090, desc: "Tangy lemon and blueberry mellowed by creamy white chocolate.", image: "assets/images/menu/lemon-blueberry-white-chocolate.jpg" },
 
@@ -807,7 +807,7 @@ const HUCKLEBERRY_DATA = {
     { id: "sig-hazelnut-praline-crunch", category: "specialities", name: "Hazelnut Praline Crunch", pricePerKg: 2290, desc: "Toasted hazelnut flavour with a crisp praline bite.", image: "assets/images/menu/hazelnut-praline-crunch.jpg" },
     { id: "sig-belgian-choc-caramel-royale", category: "specialities", name: "Belgian Chocolate Caramel Royale", pricePerKg: 2390, desc: "Rich Belgian chocolate with a buttery caramel finish.", image: "assets/images/menu/belgian-chocolate-caramel-royale.jpg" },
     { id: "sig-pure-belgian-choc", category: "specialities", name: "Pure Belgian Chocolate", pricePerKg: 2390, desc: "A cocoa-forward cake centred on the flavour of Belgian chocolate.", image: "assets/images/menu/pure-belgian-chocolate.jpg" },
-    { id: "sig-french-opera-cake", category: "specialities", name: "French Opera Cake", pricePerKg: 2390, desc: "A French patisserie classic with thin chocolate and coffee layers.", image: "assets/images/menu/french-opera-cake.jpg" },
+    { id: "sig-french-opera-cake", category: "specialities", name: "French Opera Cake", pricePerKg: 2390, desc: "A classic layered cake with thin chocolate and coffee layers.", image: "assets/images/menu/french-opera-cake.jpg" },
     { id: "sig-rose-pistachio-bloom", category: "specialities", name: "Rose & Pistachio Bloom", pricePerKg: 2390, desc: "Fragrant rose and the earthy, nutty flavour of pistachio.", image: "assets/images/menu/rose-pistachio-bloom.jpg" },
     { id: "sig-strawberry-choc-affair", category: "specialities", name: "Strawberry Chocolate Affair", pricePerKg: 2390, desc: "Bright strawberry and deep chocolate in a fruit-and-cocoa pairing.", image: "assets/images/menu/strawberry-chocolate-affair.jpg" },
     { id: "sig-white-choc-matcha", category: "specialities", name: "White Chocolate Matcha Serenity", pricePerKg: 2390, desc: "Earthy green matcha softened by the sweetness of white chocolate.", image: "assets/images/menu/white-chocolate-matcha-serenity.jpg" },
@@ -822,7 +822,7 @@ const HUCKLEBERRY_DATA = {
     { id: "sig-raspberry-white-choc-romance", category: "reserve", name: "Raspberry White Chocolate Romance", pricePerKg: 2290, desc: "Tangy raspberry paired with creamy white chocolate.", image: "assets/images/menu/raspberry-white-chocolate-romance.jpg" },
     { id: "sig-lotus-biscoff-indulgence", category: "reserve", name: "Lotus Biscoff Indulgence", pricePerKg: 2290, desc: "A Biscoff-forward cake with the spiced caramel flavour of Lotus biscuits.", image: "assets/images/menu/lotus-biscoff-indulgence.jpg" },
     { id: "sig-fresh-strawberry-shortcake", category: "reserve", name: "Fresh Strawberry Shortcake", pricePerKg: 2290, desc: "Fresh strawberries and soft cream in a light shortcake.", image: "assets/images/menu/fresh-strawberry-shortcake.jpg" },
-    { id: "sig-ferrero-rocher-luxe", category: "reserve", name: "Ferrero Rocher Luxe", pricePerKg: 2390, desc: "A Ferrero Rocher-inspired pairing of chocolate, hazelnut and crunch.", image: "assets/images/menu/ferrero-rocher-luxe.jpg" },
+    { id: "sig-ferrero-rocher-luxe", category: "reserve", name: "Ferrero Rocher", pricePerKg: 2390, desc: "A Ferrero Rocher-inspired pairing of chocolate, hazelnut and crunch.", image: "assets/images/menu/ferrero-rocher-luxe.jpg" },
     { id: "sig-cloud-cake-duo", category: "reserve", name: "Cloud Cake (Strawberry or Chocolate)", pricePerKg: 2390, desc: "An airy cake with a soft cream finish, available in strawberry or chocolate.", image: "assets/images/menu/cloud-cake-strawberry-chocolate.jpg" }
   ],
 

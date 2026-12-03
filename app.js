@@ -347,7 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
     compute({ items = [], orderType = "everyday", deliveryFee = 0, couponCode = "", isLoggedIn = false, usedCoupons = [] }) {
       const isFlash = orderType === "flash";
       const safeItems = (Array.isArray(items) ? items : []).map((it) => ({
-        title: it.title || it.name || "Atelier Treat",
+        title: it.title || it.name || "Bakery Treat",
         price: Math.max(0, Number(it.price || 0)),
         qty: Math.max(1, Number(it.qty || 1)),
         image: resolveProductImage(it.title || it.name, it.image),
@@ -1225,7 +1225,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const draft = {
       isBagMode: Boolean(config.isBagMode),
       orderType: config.orderType || "everyday",
-      title: config.title || "Atelier Treat",
+      title: config.title || "Bakery Treat",
       subtitle: config.subtitle || "100% Pure Veg Eggless · Nungambakkam Kitchen",
       price: Number(config.price || 0),
       qty: Number(config.qty || 1),
@@ -1251,7 +1251,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const promo = window.HUCKLEBERRY_CONFIG?.promo || {};
     launchFullPageCheckout({
       orderType: "trial",
-      title: promo.trialItemName || "Artisan Mini Taster Cupcake / Brownie Bite",
+      title: promo.trialItemName || "Eggless Mini Taster Cupcake / Brownie Bite",
       subtitle: "Verified first-time buyer treat · ₹39 credit applied via TASTE39",
       price: 78, // ₹78 - ₹39 credit (TASTE39) = ₹39 net item rate
       image: "assets/images/item-cupcake.jpg",
@@ -1364,10 +1364,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${canOrderNow ? "LIVE NOW · 7:00 TO 7:30 PM FRESH BAKES" : "TONIGHT'S FRESH BAKES · 7:00 TO 7:30 PM IST"}
               </div>
               <h2 style="font-family:var(--font-editorial); font-size:1.38rem; color:var(--color-plum-royal); margin:0 0 4px;">
-                ${canOrderNow ? "Fresh Closing-Hour Surplus Treats Ready Now" : "Preview Tonight's Surplus & Leftover Cake Rescue"}
+                Tonight's fresh bakes, 7:00–7:30 PM. Limited boxes, delivered 8–9 PM.
               </h2>
               <p style="font-size:0.86rem; color:var(--color-text-muted); margin:0; line-height:1.5;">
-                Sold at near-cost price between <strong>7:00 PM and 7:30 PM IST</strong> for 8:00–9:00 PM Chennai delivery. Mandatory delivery fee applies · Verified accounts can claim <strong>FIRSTTRY</strong> once.
+                Fresh evening boxes at near-cost between <strong>7:00 PM and 7:30 PM IST</strong> for 8–9 PM Chennai delivery. Delivery fee applies · Verified accounts can claim <strong>FIRSTTRY</strong> once.
               </p>
             </div>
             <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
@@ -1410,6 +1410,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const cdEl = document.getElementById("flash-live-countdown");
       if (cdEl) cdEl.textContent = clock.label;
+      const heroClock = document.getElementById("yh-hero-surplus-clock");
+      if (heroClock) heroClock.textContent = clock.label;
+      const heroStatus = document.getElementById("yh-hero-surplus-status");
+      if (heroStatus) heroStatus.textContent = clock.isWindowOpen ? "Live Now until 7:30 PM IST" : "Opens Daily 7:00 PM IST";
     }, 1000);
     waitForCloud((cloud) => {
       if (cloud) {
@@ -1588,8 +1592,8 @@ document.addEventListener("DOMContentLoaded", () => {
           ? "All 38 Signature Cakes"
           : catObj.heading;
       const headingSub = q
-        ? `Tap any cake for its portrait, tasting note, weight options & instant booking.`
-        : `Tap a cake for its photo, weight selector and description. Prices per kg · Customisation charged separately`;
+        ? `Tap any cake for its photo, weight options, and tasting note.`
+        : `38 cakes, priced per kg. Every one is eggless. Pick a flavour, choose your weight, and we'll bake it fresh.`;
 
       sigMenuMount.innerHTML = `
         <div class="yh-sig-menu-shell">
@@ -1795,10 +1799,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const imgSrc = cardImg?.querySelector("img")?.getAttribute("src") || cardImg?.dataset.img || "";
     const footer = card.querySelector(".couture-card-footer");
     const actionLink = footer?.querySelector("a.btn, a[href]");
-    const atelierLink = footer?.querySelector("a[href*='atelier.html']");
+    const customLink = footer?.querySelector("a[href*='atelier.html'], a[href*='custom-cakes.html']");
 
     if ((category === "everyday" || category === "festive" || category === "tarts" || category === "miniature" || category === "bento") && footer) {
-      const title = card.dataset.title || cardImg?.dataset.title || card.querySelector(".couture-card-title")?.textContent?.trim() || "Atelier Treat";
+      const title = card.dataset.title || cardImg?.dataset.title || card.querySelector(".couture-card-title")?.textContent?.trim() || "Bakery Treat";
       const rawPrice = (cardImg?.dataset.price || card.querySelector(".couture-price")?.textContent || "0").replace(/[^\d]/g, "");
       const priceNum = Number(rawPrice) || 0;
       const weight = cardImg?.dataset.weight || "";
@@ -1907,12 +1911,12 @@ document.addEventListener("DOMContentLoaded", () => {
           cardImg.addEventListener("click", launchSingleCheckout);
         }
       }
-    } else if (atelierLink) {
-      atelierLink.innerHTML = `Book Chef Call ${hbIcon("arrowRight")}`;
-      atelierLink.href = "atelier.html";
+    } else if (customLink) {
+      customLink.innerHTML = `Book Chef Call ${hbIcon("arrowRight")}`;
+      customLink.href = "custom-cakes.html";
       if (cardImg) {
         cardImg.style.cursor = "pointer";
-        cardImg.addEventListener("click", () => { window.location.href = "atelier.html"; });
+        cardImg.addEventListener("click", () => { window.location.href = "custom-cakes.html"; });
       }
     }
   });
@@ -2492,7 +2496,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ==========================================================================
-  // 8. Real Custom & Wedding Cake Voice Consultation Form (atelier.html)
+  // 8. Real Custom & Wedding Cake Voice Consultation Form (custom-cakes.html)
   // ==========================================================================
   const consultForm = document.getElementById("form-consultation-quick");
   if (consultForm) {
@@ -2700,6 +2704,21 @@ document.addEventListener("DOMContentLoaded", () => {
       waitForCloud(() => runTokenLookup(preToken));
     }
   }
+
+  document.querySelectorAll(".yh-ledger-row[data-img]").forEach((row) => {
+    const activate = () => {
+      document.querySelectorAll(".yh-ledger-row[data-img]").forEach((r) => r.classList.remove("is-active"));
+      row.classList.add("is-active");
+      const img = document.getElementById("yh-tasting-img");
+      const ttl = document.getElementById("yh-tasting-title");
+      const desc = document.getElementById("yh-tasting-desc");
+      if (img && row.dataset.img) { img.src = row.dataset.img; img.alt = row.dataset.title || ""; }
+      if (ttl && row.dataset.title) ttl.textContent = row.dataset.title;
+      if (desc && row.dataset.desc) desc.textContent = row.dataset.desc;
+    };
+    row.addEventListener("click", activate);
+    row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+  });
 
   document.querySelectorAll("[data-copy]").forEach((btn) => {
     btn.addEventListener("click", () => {
