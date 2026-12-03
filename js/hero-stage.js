@@ -159,10 +159,10 @@
     stage.dataset.act = p < 0.56 ? "cream" : "plum";
     if (barEl) barEl.style.transform = `scaleX(${Math.max(0.015, p).toFixed(4)})`;
 
-    // Beat 0: Compact opening card clears quickly on first scroll so full-screen animation shines (0.00 -> 0.09 mobile, 0.14 desktop)
+    // Beat 0: Compact opening card lifts gently up & out on first scroll (never pushes down into bottom controls!)
     const compact = window.innerWidth < 768;
     const introA = 1 - smoothstep(0.015, compact ? 0.09 : 0.14, p);
-    applyKinetic(introEl, introA, 14 * (1 - introA), 1, true);
+    applyKinetic(introEl, introA, -10 * (1 - introA), 1, true);
 
     // Beat 1: Brand Reveal "Your Huckleberry" floats cleanly in the top cream sky (0.24 -> 0.44)
     const titleA = ramp(p, 0.23, 0.29, 0.40, 0.45);
