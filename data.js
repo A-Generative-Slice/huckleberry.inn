@@ -21,7 +21,7 @@ const HUCKLEBERRY_DATA = {
     whatsappNumber: "918511839668",
     secondaryPhone: "+91 7338777927",
     secondaryAddress: "13/5 Gulam Abbas Ali Khan 4th Street, Thousand Lights, Chennai",
-    flyerPromo: "GET 10% OFF ON ALL ORDERS • Sweet Moments For A Sweeter You",
+    flyerPromo: "GET 10% OFF ON ALL ORDERS · Sweet Moments For A Sweeter You",
     websiteUrl: "https://yourhuckleberry.in",
     websiteDisplay: "yourhuckleberry.in",
     specialOffer: "Buy 3 mini cakes and receive a complimentary signature mini. 10% OFF on all everyday desserts.",
@@ -239,7 +239,7 @@ const HUCKLEBERRY_DATA = {
       title: "The Mini Couture Collection",
       subtitle: "Haute Pâtisserie in Miniature",
       category: "miniature",
-      weight: "Box of 4 • 600g",
+      weight: "Box of 4, 600g",
       weightGrams: "600g",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Soy"],
@@ -348,7 +348,7 @@ const HUCKLEBERRY_DATA = {
     }
   ],
 
-  // 15 Gourmet Everyday Desserts (From Official Menu Flyer • 10% Off)
+  // 15 Everyday Desserts (Official Menu, 10% Off)
   everydayDesserts: [
     {
       id: "dessert-ferrero-rocher",
@@ -661,7 +661,7 @@ const HUCKLEBERRY_DATA = {
       title: "Miniature Couture Luxe Gifting Set",
       subtitle: "Four Individual Designer Cakes",
       category: "festive",
-      weight: "Box of 4 • 600g",
+      weight: "Box of 4, 600g",
       price: "₹1,200",
       basePrice: 1200,
       image: "assets/images/mini-couture-collection.jpg",

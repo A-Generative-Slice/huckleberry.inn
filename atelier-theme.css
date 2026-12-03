@@ -2358,6 +2358,36 @@ dialog.yh-cake-detail-dialog::backdrop {
 }
 
 /* ==========================================================================
+   Minimal Inline SVG Icon Utility
+   ========================================================================== */
+.hb-icon {
+  width: 1.05em;
+  height: 1.05em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+
+.nav-item-icon .hb-icon {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+
+.nav-item-arrow .hb-icon,
+.yh-bent-arrow .hb-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+
+.empty-state-icon .hb-icon {
+  width: 36px;
+  height: 36px;
+  color: var(--yh-muted);
+}
+
+/* ==========================================================================
    Accessibility: Reduced Motion
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
