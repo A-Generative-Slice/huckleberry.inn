@@ -2222,7 +2222,7 @@ h1, h2, h3, h4 {
 /* ==========================================================================
    Responsive Breakpoints (Mobile & Tablet)
    ========================================================================== */
-@media (max-width: 900px) {
+@media (max-width: 767px) {
   .nav-menu, .btn-nav-cta {
     display: none;
   }
@@ -2256,9 +2256,9 @@ h1, h2, h3, h4 {
     transform: translateY(-6px) rotate(-45deg);
     background: var(--color-gold-deep);
   }
+}
 
-  /* Mobile navigation handled by unified luxury navigation block */
-
+@media (max-width: 900px) {
   /* Hero */
   .hero-wrapper {
     padding: 40px clamp(16px, 4.5vw, 24px) 50px;

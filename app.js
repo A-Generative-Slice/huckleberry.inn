@@ -446,9 +446,21 @@ document.addEventListener("DOMContentLoaded", () => {
       if (e.key === "Escape" && mobileNavDrawer.classList.contains("open")) closeMobileNav();
     });
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 1180 && mobileNavDrawer.classList.contains("open")) closeMobileNav();
+      if (window.innerWidth >= 768 && mobileNavDrawer.classList.contains("open")) closeMobileNav();
     });
   }
+
+  // Close desktop "More" nav dropdown on outside click or Escape
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll(".hb-nav-more[open]").forEach((det) => {
+      if (!det.contains(e.target)) det.removeAttribute("open");
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".hb-nav-more[open]").forEach((det) => det.removeAttribute("open"));
+    }
+  });
 
   // ==========================================================================
   // Customer Account Gate, Email OTP, Pre-OTP Duplicate Check & Profile
@@ -1199,7 +1211,23 @@ document.addEventListener("DOMContentLoaded", () => {
     return bar;
   }
 
+  function syncHeaderBagCount() {
+    const totalItems = orderBag.reduce((s, i) => s + i.qty, 0);
+    document.querySelectorAll(".hb-nav-bag-count").forEach((el) => {
+      el.textContent = String(totalItems);
+    });
+  }
+
+  const navBagBtn = document.getElementById("btn-nav-bag");
+  if (navBagBtn) {
+    navBagBtn.addEventListener("click", () => {
+      if (orderBag.length > 0) openBagCheckout();
+      else window.location.href = "collection.html";
+    });
+  }
+
   function renderStickyBagBar(shouldBump = false) {
+    syncHeaderBagCount();
     const bar = ensureStickyBagBar();
     if (!bar) return;
     const totalItems = orderBag.reduce((s, i) => s + i.qty, 0);
