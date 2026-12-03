@@ -14,10 +14,10 @@
   const steps = Array.from(stage.querySelectorAll("[data-hs-step]"));
   const jumpBtns = Array.from(stage.querySelectorAll("[data-hs-jump]"));
 
-  const TOTAL = 192;
+  const TOTAL = 240;
   const isMobile = () => window.innerWidth < 768 || Boolean(navigator.connection && navigator.connection.saveData);
   const frameDir = isMobile() ? "assets/hero-stage/m" : "assets/hero-stage/d";
-  const frameUrl = (n) => `${frameDir}/f${String(n).padStart(3, "0")}.webp`;
+  const frameUrl = (n) => `${frameDir}/f${String(n).padStart(3, "0")}.webp?v=2.2`;
 
   const frames = new Array(TOTAL);
   const state = new Uint8Array(TOTAL); // 0=idle, 1=loading, 2=ready, 3=err
@@ -26,6 +26,7 @@
 
   let curP = 0;
   let targetP = 0;
+  let vel = 0;
   let rafId = 0;
   let lastTs = 0;
   let drawnFloat = -99;
@@ -107,24 +108,25 @@
     if (a < 0) return;
     const b = state[idxB] === 2 ? idxB : a;
 
+    // Portrait mobile smoothly pans with the levitating tart (frames 122 -> 166) so it stays dead-center!
     const isPortrait = (canvasW / canvasH) < 1.15;
-    const fx = (i) => (isPortrait ? (i >= 64 ? 0.67 : 0.5) : 0.5);
-    const fy = (i) => (isPortrait ? (i >= 64 ? 0.36 : 0.48) : 0.5);
+    const pan = smoothstep(122, 166, floatIdx);
+    const focalX = isPortrait ? (0.5 + 0.18 * pan) : 0.5;
+    const focalY = isPortrait ? (0.48 - 0.12 * pan) : 0.5;
 
-    // Subtle continuous kinetic breath per act (1.000 -> 1.028) for fluid cinema feel
-    const actFrac = (floatIdx % 64) / 64;
-    const zoom = 1 + 0.028 * Math.sin(actFrac * Math.PI);
+    // Subtle continuous kinetic camera breath across the single-take shot (1.000 -> 1.024)
+    const zoom = 1 + 0.024 * Math.sin(clamp01(floatIdx / (TOTAL - 1)) * Math.PI);
 
     ctx.globalAlpha = 1;
-    ctx.fillStyle = a >= 64 ? "#601F35" : "#F7EFDA";
+    ctx.fillStyle = pan > 0.5 ? "#5E1D30" : "#FBF3E1";
     ctx.fillRect(0, 0, canvasW, canvasH);
-    drawSingle(frames[a], fx(a), fy(a), zoom);
+    drawSingle(frames[a], focalX, focalY, zoom);
 
-    // Sub-frame optical crossfade for liquid 60fps/120fps motion between adjacent frames
+    // Sub-frame optical crossfade for silk-smooth 60Hz/120Hz continuous motion
     if (b !== a && frac > 0.008) {
       const blendAlpha = frac * frac * (3 - 2 * frac);
       ctx.globalAlpha = blendAlpha;
-      drawSingle(frames[b], fx(b), fy(b), zoom);
+      drawSingle(frames[b], focalX, focalY, zoom);
       ctx.globalAlpha = 1;
     }
 
@@ -153,61 +155,59 @@
 
   const updateBeats = (p) => {
     const floatIdx = clamp01(p) * (TOTAL - 1);
-    if (Math.abs(floatIdx - drawnFloat) > 0.004) drawFrame(floatIdx);
+    if (Math.abs(floatIdx - drawnFloat) > 0.003) drawFrame(floatIdx);
 
-    stage.dataset.act = p < 0.333 ? "cream" : "plum";
+    stage.dataset.act = p < 0.58 ? "cream" : "plum";
     if (barEl) barEl.style.transform = `scaleX(${Math.max(0.015, p).toFixed(4)})`;
 
-    // Beat 0: Opening H1 glides smoothly upward as lid opens (0.00 -> 0.13)
-    const introA = 1 - smoothstep(0.025, 0.13, p);
-    applyKinetic(introEl, introA, -26 * (1 - introA), 1, true);
+    // Beat 0: Opening H1 lifts smoothly away as the box lid rises (0.00 -> 0.13)
+    const introA = 1 - smoothstep(0.02, 0.13, p);
+    applyKinetic(introEl, introA, -28 * (1 - introA), 1, true);
 
-    // Beat 1: Giant "Your Huckleberry" floats up & subtly breathes over open box (0.14 -> 0.345)
-    const titleA = ramp(p, 0.14, 0.215, 0.295, 0.34);
-    const titleRise = (1 - smoothstep(0.14, 0.32, p)) * 22;
-    const titleScale = 0.96 + 0.06 * smoothstep(0.14, 0.32, p);
+    // Beat 1: Giant "Your Huckleberry" floats in the cream sky during chocolate rain (0.17 -> 0.46)
+    const titleA = ramp(p, 0.17, 0.25, 0.41, 0.465);
+    const titleRise = (1 - smoothstep(0.17, 0.40, p)) * 24;
+    const titleScale = 0.96 + 0.06 * smoothstep(0.17, 0.40, p);
     applyKinetic(titleEl, titleA, titleRise, titleScale, false);
 
-    // Beat 2-3: 3-step plum craft rail smoothly glides in & tracks exact video action (0.34 -> 0.84)
-    const railA = ramp(p, 0.338, 0.385, 0.795, 0.84);
-    const railY = (1 - smoothstep(0.338, 0.39, p)) * 20 - smoothstep(0.795, 0.84, p) * 18;
+    // Beat 2 (0.47 -> 0.59): Uninterrupted levitation sweep from cream box into deep plum cyclorama!
+    // Beat 3 (0.59 -> 0.83): 3-step craft highlights on left half beside floating Belgian ingredients
+    const railA = ramp(p, 0.59, 0.64, 0.79, 0.835);
+    const railY = (1 - smoothstep(0.59, 0.64, p)) * 20 - smoothstep(0.79, 0.835, p) * 18;
     applyKinetic(railEl, railA, railY, 1, false);
     if (railA > 0.01) {
-      const activeStep = p < 0.455 ? 0 : (p < 0.665 ? 1 : 2);
+      const activeStep = p < 0.675 ? 0 : (p < 0.75 ? 1 : 2);
       steps.forEach((el, i) => {
         el.classList.toggle("is-current", i === activeStep);
         el.classList.toggle("is-done", i < activeStep);
       });
     }
 
-    // Beat 4: Finale Caramel Chocolate Tart Order Card glides into focus (0.825 -> 1.00)
-    const buyA = smoothstep(0.825, 0.885, p);
+    // Beat 4 (0.82 -> 1.00): Direct Tart Buy Card glides into left half beside zero-gravity ingredients
+    const buyA = smoothstep(0.82, 0.88, p);
     applyKinetic(buyEl, buyA, 24 * (1 - buyA), 0.985 + 0.015 * buyA, true);
 
-    // Chapter jump indicator
-    const jumpIdx = p < 0.333 ? 0 : (p < 0.665 ? 1 : (p < 0.83 ? 2 : 3));
+    // Sync 4 chapter jump buttons (Unwrap | Levitate | Ingredients | Order Tart)
+    const jumpIdx = p < 0.47 ? 0 : (p < 0.61 ? 1 : (p < 0.825 ? 2 : 3));
     jumpBtns.forEach((b, i) => b.classList.toggle("is-active", i === jumpIdx));
   };
 
-  // Dynamic GPU-predecoded streaming loader (prioritizes current scroll position + sequential lookahead)
+  // GPU-predecoded streaming loader with dynamic lookahead priority
   let activeLoads = 0;
-  const MAX_CONCURRENT = 10;
-  let priorityCenter = 0;
+  const MAX_CONCURRENT = 12;
   const order = [];
 
   const rebuildOrder = (center) => {
-    priorityCenter = Math.max(0, Math.min(TOTAL - 1, center));
+    const c = Math.max(0, Math.min(TOTAL - 1, center));
     order.length = 0;
-    // Immediate forward lookahead (28 frames ahead) + short rewind (6 frames behind)
-    for (let d = 0; d <= 28; d++) {
-      const idx = priorityCenter + d;
+    for (let d = 0; d <= 36; d++) {
+      const idx = c + d;
       if (idx < TOTAL && state[idx] === 0) order.push(idx);
     }
-    for (let d = 1; d <= 6; d++) {
-      const idx = priorityCenter - d;
+    for (let d = 1; d <= 8; d++) {
+      const idx = c - d;
       if (idx >= 0 && state[idx] === 0) order.push(idx);
     }
-    // Fill every remaining frame smoothly across entire sequence
     for (let i = 0; i < TOTAL; i++) {
       if (state[i] === 0 && !order.includes(i)) order.push(i);
     }
@@ -253,23 +253,27 @@
     }
   };
 
-  // Frame-rate independent spring-kinetic physics loop (60Hz / 90Hz / 120Hz identical fluid glide)
+  // Analytical 2nd-order critically damped spring (zero overshoot, zero initial snap, identical 60Hz/120Hz)
   const tick = (now) => {
     rafId = 0;
     const dt = lastTs ? Math.min(0.05, Math.max(0.004, (now - lastTs) / 1000)) : 0.016;
     lastTs = now;
 
-    const diff = targetP - curP;
-    if (Math.abs(diff) < 0.00012) {
+    const x = curP - targetP;
+    if (Math.abs(x) < 0.0001 && Math.abs(vel) < 0.0004) {
       curP = targetP;
+      vel = 0;
       lastTs = 0;
       updateBeats(curP);
       return;
     }
 
-    // Responsive kinetic damping: hugs touch scrolling on mobile (k=14), silky glide on desktop wheel (k=8.5)
-    const ease = 1 - Math.exp(-(isMobile() ? 14 : 8.5) * dt);
-    curP += diff * ease;
+    const omega = isMobile() ? 16 : 9.5;
+    const b = vel + omega * x;
+    const e = Math.exp(-omega * dt);
+    curP = targetP + (x + b * dt) * e;
+    vel = (vel - b * omega * dt) * e;
+
     updateBeats(curP);
     rafId = requestAnimationFrame(tick);
   };
@@ -278,7 +282,7 @@
   const onScroll = () => {
     if (reducedMotion) return;
     targetP = computeScrollProgress();
-    const bucket = Math.floor(targetP * 16);
+    const bucket = Math.floor(targetP * 20);
     if (bucket !== lastPrioritizedBucket) {
       lastPrioritizedBucket = bucket;
       rebuildOrder(Math.round(targetP * (TOTAL - 1)));
@@ -298,6 +302,7 @@
       pumpLoader();
       if (reducedMotion) {
         curP = targetP = p;
+        vel = 0;
         updateBeats(p);
         return;
       }
@@ -378,10 +383,10 @@
 
   if (reducedMotion) {
     stage.classList.add("hero-stage--reduced");
-    [54, 70, 120, 191].forEach((idx) => order.push(idx));
+    [82, 134, 178, 238].forEach((idx) => order.push(idx));
     pumpLoader();
-    curP = targetP = 0.28;
-    updateBeats(0.28);
+    curP = targetP = 0.34;
+    updateBeats(0.34);
   } else {
     targetP = curP = computeScrollProgress();
     updateBeats(curP);
