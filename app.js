@@ -1128,7 +1128,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================================================
   const flashMount = document.getElementById("zero-waste-saver-mount");
   if (flashMount) {
-    let latestFlash = { configured: false, active: false, items: [] };
+    let latestFlash = { configured: false, active: false, bannerImage: "", items: [] };
+    let lastWindowOpen = null;
 
     function getIstClockState() {
       const now = new Date();
@@ -1160,7 +1161,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const allItems = latestFlash.items || [];
       const hasAnyItems = allItems.length > 0;
       const clock = getIstClockState();
+      lastWindowOpen = clock.isWindowOpen;
       const canOrderNow = Boolean(clock.isWindowOpen && latestFlash.active && hasAnyItems);
+      const bannerImgHtml = latestFlash.bannerImage
+        ? `<div style="margin-top:14px; overflow:hidden; border:1px solid var(--color-border-gold); border-radius:12px;">
+             <img src="${escapeHtml(latestFlash.bannerImage)}" alt="Your Huckleberry 7 PM Evening Saver Showcase" style="width:100%; max-height:240px; object-fit:cover; display:block;" />
+           </div>`
+        : "";
 
       const cardsHtml = hasAnyItems
         ? `
@@ -1174,7 +1181,7 @@ document.addEventListener("DOMContentLoaded", () => {
               return `
                 <article class="${soldOut ? "flash-card-soldout" : ""}" style="background:#FFFFFF; border:1px solid var(--color-border-gold); border-radius:14px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
                   <div style="display:flex; gap:12px; align-items:center;">
-                    <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name)}" style="width:60px; height:60px; object-fit:cover; border-radius:10px; border:1px solid var(--color-border-gold); flex-shrink:0;" />
+                    <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name)}" style="width:72px; height:72px; object-fit:cover; border-radius:10px; border:1px solid var(--color-border-gold); flex-shrink:0;" />
                     <div>
                       <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
                         <span style="font-size:0.7rem; font-weight:700; color:${soldOut ? "#574E5A" : "var(--color-veg-green)"}; background:${soldOut ? "#EFECE8" : "var(--color-veg-bg)"}; padding:2px 7px; border-radius:10px;">
@@ -1218,6 +1225,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <span id="flash-live-countdown" style="font-size:0.84rem; font-weight:800; color:${canOrderNow ? "var(--color-terracotta-dark)" : "var(--color-plum-royal)"}; background:#FFF; border:1.5px solid var(--color-terracotta-border); padding:8px 14px; border-radius:10px; white-space:nowrap;">${escapeHtml(clock.label)}</span>
             </div>
           </div>
+          ${bannerImgHtml}
           ${cardsHtml}
         </div>`;
     }
@@ -1245,7 +1253,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     renderFlashMount();
-    setInterval(renderFlashMount, 1000);
+    setInterval(() => {
+      const clock = getIstClockState();
+      if (clock.isWindowOpen !== lastWindowOpen) {
+        renderFlashMount();
+        return;
+      }
+      const cdEl = document.getElementById("flash-live-countdown");
+      if (cdEl) cdEl.textContent = clock.label;
+    }, 1000);
     waitForCloud((cloud) => {
       if (cloud) {
         cloud.subscribeFlashSale((s) => { latestFlash = s; renderFlashMount(); });

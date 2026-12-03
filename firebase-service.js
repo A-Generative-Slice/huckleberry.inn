@@ -165,8 +165,8 @@ function compressImageToDataUrl(file, maxDim = 960, quality = 0.72, maxChars = 3
           dataUrl = canvas.toDataURL("image/jpeg", q);
         }
 
-        if (dataUrl.length > 440000) {
-          // Final resize fallback for extraordinarily tall screenshots
+        if (dataUrl.length > maxChars) {
+          // Final resize fallback so complex images never exceed Firestore rule limits
           const scale = 0.65;
           canvas.width = Math.round(width * scale);
           canvas.height = Math.round(height * scale);
@@ -501,7 +501,7 @@ async function submitOrder({ order, proofDataUrl }) {
         name: String(it.name || it.title || "Atelier Creation").slice(0, 140),
         qty: Math.max(1, Number(it.qty || 1)),
         price: Math.max(0, Number(it.price || 0)),
-        image: String(it.image || "").slice(0, 300)
+        image: String(it.image || "").startsWith("data:") ? "" : String(it.image || "").slice(0, 300)
       }))
     : [{ name: String(order.itemSummary || "Atelier Creation").slice(0, 140), qty: 1, price: Number(order.total || 0), image: "" }];
 
@@ -684,7 +684,7 @@ function subscribeFlashSale(callback) {
     return () => {};
   }
 
-  let currentConfig = { active: false, note: "", windowStart: "19:00", windowEnd: "19:30", deliveryWindow: "8:00 PM – 9:00 PM (Central Chennai)" };
+  let currentConfig = { active: false, note: "", bannerImage: "", windowStart: "19:00", windowEnd: "19:30", deliveryWindow: "8:00 PM – 9:00 PM (Central Chennai)" };
   let currentItems = [];
 
   const emit = () => {
@@ -692,6 +692,7 @@ function subscribeFlashSale(callback) {
       configured: true,
       active: Boolean(currentConfig.active),
       note: currentConfig.note || "",
+      bannerImage: currentConfig.bannerImage || "",
       windowStart: currentConfig.windowStart || "19:00",
       windowEnd: currentConfig.windowEnd || "19:30",
       deliveryWindow: currentConfig.deliveryWindow || "8:00 PM – 9:00 PM (Central Chennai)",
@@ -872,6 +873,13 @@ async function updateConsultationStatus(consultationId, status) {
   });
 }
 
+function sanitizeFlashImage(image) {
+  const raw = String(image || "").trim();
+  if (!raw) return "";
+  if (raw.startsWith("data:image/")) return raw.slice(0, 350000);
+  return raw.slice(0, 300);
+}
+
 async function setFlashConfig(active, note = "") {
   if (!cloudReady || !db) throw new Error("Firebase not configured.");
   await setDoc(
@@ -882,6 +890,22 @@ async function setFlashConfig(active, note = "") {
       windowEnd: "19:30",
       deliveryWindow: "8:00 PM – 9:00 PM (Central Chennai)",
       note: String(note || "").trim().slice(0, 300),
+      updatedAt: serverTimestamp()
+    },
+    { merge: true }
+  );
+}
+
+async function setFlashBannerImage(bannerImage = "", fallbackActive = false) {
+  if (!cloudReady || !db) throw new Error("Firebase not configured.");
+  const ref = doc(db, "flash_config", "evening_saver");
+  const snap = await getDoc(ref);
+  const currentActive = snap.exists() ? Boolean(snap.data().active) : Boolean(fallbackActive);
+  await setDoc(
+    ref,
+    {
+      active: currentActive,
+      bannerImage: sanitizeFlashImage(bannerImage),
       updatedAt: serverTimestamp()
     },
     { merge: true }
@@ -899,7 +923,7 @@ async function addFlashItem({ name, originalPrice, flashPrice, qtyRemaining, ima
     flashPrice: flash,
     qtyRemaining: qty,
     active: qty > 0,
-    image: String(image || "").trim().slice(0, 300),
+    image: sanitizeFlashImage(image),
     updatedAt: serverTimestamp()
   });
 }
@@ -972,6 +996,7 @@ window.HuckleberryCloud = {
   subscribeConsultations,
   updateConsultationStatus,
   setFlashConfig,
+  setFlashBannerImage,
   addFlashItem,
   updateFlashItemQty,
   removeFlashItem,

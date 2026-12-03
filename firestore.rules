@@ -126,6 +126,7 @@ rules_version = '2';
 //   - windowEnd: string (optional, 0–10 chars)
 //   - deliveryWindow: string (optional, 0–60 chars)
 //   - note: string (optional, 0–300 chars)
+//   - bannerImage: string (optional, empty, <=350 KB raster data URL, https:// URL, or assets/ path)
 //   - updatedAt: timestamp (required)
 //
 // Collection: flash_items (7:00–7:30 PM Zero-Waste Surplus Pastries — Public Catalog)
@@ -137,7 +138,7 @@ rules_version = '2';
 //   - flashPrice: number (required, 1–500000)
 //   - qtyRemaining: int (required, 0–500)
 //   - active: bool (required)
-//   - image: string (optional, 0–300 chars, empty or https:// or assets/ path)
+//   - image: string (optional, empty, <=350 KB raster data URL, https:// URL, or assets/ path)
 //   - createdAt: timestamp (optional, immutable once set)
 //   - updatedAt: timestamp (required)
 //
@@ -283,17 +284,19 @@ service cloud.firestore {
         (photos.size() < 3 || isValidReferencePhoto(photos[2]));
     }
 
-    // Validate flash item image URL/path (empty string, https://, or relative assets/ path)
+    // Validate flash image URL/path or compressed raster Data URL
+    // (empty string, <= 350 KB jpeg/jpg/png/webp data URL, https:// URL, or local assets/ path)
     function isValidFlashImage(val) {
-      return val is string &&
-        val.size() <= 300 &&
-        (
-          val.size() == 0 ||
+      return val is string && (
+        val.size() == 0 ||
+        isValidImageDataUrl(val, 350000) ||
+        (val.size() <= 300 && (
           (val.size() >= 8 && val[0:8] == 'https://') ||
           (val.size() >= 7 && val[0:7] == 'assets/') ||
           (val.size() >= 8 && val[0:8] == '/assets/') ||
           (val.size() >= 9 && val[0:9] == './assets/')
-        );
+        ))
+      );
     }
 
     // ===============================================================
@@ -597,7 +600,7 @@ service cloud.firestore {
 
     // Validator for flash_config/{configId} (used on both Admin create & update)
     function isValidFlashConfig(data) {
-      let allowed = ['active', 'windowStart', 'windowEnd', 'deliveryWindow', 'note', 'updatedAt'];
+      let allowed = ['active', 'windowStart', 'windowEnd', 'deliveryWindow', 'note', 'bannerImage', 'updatedAt'];
       return hasOnlyAllowedFields(allowed) &&
         hasRequiredFields(['active', 'updatedAt']) &&
         data.active is bool &&
@@ -605,6 +608,7 @@ service cloud.firestore {
         isValidOptionalString(data, 'windowEnd', 0, 10) &&
         isValidOptionalString(data, 'deliveryWindow', 0, 60) &&
         isValidOptionalString(data, 'note', 0, 300) &&
+        (!('bannerImage' in data) || isValidFlashImage(data.bannerImage)) &&
         data.updatedAt is timestamp;
     }
 

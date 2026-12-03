@@ -529,11 +529,34 @@
             </div>
           </div>
 
+          <div style="background:#FFFFFF; border:1px solid var(--terracotta-border); border-radius:12px; padding:12px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <div>
+                <strong style="font-size:0.86rem; color:var(--plum);">Custom Banner Showcase Photo (Optional)</strong>
+                <span style="display:block; font-size:0.75rem; color:var(--muted);">Displayed across the 7 PM Evening Saver waiting/live banner on your storefront.</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-plum btn-sm" id="btn-save-flash-banner" style="display:none;">Save Banner Photo</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-clear-flash-banner" style="display:none;">Remove Photo</button>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <input type="file" id="flash-banner-photo" accept="image/*" class="form-input" style="flex:1 1 220px; min-width:0; padding:7px;" />
+              <img id="flash-banner-preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Banner Showcase Preview" style="display:none; width:96px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+            </div>
+          </div>
+
           <form id="form-add-flash-item" class="flash-form-row">
             <input type="text" id="flash-item-name" name="itemName" class="form-input" placeholder="Surplus Item (e.g. Baked Cheesecake)" required />
             <input type="number" id="flash-item-original" name="originalPrice" class="form-input" placeholder="Regular Price ₹" min="1" required />
             <input type="number" id="flash-item-price" name="flashPrice" class="form-input" placeholder="Saver Price ₹" min="1" required />
             <input type="number" id="flash-item-qty" name="qty" class="form-input" placeholder="Qty Left" min="1" max="500" required />
+            <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:8px; background:#FFF; border:1px solid #D6CCC2; border-radius:10px; padding:6px 10px;">
+              <label for="flash-item-photo" style="font-size:0.78rem; font-weight:700; color:var(--plum); white-space:nowrap;">Item Photo:</label>
+              <input type="file" id="flash-item-photo" accept="image/*" aria-label="Surplus item custom photo" style="flex:1; min-width:0; font-size:0.78rem;" />
+              <img id="flash-item-photo-preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Item Preview" style="display:none; width:36px; height:36px; object-fit:cover; border-radius:6px; border:1px solid var(--border); flex-shrink:0;" />
+              <button type="button" id="btn-clear-flash-item-photo" aria-label="Clear item photo" style="display:none; background:none; border:none; color:var(--red); font-weight:700; cursor:pointer; font-size:1.1rem; padding:0 4px;">&times;</button>
+            </div>
             <button type="submit" class="btn btn-terracotta" id="btn-add-flash-item">+ Add Surplus</button>
           </form>
         </div>
@@ -638,7 +661,7 @@
   <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
 
   <script src="firebase-config.js?v=5.4.1"></script>
-  <script type="module" src="firebase-service.js?v=10.3.0"></script>
+  <script type="module" src="firebase-service.js?v=10.4.0"></script>
   <script>
     (function () {
       let allOrders = [];
@@ -833,6 +856,7 @@
           label.textContent = flashState.active ? "Window LIVE ON SITE" : "Window OFF";
           label.style.color = flashState.active ? "var(--green)" : "var(--terracotta)";
         }
+        if (typeof renderFlashBannerControls === "function") renderFlashBannerControls();
         if (!tbody) return;
         const items = flashState.items || [];
         if (!items.length) {
@@ -841,7 +865,12 @@
         }
         tbody.innerHTML = items.map((item) => `
           <tr>
-            <td><strong>${escapeHtml(item.name)}</strong></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid var(--border); flex-shrink:0;" />` : ""}
+                <strong>${escapeHtml(item.name)}</strong>
+              </div>
+            </td>
             <td><strong>${Number(item.qtyRemaining || 0)}</strong> left</td>
             <td><span style="text-decoration:line-through; color:var(--muted);">₹${Number(item.originalPrice || 0)}</span></td>
             <td><strong style="color:var(--terracotta);">₹${Number(item.flashPrice || 0)}</strong></td>
@@ -1200,7 +1229,96 @@
       document.getElementById("btn-close-proof-modal")?.addEventListener("click", closeProofModal);
       document.getElementById("btn-proof-close-footer")?.addEventListener("click", closeProofModal);
 
-      // Flash Controls
+      // Flash Controls (Toggle + Custom Banner Photo + Surplus Items with Photo)
+      let pendingFlashBannerImage = null;
+      let pendingFlashItemImage = "";
+
+      function renderFlashBannerControls() {
+        const prev = document.getElementById("flash-banner-preview");
+        const saveBtn = document.getElementById("btn-save-flash-banner");
+        const clearBtn = document.getElementById("btn-clear-flash-banner");
+        const shownSrc = pendingFlashBannerImage !== null ? pendingFlashBannerImage : (flashState.bannerImage || "");
+        if (prev) {
+          if (shownSrc) {
+            prev.src = shownSrc;
+            prev.style.display = "block";
+          } else {
+            prev.style.display = "none";
+          }
+        }
+        if (saveBtn) saveBtn.style.display = pendingFlashBannerImage ? "inline-flex" : "none";
+        if (clearBtn) clearBtn.style.display = shownSrc ? "inline-flex" : "none";
+      }
+
+      function clearPendingFlashItemPhoto() {
+        pendingFlashItemImage = "";
+        const inp = document.getElementById("flash-item-photo");
+        const prev = document.getElementById("flash-item-photo-preview");
+        const clr = document.getElementById("btn-clear-flash-item-photo");
+        if (inp) inp.value = "";
+        if (prev) prev.style.display = "none";
+        if (clr) clr.style.display = "none";
+      }
+
+      document.getElementById("flash-banner-photo")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await window.HuckleberryCloud.compressImageToDataUrl(file, 960, 0.72, 240000);
+          pendingFlashBannerImage = dataUrl;
+          renderFlashBannerControls();
+          showToast("Banner photo ready — tap Save Banner Photo.");
+        } catch (err) {
+          showToast(`Banner image error: ${err.message}`);
+        }
+      });
+
+      document.getElementById("btn-save-flash-banner")?.addEventListener("click", async () => {
+        if (!pendingFlashBannerImage) return;
+        try {
+          await window.HuckleberryCloud.setFlashBannerImage(pendingFlashBannerImage, flashState.active);
+          pendingFlashBannerImage = null;
+          const inp = document.getElementById("flash-banner-photo");
+          if (inp) inp.value = "";
+          showToast("Custom banner showcase photo published live!");
+        } catch (err) {
+          showToast(`Banner save failed: ${err.message}`);
+        }
+      });
+
+      document.getElementById("btn-clear-flash-banner")?.addEventListener("click", async () => {
+        try {
+          pendingFlashBannerImage = null;
+          const inp = document.getElementById("flash-banner-photo");
+          if (inp) inp.value = "";
+          if (flashState.bannerImage) {
+            await window.HuckleberryCloud.setFlashBannerImage("", flashState.active);
+          }
+          renderFlashBannerControls();
+          showToast("Banner showcase photo removed.");
+        } catch (err) {
+          showToast(`Error removing banner photo: ${err.message}`);
+        }
+      });
+
+      document.getElementById("flash-item-photo")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          pendingFlashItemImage = await window.HuckleberryCloud.compressImageToDataUrl(file, 720, 0.72, 200000);
+          const prev = document.getElementById("flash-item-photo-preview");
+          const clr = document.getElementById("btn-clear-flash-item-photo");
+          if (prev) { prev.src = pendingFlashItemImage; prev.style.display = "block"; }
+          if (clr) clr.style.display = "inline-block";
+          showToast("Item photo ready!");
+        } catch (err) {
+          clearPendingFlashItemPhoto();
+          showToast(`Photo error: ${err.message}`);
+        }
+      });
+
+      document.getElementById("btn-clear-flash-item-photo")?.addEventListener("click", clearPendingFlashItemPhoto);
+
       document.getElementById("toggle-flash-active")?.addEventListener("change", async (e) => {
         try {
           await window.HuckleberryCloud.setFlashConfig(e.target.checked);
@@ -1218,9 +1336,11 @@
             name: document.getElementById("flash-item-name").value.trim(),
             originalPrice: document.getElementById("flash-item-original").value,
             flashPrice: document.getElementById("flash-item-price").value,
-            qtyRemaining: document.getElementById("flash-item-qty").value
+            qtyRemaining: document.getElementById("flash-item-qty").value,
+            image: pendingFlashItemImage
           });
           e.target.reset();
+          clearPendingFlashItemPhoto();
           showToast("Surplus item listed in Evening Zero-Waste Saver!");
         } catch (err) {
           showToast(`Failed to add item: ${err.message}`);
