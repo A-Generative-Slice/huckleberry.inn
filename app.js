@@ -394,9 +394,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (mobileNavBackdrop) { mobileNavBackdrop.classList.remove("open"); mobileNavBackdrop.setAttribute("aria-hidden", "true"); }
     document.body.classList.remove("nav-open");
     document.body.style.overflow = "";
-    if (window.__yhLenis && typeof window.__yhLenis.start === "function") {
-      window.__yhLenis.start();
-    }
   }
 
   function openMobileNav() {
@@ -404,9 +401,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (mobileNavToggle) { mobileNavToggle.classList.add("open"); mobileNavToggle.setAttribute("aria-expanded", "true"); }
     if (mobileNavBackdrop) { mobileNavBackdrop.classList.add("open"); mobileNavBackdrop.setAttribute("aria-hidden", "false"); }
     document.body.classList.add("nav-open");
-    if (window.__yhLenis && typeof window.__yhLenis.stop === "function") {
-      window.__yhLenis.stop();
-    }
   }
 
   if (mobileNavToggle && mobileNavDrawer) {
@@ -514,7 +508,6 @@ document.addEventListener("DOMContentLoaded", () => {
     dlg = document.createElement("dialog");
     dlg.id = "yh-account-dialog";
     dlg.className = "order-dialog";
-    dlg.setAttribute("data-lenis-prevent", "");
     dlg.style.maxWidth = "480px";
     dlg.style.width = "94%";
     dlg.innerHTML = `
@@ -522,7 +515,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="modal-dialog-title"><span id="acc-modal-title">Your Huckleberry Account</span></div>
         <button id="acc-btn-close" type="button" class="modal-close-button" aria-label="Close">&times;</button>
       </div>
-      <div class="modal-inner-content" id="acc-body" data-lenis-prevent>
+      <div class="modal-inner-content" id="acc-body">
         <div id="acc-gate-banner" style="display:none; background:var(--color-terracotta-soft); border:1px solid var(--color-terracotta-border); color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:12px;"></div>
 
         <!-- Auth View (Create Account / Sign In) -->
@@ -653,9 +646,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(dlg);
 
     dlg.addEventListener("close", () => {
-      if (window.__yhLenis && typeof window.__yhLenis.start === "function") {
-        window.__yhLenis.start();
-      }
     });
 
     let activeChallenge = "";
@@ -978,9 +968,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function openAccountModal(gateReason = "") {
     const dlg = ensureAccountModal();
     dlg._renderState(gateReason);
-    if (window.__yhLenis && typeof window.__yhLenis.stop === "function") {
-      window.__yhLenis.stop();
-    }
     if (!dlg.open) dlg.showModal();
   }
 
@@ -1460,7 +1447,6 @@ document.addEventListener("DOMContentLoaded", () => {
       dlg = document.createElement("dialog");
       dlg.id = "yh-cake-detail-dialog";
       dlg.className = "yh-cake-detail-dialog";
-      dlg.setAttribute("data-lenis-prevent", "");
       dlg.innerHTML = `
         <div class="yh-cake-modal-top">
           <div>
@@ -1469,7 +1455,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <button type="button" id="yh-cake-dlg-close" aria-label="Close cake details" style="background:none; border:none; color:#FFF8ED; font-size:1.65rem; line-height:1; cursor:pointer;">&times;</button>
         </div>
-        <div class="yh-cake-modal-body" data-lenis-prevent>
+        <div class="yh-cake-modal-body">
           <div class="yh-cake-modal-img-wrap">
             <img id="yh-cake-dlg-img" src="" alt="" />
           </div>
@@ -1494,7 +1480,6 @@ document.addEventListener("DOMContentLoaded", () => {
       dlg.querySelector("#yh-cake-dlg-close").addEventListener("click", () => dlg.close());
       dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
       dlg.addEventListener("close", () => {
-        if (window.__yhLenis && typeof window.__yhLenis.start === "function") window.__yhLenis.start();
       });
       return dlg;
     }
@@ -1559,7 +1544,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       };
 
-      if (window.__yhLenis && typeof window.__yhLenis.stop === "function") window.__yhLenis.stop();
       if (!dlg.open) dlg.showModal();
     }
 
@@ -2690,6 +2674,16 @@ document.addEventListener("DOMContentLoaded", () => {
       waitForCloud(() => runTokenLookup(preToken));
     }
   }
+
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const value = btn.getAttribute("data-copy");
+      if (!value || !navigator.clipboard) return;
+      navigator.clipboard.writeText(value).then(() => {
+        showToast(`Copied: ${value}`);
+      }).catch(() => {});
+    });
+  });
 
   renderStickyBagBar();
 });

@@ -182,7 +182,7 @@ The repository contains **73 curated visual assets** totaling **~22.4 MB**, cate
 | **HTML5** | [`policies.html`](policies.html) | Booking, Direct UPI, Refund & Privacy Policy |
 | **HTML5** | [`admin.html`](admin.html) | Secured Kitchen Operations Command Center (Orders, 7 PM Surplus, Calls, Buyers CSV) |
 | **CSS3** | [`style.css`](style.css) + [`atelier-theme.css`](atelier-theme.css) | Official Huckleberry 3-PDF Design System, Breakpoints & Tactile Micro-Interactions |
-| **JavaScript** | [`app.js`](app.js), [`data.js`](data.js), [`firebase-service.js`](firebase-service.js), [`hero-asmr-scroll.js`](hero-asmr-scroll.js), [`motion.js`](motion.js) | Storefront State, PricingEngine, Verified OTP Auth, Cloud Sync & WebGL2 Hero |
+| **JavaScript** | [`app.js`](app.js), [`data.js`](data.js), [`firebase-service.js`](firebase-service.js) | Storefront State, PricingEngine, Verified OTP Auth & Cloud Sync |
 | **Worker** | [`worker/email-relay.js`](worker/email-relay.js) | Hardened Cloudflare Worker Resend Relay (RS256 Firebase JWT, Admin Check, 6-Digit OTP) |
 | **Security** | [`firestore.rules`](firestore.rules) | Strict Zero-Warning Firestore RBAC, Pricing & Atomic Coupon Rules |
 

@@ -102,23 +102,6 @@ html {
   scrollbar-gutter: stable;
 }
 
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: clip;
-}
-
 body {
   background: var(--yh-canvas) !important;
   color: var(--yh-ink) !important;
@@ -127,19 +110,6 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-size-adjust: 100%;
-}
-
-.yh-scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 1.5px;
-  width: 100%;
-  background: var(--yh-ink);
-  transform-origin: 0% 50%;
-  transform: scaleX(0);
-  z-index: 1200;
-  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -194,14 +164,6 @@ body {
   object-fit: contain;
   mix-blend-mode: multiply;
   flex-shrink: 0;
-}
-
-.yh-preloader-arch-mark {
-  height: 92px;
-  width: auto;
-  display: block;
-  object-fit: contain;
-  mix-blend-mode: multiply;
 }
 
 .yh-monogram-box {
@@ -604,183 +566,7 @@ body {
 }
 
 /* ==========================================================================
-   MAINFRAME SCRUB HERO (Pinned 100vh inside 210vh Scroll Track)
-   Photo scales smoothly into a framed gallery print on #F5EFE5 parchment
-   while the left & right editorial wordmarks part horizontally across edges.
-   ========================================================================== */
-.yh-scrub-hero-track {
-  position: relative;
-  height: 205vh;
-  background: var(--yh-canvas);
-}
-
-.yh-scrub-hero-sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  width: 100%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--yh-canvas);
-}
-
-.yh-scrub-frame {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  will-change: transform;
-  transform-origin: center center;
-  background: #1a1215;
-}
-
-.yh-scrub-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.yh-scrub-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(22, 14, 18, 0.34) 0%,
-    rgba(22, 14, 18, 0.14) 45%,
-    rgba(22, 14, 18, 0.42) 100%
-  );
-  pointer-events: none;
-}
-
-.yh-scrub-corner-meta {
-  position: absolute;
-  top: 24px;
-  left: 32px;
-  right: 32px;
-  z-index: 4;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(245, 239, 229, 0.88);
-  pointer-events: none;
-}
-
-.yh-scrub-titles {
-  position: relative;
-  z-index: 5;
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  padding: 0 24px;
-  text-align: center;
-}
-
-.yh-scrub-kicker {
-  font-family: var(--font-sans);
-  font-size: 0.74rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(245, 239, 229, 0.9);
-  margin-bottom: 14px;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
-}
-
-.yh-scrub-wordmark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.5rem, 6.4vw, 5.8rem);
-  line-height: 0.98;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #f5efe5;
-  text-shadow: 0 4px 26px rgba(15, 8, 12, 0.55);
-}
-
-.yh-wing-left,
-.yh-wing-right {
-  display: block;
-  will-change: transform;
-}
-
-.yh-wing-right {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  text-transform: none;
-  font-size: clamp(2.3rem, 5.6vw, 5.1rem);
-  letter-spacing: 0.02em;
-  color: #efe3cf;
-}
-
-.yh-scrub-footer-cue {
-  position: absolute;
-  bottom: 28px;
-  left: 32px;
-  right: 32px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(245, 239, 229, 0.88);
-  pointer-events: none;
-}
-
-.yh-scrub-settled-caption {
-  position: absolute;
-  bottom: 24px;
-  left: 32px;
-  right: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  opacity: 0;
-  z-index: 6;
-  border-top: 1px solid var(--yh-rule);
-  padding-top: 12px;
-  font-size: 0.82rem;
-  color: var(--yh-muted);
-}
-
-@media (max-width: 768px) {
-  .yh-scrub-hero-track {
-    height: auto;
-  }
-  .yh-scrub-hero-sticky {
-    position: relative;
-    height: 76vh;
-    min-height: 480px;
-  }
-  .yh-scrub-corner-meta,
-  .yh-scrub-footer-cue {
-    left: 16px;
-    right: 16px;
-    font-size: 0.64rem;
-  }
-  .yh-scrub-settled-caption {
-    display: none;
-  }
-}
-
-/* ==========================================================================
-   Editorial Sections, Asymmetric Bio & Open-Top Hairline Concierge Box
+   Section Layout & Hairline Contact Box
    ========================================================================== */
 .yh-container {
   max-width: 1340px;
@@ -929,90 +715,8 @@ body {
   margin-bottom: 20px;
 }
 
-.yh-drag-viewport {
-  position: relative;
-  overflow: hidden;
-  cursor: grab;
-  user-select: none;
-  touch-action: pan-y;
-}
-
-.yh-drag-viewport.is-dragging {
-  cursor: grabbing;
-}
-
-.yh-drag-track {
-  display: flex;
-  align-items: stretch;
-  gap: 16px;
-  width: max-content;
-  will-change: transform;
-}
-
-.yh-strip-frame {
-  flex: 0 0 auto;
-  height: 310px;
-  overflow: hidden;
-  background: #e2dacd;
-  border: 1px solid var(--yh-rule);
-  position: relative;
-}
-
-.yh-strip-frame--wide {
-  width: 390px;
-}
-
-.yh-strip-frame--square {
-  width: 300px;
-}
-
-.yh-strip-frame--tall {
-  width: 240px;
-}
-
-.yh-strip-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  display: block;
-  transition: transform 0.65s var(--yh-ease-editorial);
-}
-
-.yh-strip-frame:hover img {
-  transform: scale(1.04);
-}
-
-.yh-strip-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 10px 12px;
-  background: linear-gradient(to top, rgba(28, 22, 25, 0.78), transparent);
-  color: #f5efe5;
-  font-size: 0.74rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.yh-strip-frame:hover .yh-strip-caption {
-  opacity: 1;
-}
-
-@media (max-width: 640px) {
-  .yh-strip-frame {
-    height: 230px;
-  }
-  .yh-strip-frame--wide { width: 280px; }
-  .yh-strip-frame--square { width: 220px; }
-  .yh-strip-frame--tall { width: 185px; }
-}
-
 /* ==========================================================================
-   Asymmetric 1/3 + 2/3 Editorial Diptych
+   Asymmetric 1/3 + 2/3 Photo Grid
    ========================================================================== */
 .yh-diptych-grid {
   display: grid;
@@ -1522,22 +1226,7 @@ dialog.order-dialog {
   background: var(--yh-canvas) !important;
   color: var(--yh-ink) !important;
   border-top: 1px solid var(--yh-rule) !important;
-  padding: 96px 0 36px !important;
-}
-
-.yh-footer-wordmark {
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 6.2vw, 5.4rem);
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-  line-height: 1.04;
-  margin: 36px 0 56px;
-  background: linear-gradient(90deg, #5c6b66 0%, #876a3c 55%, #6b522c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  padding: 56px 0 32px !important;
 }
 
 .site-footer h3,
@@ -1581,123 +1270,6 @@ dialog.order-dialog {
   padding-top: 20px;
 }
 
-/* ==========================================================================
-   Leo Parpeix Inspired Interactive Hooks (Pure Additive, Zero Layout Change)
-   ========================================================================== */
-
-/* Context-Aware Floating Cursor Indication Pill */
-.yh-cursor-pill {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  pointer-events: none;
-  padding: 5px 12px;
-  background: var(--yh-ink);
-  color: var(--yh-canvas);
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translate3d(-100px, -100px, 0) scale(0.8);
-  transition: opacity 0.18s ease, background 0.2s ease, color 0.2s ease;
-  will-change: transform, opacity;
-}
-
-.yh-cursor-pill.is-visible {
-  opacity: 1;
-}
-
-.yh-cursor-pill.is-copied {
-  background: var(--yh-veg);
-  color: #ffffff;
-}
-
-@media (max-width: 1024px), (hover: none), (pointer: coarse) {
-  .yh-cursor-pill {
-    display: none !important;
-  }
-}
-
-/* Overflow-Clipped Line Reveal Masks */
-.yh-line-mask {
-  display: block;
-  overflow: clip;
-}
-
-.yh-line-inner {
-  display: block;
-  will-change: transform;
-}
-
-/* Scrubbed Manifesto Words */
-.yh-scrub-word {
-  display: inline;
-  will-change: opacity;
-}
-
-/* Expandable Hairline Craft DNA Rows (Archives Accordion Pattern) */
-.yh-dna-row {
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 0 !important;
-}
-
-.yh-dna-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-}
-
-.yh-dna-meta-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.yh-dna-chevron {
-  display: inline-block;
-  font-size: 0.95rem;
-  line-height: 1;
-  color: var(--yh-ink);
-  transition: transform 0.28s var(--yh-ease-editorial);
-}
-
-.yh-dna-row.is-open .yh-dna-chevron {
-  transform: rotate(45deg);
-}
-
-.yh-dna-panel {
-  overflow: hidden;
-  max-height: 0;
-  opacity: 0;
-  transition: max-height 0.36s var(--yh-ease-editorial), opacity 0.28s ease;
-}
-
-.yh-dna-row.is-open .yh-dna-panel {
-  max-height: 140px;
-  opacity: 1;
-}
-
-.yh-dna-detail {
-  padding: 10px 0 4px;
-  font-size: 0.85rem;
-  line-height: 1.55;
-  color: var(--yh-muted);
-  margin: 0;
-  transform: translateY(10px);
-  transition: transform 0.34s var(--yh-ease-editorial);
-}
-
-.yh-dna-row.is-open .yh-dna-detail {
-  transform: translateY(0);
-}
-
 /* Click-to-Copy Inline Contact Control */
 .yh-copy-inline {
   background: none;
@@ -1714,86 +1286,6 @@ dialog.order-dialog {
 
 .yh-copy-inline:hover {
   text-decoration-color: var(--yh-ink);
-}
-
-/* ==========================================================================
-   V8.0 — Léo Parpeix 3D Patisserie Atelier Hero, Statement Stage & Mobile Optimization
-   ========================================================================== */
-
-/* Brief Preloader Portal Curtain (Auto fail-safe fade so content never locks) */
-.yh-preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 2500;
-  background: var(--yh-canvas);
-  color: var(--yh-ink);
-  display: grid;
-  grid-template-rows: 1fr auto;
-  align-items: center;
-  justify-items: center;
-  padding: 36px 24px;
-  pointer-events: none;
-  animation: yhPreloaderFailSafe 0.35s ease 1.9s forwards;
-}
-
-@keyframes yhPreloaderFailSafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-.yh-preloader.is-done {
-  display: none !important;
-}
-
-.yh-preloader-center {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.yh-preloader-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin: 4px 0 0;
-}
-
-.yh-preloader-sub {
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--yh-stone);
-  margin: 0;
-}
-
-.yh-preloader-foot {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--yh-muted);
-}
-
-.yh-preloader-ring {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1.5px solid var(--yh-rule-mid);
-  border-top-color: var(--yh-ink);
-  animation: yhSpin 0.8s linear infinite;
-}
-
-@keyframes yhSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* Scroll-down cue & hero link styles */
@@ -1993,23 +1485,6 @@ dialog.order-dialog {
   color: var(--yh-stone);
 }
 
-/* Monumental Léo Parpeix Stacked Footer CTA */
-.yh-leo-footer-cta {
-  text-align: center;
-  padding: 12px 0 36px;
-  border-bottom: 1px solid var(--yh-rule);
-}
-
-.yh-leo-footer-stack {
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 7.6vw, 6.4rem);
-  line-height: 0.96;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--yh-ink);
-  margin: 0;
-}
-
 /* ==========================================================================
    Comprehensive Mobile & Coarse-Pointer Optimization (60fps + 390x844 Safe)
    ========================================================================== */
@@ -2069,10 +1544,6 @@ dialog.order-dialog {
     max-width: 280px;
   }
 
-  .yh-drag-viewport {
-    touch-action: pan-y;
-  }
-
   .yh-mobile-swipe-hint {
     display: inline-block;
   }
@@ -2096,16 +1567,8 @@ dialog.order-dialog {
     aspect-ratio: 4 / 3.5;
   }
 
-  .yh-leo-footer-stack {
-    font-size: clamp(2.05rem, 10.6vw, 3.4rem);
-  }
-
   .site-footer {
-    padding: 56px 0 28px !important;
-  }
-
-  .yh-footer-wordmark {
-    margin: 24px 0 32px;
+    padding: 48px 0 28px !important;
   }
 
   /* Touch feedback cleanly without hover stickiness */
