@@ -35,6 +35,7 @@
   let hasFirstCanvasFrame = false;
 
   const clamp01 = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
   const smoothstep = (a, b, x) => {
     const t = clamp01((x - a) / (b - a));
     return t * t * (3 - 2 * t);
@@ -57,7 +58,9 @@
   const resizeCanvas = () => {
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap DPR at 1.5 on mobile for rock-solid 60fps/120fps GPU blit performance
+    const maxDpr = isMobile() ? 1.5 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
     if (w !== canvasW || h !== canvasH) {
@@ -76,26 +79,75 @@
     return -1;
   };
 
-  const drawSingle = (bmp, focalX, focalY, zoom) => {
+  // Compute exact draw rect for both desktop (full-bleed cover) and portrait phones (comfortable zoomed-out studio stage)
+  const computeRect = (bmp, floatIdx) => {
     const iw = bmp.width || bmp.naturalWidth;
     const ih = bmp.height || bmp.naturalHeight;
-    if (!iw || !ih) return;
+    if (!iw || !ih) return null;
     const cw = canvasW;
     const ch = canvasH;
     const cAspect = cw / ch;
     const iAspect = iw / ih;
-    let dw;
-    let dh;
-    if (cAspect > iAspect) {
-      dw = cw * zoom;
-      dh = (cw / iAspect) * zoom;
-    } else {
-      dh = ch * zoom;
-      dw = (ch * iAspect) * zoom;
+
+    // Desktop / landscape: full-bleed cover with subtle kinetic breath
+    if (cAspect >= 1.05) {
+      const zoom = 1 + 0.022 * Math.sin(clamp01(floatIdx / (TOTAL - 1)) * Math.PI);
+      const dw = (cAspect > iAspect ? cw : ch * iAspect) * zoom;
+      const dh = dw / iAspect;
+      return { dx: (cw - dw) * 0.5, dy: (ch - dh) * 0.5, dw, dh, feather: 0 };
     }
-    const dx = (cw - dw) * focalX;
-    const dy = (ch - dh) * focalY;
-    ctx.drawImage(bmp, dx, dy, dw, dh);
+
+    // Portrait mobile: smoothly dolly OUT from full-bleed closed box (f001..f042)
+    // to a comfortable wide studio frame showing full open box, chocolate rain, levitation,
+    // and dead-centered floating Belgian ingredients cleanly above the Order Card!
+    const coverW = ch * iAspect;
+    const dollyOut = smoothstep(4, 42, floatIdx);
+    const panPlum = smoothstep(130, 174, floatIdx);
+    const buyLift = smoothstep(190, 212, floatIdx);
+
+    const wideBoxW = cw * 1.32;
+    const plumClusterW = cw * 1.66;
+    const targetW = lerp(wideBoxW, plumClusterW, panPlum);
+    const dw = lerp(coverW, targetW, dollyOut);
+    const dh = dw / iAspect;
+
+    const subjectX = lerp(0.5, 0.69, panPlum);
+    const dx = Math.max(cw - dw, Math.min(0, cw * 0.5 - dw * subjectX));
+    const centerY = lerp(0.5, lerp(0.52, lerp(0.33, 0.25, buyLift), panPlum), dollyOut);
+    const dy = ch * centerY - dh * 0.5;
+
+    return { dx, dy, dw, dh, feather: dollyOut, featherFrac: lerp(0.09, 0.16, panPlum) };
+  };
+
+  const blendBgRgb = (floatIdx) => {
+    const t = smoothstep(132, 166, floatIdx);
+    const r = Math.round(lerp(251, 94, t));
+    const g = Math.round(lerp(243, 29, t));
+    const b = Math.round(lerp(225, 48, t));
+    return [r, g, b];
+  };
+
+  const drawFeather = (rect, rgb) => {
+    if (!rect || rect.feather <= 0.02) return;
+    const [r, g, b] = rgb;
+    const edge = Math.max(12, rect.dh * (rect.featherFrac || 0.12));
+    const solid = `rgba(${r},${g},${b},${rect.feather.toFixed(3)})`;
+    const clear = `rgba(${r},${g},${b},0)`;
+
+    const topGrad = ctx.createLinearGradient(0, rect.dy - 2, 0, rect.dy + edge);
+    topGrad.addColorStop(0, solid);
+    topGrad.addColorStop(0.15, solid);
+    topGrad.addColorStop(1, clear);
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, rect.dy - 2, canvasW, edge + 2);
+
+    const botY = rect.dy + rect.dh;
+    const botGrad = ctx.createLinearGradient(0, botY - edge, 0, botY + 3);
+    botGrad.addColorStop(0, clear);
+    botGrad.addColorStop(0.85, solid);
+    botGrad.addColorStop(1, solid);
+    ctx.fillStyle = botGrad;
+    ctx.fillRect(0, botY - edge, canvasW, edge + 3);
   };
 
   const drawFrame = (floatIdx) => {
@@ -108,27 +160,25 @@
     if (a < 0) return;
     const b = state[idxB] === 2 ? idxB : a;
 
-    // Portrait mobile smoothly pans with the levitating tart (frames 122 -> 166) so it stays dead-center!
-    const isPortrait = (canvasW / canvasH) < 1.15;
-    const pan = smoothstep(122, 166, floatIdx);
-    const focalX = isPortrait ? (0.5 + 0.18 * pan) : 0.5;
-    const focalY = isPortrait ? (0.48 - 0.12 * pan) : 0.5;
-
-    // Subtle continuous kinetic camera breath across the single-take shot (1.000 -> 1.024)
-    const zoom = 1 + 0.024 * Math.sin(clamp01(floatIdx / (TOTAL - 1)) * Math.PI);
+    const rect = computeRect(frames[a], floatIdx);
+    if (!rect) return;
+    const rgb = blendBgRgb(floatIdx);
 
     ctx.globalAlpha = 1;
-    ctx.fillStyle = pan > 0.5 ? "#5E1D30" : "#FBF3E1";
+    ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
     ctx.fillRect(0, 0, canvasW, canvasH);
-    drawSingle(frames[a], focalX, focalY, zoom);
+    ctx.drawImage(frames[a], rect.dx, rect.dy, rect.dw, rect.dh);
 
     // Sub-frame optical crossfade for silk-smooth 60Hz/120Hz continuous motion
     if (b !== a && frac > 0.008) {
       const blendAlpha = frac * frac * (3 - 2 * frac);
       ctx.globalAlpha = blendAlpha;
-      drawSingle(frames[b], focalX, focalY, zoom);
+      ctx.drawImage(frames[b], rect.dx, rect.dy, rect.dw, rect.dh);
       ctx.globalAlpha = 1;
     }
+
+    // Softly blend top/bottom edges into seamless studio cream/plum on portrait mobile
+    drawFeather(rect, rgb);
 
     drawnFloat = floatIdx;
 
@@ -164,14 +214,14 @@
     const introA = 1 - smoothstep(0.02, 0.13, p);
     applyKinetic(introEl, introA, -28 * (1 - introA), 1, true);
 
-    // Beat 1: Giant "Your Huckleberry" floats in the cream sky during chocolate rain (0.17 -> 0.46)
+    // Beat 1: Giant "Your Huckleberry" floats in the open cream sky during chocolate rain (0.17 -> 0.46)
     const titleA = ramp(p, 0.17, 0.25, 0.41, 0.465);
     const titleRise = (1 - smoothstep(0.17, 0.40, p)) * 24;
     const titleScale = 0.96 + 0.06 * smoothstep(0.17, 0.40, p);
     applyKinetic(titleEl, titleA, titleRise, titleScale, false);
 
-    // Beat 2 (0.47 -> 0.59): Uninterrupted levitation sweep from cream box into deep plum cyclorama!
-    // Beat 3 (0.59 -> 0.83): 3-step craft highlights on left half beside floating Belgian ingredients
+    // Beat 2 (0.47 -> 0.59): Uninterrupted levitation sweep from cream box into deep plum cyclorama
+    // Beat 3 (0.59 -> 0.83): 3-step craft highlights beside floating Belgian ingredients
     const railA = ramp(p, 0.59, 0.64, 0.79, 0.835);
     const railY = (1 - smoothstep(0.59, 0.64, p)) * 20 - smoothstep(0.79, 0.835, p) * 18;
     applyKinetic(railEl, railA, railY, 1, false);
@@ -183,7 +233,7 @@
       });
     }
 
-    // Beat 4 (0.82 -> 1.00): Direct Tart Buy Card glides into left half beside zero-gravity ingredients
+    // Beat 4 (0.82 -> 1.00): Direct Tart Buy Card glides cleanly below/beside zero-gravity ingredients
     const buyA = smoothstep(0.82, 0.88, p);
     applyKinetic(buyEl, buyA, 24 * (1 - buyA), 0.985 + 0.015 * buyA, true);
 
@@ -253,7 +303,7 @@
     }
   };
 
-  // Analytical 2nd-order critically damped spring (zero overshoot, zero initial snap, identical 60Hz/120Hz)
+  // Analytical 2nd-order critically damped spring (zero overshoot, zero initial snap, silky flow on 60Hz/120Hz)
   const tick = (now) => {
     rafId = 0;
     const dt = lastTs ? Math.min(0.05, Math.max(0.004, (now - lastTs) / 1000)) : 0.016;
@@ -268,7 +318,7 @@
       return;
     }
 
-    const omega = isMobile() ? 16 : 9.5;
+    const omega = isMobile() ? 10.5 : 9;
     const b = vel + omega * x;
     const e = Math.exp(-omega * dt);
     curP = targetP + (x + b * dt) * e;
