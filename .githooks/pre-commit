@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "[pre-commit] Running Your Huckleberry storefront quality gates..."
+bash scripts/check-banned-vocab.sh
+bash scripts/check-css-debt.sh

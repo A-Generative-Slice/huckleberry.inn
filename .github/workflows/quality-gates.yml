@@ -1,0 +1,26 @@
+name: Storefront Quality Gates
+
+on:
+  push:
+    branches: [main, huckleberry-frontend]
+  pull_request:
+    branches: [main, huckleberry-frontend]
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify JavaScript syntax
+        run: |
+          node --check app.js
+          node --check data.js
+          if [ -f js/include.js ]; then node --check js/include.js; fi
+
+      - name: Run Banned Vocabulary & Anti-Slop Gate
+        run: bash scripts/check-banned-vocab.sh
+
+      - name: Run CSS Debt Gate (!important & inline styles)
+        run: bash scripts/check-css-debt.sh
