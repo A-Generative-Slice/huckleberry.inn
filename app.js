@@ -2655,7 +2655,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function runTokenLookup(rawInput) {
     const raw = String(rawInput || "").trim().toUpperCase().replace(/^#/, "");
-    if (!raw) return showToast("Please enter your booking token (e.g. HK-7K4M9P)", "ℹ️");
+    if (!raw) return showToast("Please enter your booking token (e.g. HK-7K4M9P)", "search");
     const fullToken = raw.startsWith("HK-") ? raw : `HK-${raw}`;
     if (!tokenResult) return;
 
