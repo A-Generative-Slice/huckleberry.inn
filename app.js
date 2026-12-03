@@ -397,25 +397,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================================================
   // 1. Fixed Navbar Elevation, Viewport-Pinned Mobile Drawer & Account Button
   // ==========================================================================
-  const siteNavbar = document.querySelector(".site-navbar");
-  const mobileNavToggle = document.getElementById("btn-mobile-nav");
-  const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
-  const mobileNavBackdrop = document.getElementById("mobile-nav-backdrop");
-
-  if (mobileNavBackdrop && mobileNavBackdrop.parentElement !== document.body) {
-    document.body.appendChild(mobileNavBackdrop);
-  }
-  if (mobileNavDrawer && mobileNavDrawer.parentElement !== document.body) {
-    document.body.appendChild(mobileNavDrawer);
-  }
-
-  if (siteNavbar) {
-    const syncNavScrollState = () => siteNavbar.classList.toggle("scrolled", window.scrollY > 8);
-    window.addEventListener("scroll", syncNavScrollState, { passive: true });
-    syncNavScrollState();
-  }
+  let headerGlobalListenersBound = false;
 
   function closeMobileNav() {
+    const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
+    const mobileNavToggle = document.getElementById("btn-mobile-nav");
+    const mobileNavBackdrop = document.getElementById("mobile-nav-backdrop");
     if (mobileNavDrawer) { mobileNavDrawer.classList.remove("open"); mobileNavDrawer.setAttribute("aria-hidden", "true"); }
     if (mobileNavToggle) { mobileNavToggle.classList.remove("open"); mobileNavToggle.setAttribute("aria-expanded", "false"); }
     if (mobileNavBackdrop) { mobileNavBackdrop.classList.remove("open"); mobileNavBackdrop.setAttribute("aria-hidden", "true"); }
@@ -424,44 +411,85 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function openMobileNav() {
+    const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
+    const mobileNavToggle = document.getElementById("btn-mobile-nav");
+    const mobileNavBackdrop = document.getElementById("mobile-nav-backdrop");
     if (mobileNavDrawer) { mobileNavDrawer.scrollTop = 0; mobileNavDrawer.classList.add("open"); mobileNavDrawer.setAttribute("aria-hidden", "false"); }
     if (mobileNavToggle) { mobileNavToggle.classList.add("open"); mobileNavToggle.setAttribute("aria-expanded", "true"); }
     if (mobileNavBackdrop) { mobileNavBackdrop.classList.add("open"); mobileNavBackdrop.setAttribute("aria-hidden", "false"); }
     document.body.classList.add("nav-open");
   }
 
-  if (mobileNavToggle && mobileNavDrawer) {
-    mobileNavToggle.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (mobileNavDrawer.classList.contains("open")) closeMobileNav();
-      else openMobileNav();
-    });
-    mobileNavBackdrop?.addEventListener("click", closeMobileNav);
-    mobileNavDrawer.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMobileNav));
-    document.addEventListener("click", (e) => {
-      if (mobileNavDrawer.classList.contains("open") && !mobileNavDrawer.contains(e.target) && !mobileNavToggle.contains(e.target)) {
-        closeMobileNav();
-      }
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && mobileNavDrawer.classList.contains("open")) closeMobileNav();
-    });
-    window.addEventListener("resize", () => {
-      if (window.innerWidth >= 768 && mobileNavDrawer.classList.contains("open")) closeMobileNav();
-    });
+  function initHeaderBindings() {
+    const siteNavbar = document.querySelector(".site-navbar");
+    const mobileNavToggle = document.getElementById("btn-mobile-nav");
+    const mobileNavDrawer = document.getElementById("mobile-nav-drawer");
+    const mobileNavBackdrop = document.getElementById("mobile-nav-backdrop");
+    const navBagBtn = document.getElementById("btn-nav-bag");
+
+    if (mobileNavBackdrop && mobileNavBackdrop.parentElement !== document.body) {
+      document.body.appendChild(mobileNavBackdrop);
+    }
+    if (mobileNavDrawer && mobileNavDrawer.parentElement !== document.body) {
+      document.body.appendChild(mobileNavDrawer);
+    }
+
+    if (siteNavbar && !siteNavbar.dataset.hbBound) {
+      siteNavbar.dataset.hbBound = "1";
+      const syncNavScrollState = () => siteNavbar.classList.toggle("scrolled", window.scrollY > 8);
+      window.addEventListener("scroll", syncNavScrollState, { passive: true });
+      syncNavScrollState();
+    }
+
+    if (mobileNavToggle && mobileNavDrawer && !mobileNavToggle.dataset.hbBound) {
+      mobileNavToggle.dataset.hbBound = "1";
+      mobileNavToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (mobileNavDrawer.classList.contains("open")) closeMobileNav();
+        else openMobileNav();
+      });
+      mobileNavBackdrop?.addEventListener("click", closeMobileNav);
+      mobileNavDrawer.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMobileNav));
+    }
+
+    if (navBagBtn && !navBagBtn.dataset.hbBound) {
+      navBagBtn.dataset.hbBound = "1";
+      navBagBtn.addEventListener("click", () => {
+        if (orderBag.length > 0) openBagCheckout();
+        else window.location.href = "collection.html";
+      });
+    }
+
+    if (!headerGlobalListenersBound) {
+      headerGlobalListenersBound = true;
+      document.addEventListener("click", (e) => {
+        const drawer = document.getElementById("mobile-nav-drawer");
+        const toggle = document.getElementById("btn-mobile-nav");
+        if (drawer?.classList.contains("open") && !drawer.contains(e.target) && (!toggle || !toggle.contains(e.target))) {
+          closeMobileNav();
+        }
+        document.querySelectorAll(".hb-nav-more[open]").forEach((det) => {
+          if (!det.contains(e.target)) det.removeAttribute("open");
+        });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const drawer = document.getElementById("mobile-nav-drawer");
+          if (drawer?.classList.contains("open")) closeMobileNav();
+          document.querySelectorAll(".hb-nav-more[open]").forEach((det) => det.removeAttribute("open"));
+        }
+      });
+      window.addEventListener("resize", () => {
+        const drawer = document.getElementById("mobile-nav-drawer");
+        if (window.innerWidth >= 768 && drawer?.classList.contains("open")) closeMobileNav();
+      });
+    }
+
+    if (typeof ensureNavAccountControls === "function") ensureNavAccountControls();
+    if (typeof syncHeaderBagCount === "function") syncHeaderBagCount();
   }
 
-  // Close desktop "More" nav dropdown on outside click or Escape
-  document.addEventListener("click", (e) => {
-    document.querySelectorAll(".hb-nav-more[open]").forEach((det) => {
-      if (!det.contains(e.target)) det.removeAttribute("open");
-    });
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      document.querySelectorAll(".hb-nav-more[open]").forEach((det) => det.removeAttribute("open"));
-    }
-  });
+  window.addEventListener("hb:partials-ready", initHeaderBindings);
 
   // ==========================================================================
   // Customer Account Gate, Email OTP, Pre-OTP Duplicate Check & Profile
@@ -1219,13 +1247,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const navBagBtn = document.getElementById("btn-nav-bag");
-  if (navBagBtn) {
-    navBagBtn.addEventListener("click", () => {
-      if (orderBag.length > 0) openBagCheckout();
-      else window.location.href = "collection.html";
-    });
-  }
+  initHeaderBindings();
+
+  window.addEventListener("hb:add-to-bag", (e) => {
+    const d = e.detail;
+    if (d && d.item) addToBag(d.item, d.triggerBtn || null);
+  });
+  window.addEventListener("hb:direct-checkout", (e) => {
+    if (e.detail) launchFullPageCheckout(e.detail);
+  });
 
   function renderStickyBagBar(shouldBump = false) {
     syncHeaderBagCount();
@@ -1366,7 +1396,7 @@ document.addEventListener("DOMContentLoaded", () => {
                           ${soldOut ? "Sold Out" : `${qtyLeft} box${qtyLeft === 1 ? "" : "es"} ready`}
                         </span>
                       </div>
-                      <h3 style="font-family:var(--font-editorial); font-size:1.05rem; color:var(--color-plum-royal); margin:0;">${escapeHtml(item.name)}</h3>
+                      <h3 style="font-family:var(--font-heading); font-size:1.05rem; color:var(--color-plum-royal); margin:0;">${escapeHtml(item.name)}</h3>
                     </div>
                   </div>
                   <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px dashed var(--color-border);">
@@ -1392,7 +1422,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:${canOrderNow ? "#FFF" : "var(--color-terracotta-dark)"}; background:${canOrderNow ? "var(--color-terracotta)" : "var(--color-terracotta-soft)"}; border:1px solid var(--color-terracotta-border); padding:3px 10px; border-radius:999px; margin-bottom:6px;">
                 ${canOrderNow ? "LIVE NOW · 7:00 TO 7:30 PM FRESH BAKES" : "TONIGHT'S FRESH BAKES · 7:00 TO 7:30 PM IST"}
               </div>
-              <h2 style="font-family:var(--font-editorial); font-size:1.38rem; color:var(--color-plum-royal); margin:0 0 4px;">
+              <h2 style="font-family:var(--font-heading); font-size:1.38rem; color:var(--color-plum-royal); margin:0 0 4px;">
                 Tonight's fresh bakes, 7:00–7:30 PM. Limited boxes, delivered 8–9 PM.
               </h2>
               <p style="font-size:0.86rem; color:var(--color-text-muted); margin:0; line-height:1.5;">
@@ -1510,7 +1540,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="yh-cake-modal-top">
           <div>
             <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:#EDC7BF;">HUCKLEBERRY / CHENNAI</div>
-            <div style="font-family:var(--font-editorial); font-style:italic; font-size:1.25rem; color:#FFF8ED;">Signature Cake Collection</div>
+            <div style="font-family:var(--font-heading); font-style:italic; font-size:1.25rem; color:#FFF8ED;">Signature Cake Collection</div>
           </div>
           <button type="button" id="yh-cake-dlg-close" aria-label="Close cake details" style="background:none; border:none; color:#FFF8ED; font-size:1.65rem; line-height:1; cursor:pointer;">&times;</button>
         </div>
@@ -1519,7 +1549,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <img id="yh-cake-dlg-img" src="" alt="" />
           </div>
           <div style="text-align:center; font-size:0.72rem; color:#655157; margin-bottom:12px;">Illustrative cake portrait · Customisation charged separately · 100% Pure Veg Eggless</div>
-          <h3 id="yh-cake-dlg-title" style="font-family:var(--font-editorial); font-size:1.7rem; font-weight:400; color:#361E29; margin:0 0 6px;"></h3>
+          <h3 id="yh-cake-dlg-title" style="font-family:var(--font-heading); font-size:1.7rem; font-weight:400; color:#361E29; margin:0 0 6px;"></h3>
           <p id="yh-cake-dlg-desc" style="font-size:0.9rem; color:#29222A; margin:0 0 12px; line-height:1.55;"></p>
           <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#A43F28;">Select Weight</div>
           <div id="yh-cake-dlg-weights" class="yh-cake-weight-pills"></div>
@@ -1699,8 +1729,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================================================
   // 6. Collection Page Search, Category Filters & Dual (+ Bag / Order Now) Actions
   // ==========================================================================
-  const coutureFilterBar = document.getElementById("couture-filter-bar");
-  const coutureCards = document.querySelectorAll(".couture-item-card");
+  const menuFilterBar = document.getElementById("menu-filter-bar");
+  const productCards = document.querySelectorAll(".product-card");
   const collectionSearchInput = document.getElementById("collection-search-input");
   const btnClearSearch = document.getElementById("btn-clear-search");
   const searchCounterChip = document.getElementById("search-counter-chip");
@@ -1711,7 +1741,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeCategory = "all";
 
   function applyCollectionFilters() {
-    if (!coutureCards.length) return;
+    if (!productCards.length) return;
     const query = collectionSearchInput ? collectionSearchInput.value.trim().toLowerCase() : "";
     let visibleCount = 0;
 
@@ -1738,7 +1768,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (activeCategory === "signature") {
-      coutureCards.forEach((c) => c.classList.add("is-filtered-out"));
+      productCards.forEach((c) => c.classList.add("is-filtered-out"));
       const promoCard = document.querySelector(".everyday-promo-card");
       if (promoCard) promoCard.style.display = "none";
       const festivePromoCard = document.querySelector(".festive-promo-card");
@@ -1750,7 +1780,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (activeCategory === "flash") {
-      coutureCards.forEach((c) => c.classList.add("is-filtered-out"));
+      productCards.forEach((c) => c.classList.add("is-filtered-out"));
       const promoCard = document.querySelector(".everyday-promo-card");
       if (promoCard) promoCard.style.display = "none";
       const festivePromoCard = document.querySelector(".festive-promo-card");
@@ -1761,7 +1791,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    coutureCards.forEach((card) => {
+    productCards.forEach((card) => {
       const category = card.dataset.category || "";
       const title = (card.dataset.title || "").toLowerCase();
       const keywords = (card.dataset.keywords || "").toLowerCase();
@@ -1789,12 +1819,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (searchEmptyState) searchEmptyState.style.display = visibleCount === 0 && (query ? sigMatches === 0 : true) ? "block" : "none";
   }
 
-  if (coutureFilterBar && coutureCards.length > 0) {
+  if (menuFilterBar && productCards.length > 0) {
     applyCollectionFilters();
-    coutureFilterBar.querySelectorAll(".filter-pill").forEach((pill) => {
+    menuFilterBar.querySelectorAll(".filter-pill").forEach((pill) => {
       if (pill.classList.contains("btn-open-trial-checkout")) return;
       pill.addEventListener("click", () => {
-        coutureFilterBar.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+        menuFilterBar.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
         pill.classList.add("active");
         activeCategory = pill.dataset.filter || "all";
         if (activeFilterIndicator) activeFilterIndicator.textContent = `Category: ${pill.textContent.trim().replace(/\s*\(\d+\)/, "")}`;
@@ -1805,7 +1835,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const initialCategory = urlParams.get("tab") || urlParams.get("category") || urlParams.get("filter");
     if (initialCategory) {
-      const targetPill = coutureFilterBar.querySelector(`.filter-pill[data-filter="${initialCategory}"]`);
+      const targetPill = menuFilterBar.querySelector(`.filter-pill[data-filter="${initialCategory}"]`);
       if (targetPill) targetPill.click();
     }
   }
@@ -1817,22 +1847,22 @@ document.addEventListener("DOMContentLoaded", () => {
   btnResetFilters?.addEventListener("click", () => {
     if (collectionSearchInput) collectionSearchInput.value = "";
     activeCategory = "all";
-    coutureFilterBar?.querySelectorAll(".filter-pill").forEach((p) => p.classList.toggle("active", p.dataset.filter === "all"));
+    menuFilterBar?.querySelectorAll(".filter-pill").forEach((p) => p.classList.toggle("active", p.dataset.filter === "all"));
     if (activeFilterIndicator) activeFilterIndicator.textContent = "Category: All Menu Items";
     applyCollectionFilters();
   });
 
-  coutureCards.forEach((card) => {
+  productCards.forEach((card) => {
     const category = card.dataset.category || "";
-    const cardImg = card.querySelector(".couture-card-img");
+    const cardImg = card.querySelector(".product-card-img");
     const imgSrc = cardImg?.querySelector("img")?.getAttribute("src") || cardImg?.dataset.img || "";
-    const footer = card.querySelector(".couture-card-footer");
+    const footer = card.querySelector(".product-card-footer");
     const actionLink = footer?.querySelector("a.btn, a[href]");
     const customLink = footer?.querySelector("a[href*='atelier.html'], a[href*='custom-cakes.html']");
 
     if ((category === "everyday" || category === "festive" || category === "tarts" || category === "miniature" || category === "bento") && footer) {
-      const title = card.dataset.title || cardImg?.dataset.title || card.querySelector(".couture-card-title")?.textContent?.trim() || "Bakery Treat";
-      const rawPrice = (cardImg?.dataset.price || card.querySelector(".couture-price")?.textContent || "0").replace(/[^\d]/g, "");
+      const title = card.dataset.title || cardImg?.dataset.title || card.querySelector(".product-card-title")?.textContent?.trim() || "Bakery Treat";
+      const rawPrice = (cardImg?.dataset.price || card.querySelector(".product-price")?.textContent || "0").replace(/[^\d]/g, "");
       const priceNum = Number(rawPrice) || 0;
       const weight = cardImg?.dataset.weight || "";
       const quote = cardImg?.dataset.quote || "";
@@ -1867,7 +1897,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const targetBtn = actionLink;
         if (targetBtn && !footer.querySelector(".card-action-group")) {
           if (variants && variants.length > 1) {
-            const cardBody = card.querySelector(".couture-card-body");
+            const cardBody = card.querySelector(".product-card-body");
             if (cardBody && !cardBody.querySelector(".variant-pill-row")) {
               const varRow = document.createElement("div");
               varRow.className = "variant-pill-row";
@@ -1890,7 +1920,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   b.style.background = active ? "var(--color-plum-royal)" : "#FFF";
                   b.style.color = active ? "#FFF" : "var(--color-plum-royal)";
                 });
-                const priceEl = footer.querySelector(".couture-price");
+                const priceEl = footer.querySelector(".product-price");
                 if (priceEl) priceEl.textContent = `₹${Number(variants[selectedVariantIdx].price).toLocaleString("en-IN")}`;
               });
             }
@@ -2683,7 +2713,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <span class="order-token-badge" style="font-size:0.95rem; font-weight:700; color:#FFF; background:var(--color-plum-royal); padding:4px 12px; border-radius:20px;">#${escapeHtml(fullToken)}</span>
               <span style="font-size:0.82rem; font-weight:700; color:var(--color-error); background:var(--color-error-bg); padding:4px 10px; border-radius:12px;">Order Cancelled</span>
             </div>
-            <div style="font-family:var(--font-editorial); font-size:1.3rem; color:var(--color-plum-royal); font-weight:600; margin-bottom:6px;">${escapeHtml(d.itemSummary || "Your Huckleberry Order")}</div>
+            <div style="font-family:var(--font-heading); font-size:1.3rem; color:var(--color-plum-royal); font-weight:600; margin-bottom:6px;">${escapeHtml(d.itemSummary || "Your Huckleberry Order")}</div>
             <p style="font-size:0.88rem; color:var(--color-text-muted); margin-bottom:16px; line-height:1.55;">
               This order was marked <strong>Cancelled</strong> by our kitchen team. If you need to reschedule your baking slot or check a refund, reach out directly on WhatsApp below.
             </p>
@@ -2709,7 +2739,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="order-token-badge" style="font-size:0.95rem; font-weight:700; color:#FFF; background:var(--color-plum-royal); padding:4px 12px; border-radius:20px;">#${escapeHtml(fullToken)}</span>
             <span style="font-size:0.82rem; font-weight:700; color:var(--color-veg-green); background:var(--color-veg-bg); padding:4px 10px; border-radius:12px;">${escapeHtml(d.statusLabel || d.status)}</span>
           </div>
-          <div style="font-family:var(--font-editorial); font-size:1.3rem; color:var(--color-plum-royal); font-weight:600; margin-bottom:4px;">${escapeHtml(d.itemSummary || "Your Huckleberry Order")}</div>
+          <div style="font-family:var(--font-heading); font-size:1.3rem; color:var(--color-plum-royal); font-weight:600; margin-bottom:4px;">${escapeHtml(d.itemSummary || "Your Huckleberry Order")}</div>
           <p style="font-size:0.86rem; color:var(--color-text-muted); margin-bottom:16px;">Scheduled: <strong>${escapeHtml(d.deliveryDate || "Confirmed")}</strong> · ${escapeHtml(d.deliverySlot || "")}</p>
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:6px; margin-bottom:18px;">
             ${stages.map((st, idx) => `<div style="text-align:center; padding:9px 6px; border-radius:8px; font-size:0.76rem; font-weight:700; background:${idx <= activeIdx ? "var(--color-plum-royal)" : "var(--color-surface-subtle)"}; color:${idx <= activeIdx ? "#FAF8F5" : "var(--color-text-muted)"};">${idx <= activeIdx ? hbIcon("check") + " " : ""}${st.label}</div>`).join("")}
@@ -2734,9 +2764,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  document.querySelectorAll(".yh-ledger-row[data-img]").forEach((row) => {
+  document.querySelectorAll(".ledger-row[data-img], .yh-ledger-row[data-img]").forEach((row) => {
     const activate = () => {
-      document.querySelectorAll(".yh-ledger-row[data-img]").forEach((r) => r.classList.remove("is-active"));
+      document.querySelectorAll(".ledger-row[data-img], .yh-ledger-row[data-img]").forEach((r) => r.classList.remove("is-active"));
       row.classList.add("is-active");
       const img = document.getElementById("yh-tasting-img");
       const ttl = document.getElementById("yh-tasting-title");
@@ -2749,14 +2779,14 @@ document.addEventListener("DOMContentLoaded", () => {
     row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
   });
 
-  document.querySelectorAll("[data-copy]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const value = btn.getAttribute("data-copy");
-      if (!value || !navigator.clipboard) return;
-      navigator.clipboard.writeText(value).then(() => {
-        showToast(`Copied: ${value}`);
-      }).catch(() => {});
-    });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    const value = btn.getAttribute("data-copy");
+    if (!value || !navigator.clipboard) return;
+    navigator.clipboard.writeText(value).then(() => {
+      showToast(`Copied: ${value}`);
+    }).catch(() => {});
   });
 
   renderStickyBagBar();

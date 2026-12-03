@@ -11,335 +11,194 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yourhuckleberry.in/custom-cakes.html" />
   <meta property="og:image" content="https://yourhuckleberry.in/assets/images/hero-chocolate-tart.webp" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
-  <link rel="stylesheet" href="style.css?v=5.6.0" />
-  <link rel="stylesheet" href="atelier-theme.css?v=9.7.2" />
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="css/tokens.css?v=2.0.0" as="style" />
+  <link rel="preload" href="css/components.css?v=2.0.0" as="style" />
+  <link rel="stylesheet" href="css/main.css?v=2.0.0" />
 </head>
-<body>
-<!-- Minimalist Sticky Header -->
-  <header class="site-navbar">
-    <div class="navbar-inner">
-      <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
-        <img src="assets/images/huckleberry-arch-logo.png" alt="" width="46" height="46" class="yh-brand-arch-mark" />
-        <div class="brand-meta">
-          <span class="brand-name">Your Huckleberry</span>
-          <span class="brand-locale">Nungambakkam, Chennai</span>
-        </div>
-      </a>
-      <nav aria-label="Main Navigation">
-        <ul class="nav-menu">
-          <li><a href="collection.html">Menu</a></li>
-          <li><a href="custom-cakes.html" class="active">Custom Cakes</a></li>
-          <li><a href="pipeline.html">Track Order</a></li>
-          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
-          <li>
-            <details class="hb-nav-more">
-              <summary><span>More</span> <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chevron-down"></use></svg></summary>
-              <ul class="hb-nav-more-menu">
-                <li><a href="location.html">Studio</a></li>
-                <li><a href="faq.html">FAQs</a></li>
-                <li><a href="policies.html">Policies</a></li>
-                <li><a href="gallery.html">Gallery</a></li>
-              </ul>
-            </details>
-          </li>
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <button type="button" id="btn-nav-bag" class="hb-nav-bag-btn" aria-label="View Order Bag">
-          <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-bag"></use></svg>
-          <span>Bag (<span class="hb-nav-bag-count">0</span>)</span>
-        </button>
-        <button id="btn-mobile-nav" class="mobile-nav-toggle" aria-label="Open Navigation Menu" aria-expanded="false">
-          <span class="nav-bar"></span>
-          <span class="nav-bar"></span>
-          <span class="nav-bar"></span>
-        </button>
-      </div>
-    </div>
+<body data-page="custom">
+  <div id="site-header"></div>
 
-    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
-    <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
-      <ul class="mobile-drawer-links">
-        <li><a href="index.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-home"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Home</span><span class="nav-item-desc">Today's Bakes &amp; Delivery PIN Check</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li><a href="collection.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-cake"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Menu</span><span class="nav-item-desc">Signature Cakes &amp; Daily Bakes</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li><a href="custom-cakes.html" class="mobile-link active"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-phone"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Custom Cakes</span><span class="nav-item-desc">10-Min Call with Chef Ridha</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li><a href="pipeline.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-clock"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Track Order</span><span class="nav-item-desc">Live #HK Status Updates</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li>
-          <details class="hb-drawer-more">
-            <summary><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></span><span>More</span><span class="hb-drawer-chevron"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chevron-down"></use></svg></span></summary>
-            <ul class="hb-drawer-more-list">
-              <li><a href="location.html">Studio</a></li>
-              <li><a href="collection.html?category=festive">Festive</a></li>
-              <li><a href="faq.html">FAQs</a></li>
-              <li><a href="policies.html">Policies</a></li>
-              <li><a href="gallery.html">Gallery</a></li>
-            </ul>
-          </details>
-        </li>
-      </ul>
-      <div class="mobile-drawer-footer">
-        <a href="https://wa.me/918511839668" target="_blank" rel="noopener" class="drawer-whatsapp-btn">
-          <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg>
-          <span>WhatsApp: +91 85118 39668</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- Page Hero Banner -->
-  <section class="page-hero-banner">
-    <div class="page-breadcrumb">
-      <a href="index.html">Home</a>
-      <span class="crumb-separator">/</span>
-      <span>Custom &amp; Wedding Cakes</span>
-    </div>
-    <div class="section-label-chip">10-Minute Call with Chef Ridha</div>
+  <section class="page-hero">
+    <div class="page-breadcrumb"><a href="index.html">Home</a><span>/</span><span>Custom &amp; Wedding Cakes</span></div>
+    <div class="kicker">10-Minute Call with Chef Ridha</div>
     <h1>Planning a wedding or a big celebration?</h1>
-    <p class="page-hero-desc">
-      Talk to Chef Ridha for 10 minutes. Send three inspiration photos. We'll take it from there.
-    </p>
-    <div class="page-hero-meta">
-      <span class="hero-trust-pill"><span class="fssai-veg-marker"></span> 100% Eggless Pure Veg</span>
-      <span class="hero-trust-pill">10-Min Chef Call</span>
-      <span class="hero-trust-pill">Nungambakkam Studio</span>
+    <p>Talk to Chef Ridha for 10 minutes. Send three inspiration photos. We'll take it from there.</p>
+    <div class="row-sm justify-center mt-4">
+      <span class="trust-pill"><span class="fssai-veg-marker"></span> 100% Eggless Pure Veg</span>
+      <span class="trust-pill">10-Min Chef Call</span>
+      <span class="trust-pill">Nungambakkam Studio</span>
     </div>
   </section>
 
-  <!-- Simple 3-Step Process Strip -->
-  <section class="simple-steps-section" style="margin-top: 0; margin-bottom: 28px;">
-    <div class="simple-steps-grid">
-      <div class="simple-step-card">
-        <span class="simple-step-num">1</span>
-        <div>
+  <main class="container section--flush stack-md">
+    <div class="grid-3">
+      <article class="card card--compact row">
+        <span class="step-num">1</span>
+        <div class="stack-xs">
           <h3>Share Date &amp; Photos</h3>
-          <p>Tell us your event date, guest count, and attach up to 3 inspiration photos below.</p>
+          <p class="text-sm">Tell us your event date, guest count, and attach up to 3 inspiration photos below.</p>
         </div>
-      </div>
-      <div class="simple-step-card">
-        <span class="simple-step-num">2</span>
-        <div>
+      </article>
+      <article class="card card--compact row">
+        <span class="step-num">2</span>
+        <div class="stack-xs">
           <h3>10-Min Phone Call</h3>
-          <p>Chef Ridha calls you in your chosen time window to finalize flavours, design, and exact price.</p>
+          <p class="text-sm">Chef Ridha calls you in your chosen time window to finalize flavours, design, and exact price.</p>
         </div>
-      </div>
-      <div class="simple-step-card">
-        <span class="simple-step-num">3</span>
-        <div>
+      </article>
+      <article class="card card--compact row">
+        <span class="step-num">3</span>
+        <div class="stack-xs">
           <h3>Confirm Your Slot</h3>
-          <p>Pay a 50% UPI advance to lock your date and track your cake live until delivery.</p>
+          <p class="text-sm">Pay a 50% UPI advance to lock your date and track your cake live until delivery.</p>
         </div>
-      </div>
+      </article>
     </div>
-  </section>
 
-  <!-- Bespoke Event & Wedding Cake Voice Consultation Booking -->
-  <section class="bespoke-consultation-section" style="max-width: 1200px; margin: 0 auto 44px; padding: 0 16px;">
-    <div class="yh-open-frame yh-reveal" style="background: var(--yh-surface); border-top: 1px solid var(--yh-ink); padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 32px; align-items: start;">
-      <div>
-        <div class="section-label-chip" style="margin-bottom: 10px;">Weddings, Birthdays &amp; Milestones</div>
-        <h2 style="font-family: var(--font-editorial); font-size: 1.9rem; color: var(--yh-ink); margin: 0 0 12px; font-weight: 400;">Speak Directly With Chef Ridha</h2>
-        <p style="font-size: 0.94rem; color: var(--yh-muted); margin: 0 0 20px; line-height: 1.65;">
-          Whether you are planning a three-tier wedding cake, a pastel first birthday cake, or 100 corporate gift hampers for your Chennai office, we help you pick the right size, flavour, and design with zero guesswork.
-        </p>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
-          <img src="assets/images/stitch-monolith-hero.jpg" alt="Tiered celebration cake" style="width: 100%; height: 155px; object-fit: cover; border: 1px solid var(--yh-rule);" />
-          <img src="assets/images/atelier-kitchen-craft.jpg" alt="Hand-piped buttercream detail" style="width: 100%; height: 155px; object-fit: cover; border: 1px solid var(--yh-rule);" />
+    <section class="card grid-2">
+      <div class="stack">
+        <div>
+          <span class="kicker">Weddings, Birthdays &amp; Milestones</span>
+          <h2>Speak Directly With Chef Ridha</h2>
         </div>
-
-        <div style="background: var(--yh-canvas); border: 1px solid var(--yh-rule); padding: 14px 16px; margin-bottom: 18px; font-size: 0.86rem; color: var(--yh-muted); line-height: 1.6;">
-          <strong style="color: var(--yh-ink);">Prefer chatting on WhatsApp?</strong><br />
+        <p>Whether you are planning a three-tier wedding cake, a pastel first birthday cake, or 100 corporate gift hampers for your Chennai office, we help you pick the right size, flavour, and design with zero guesswork.</p>
+        <div class="grid-form-2">
+          <div class="media-frame"><img src="assets/images/stitch-monolith-hero.jpg" alt="Tiered celebration cake" loading="lazy" /></div>
+          <div class="media-frame"><img src="assets/images/atelier-kitchen-craft.jpg" alt="Hand-piped buttercream detail" loading="lazy" /></div>
+        </div>
+        <div class="card card--soft card--compact text-sm">
+          <strong>Prefer chatting on WhatsApp?</strong><br />
           Send your reference photo straight to our Nungambakkam kitchen any day between 11 AM and 9 PM.
         </div>
-
-        <a href="https://wa.me/918511839668?text=Hello%20Chef%20Ridha%2C%20I%20would%20like%20to%20schedule%20a%2010-minute%20Custom%20Cake%20Voice%20Call%20for%20our%20upcoming%20celebration%20in%20Chennai." target="_blank" rel="noopener" class="yh-bent-cta">
-          <span class="yh-bent-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span>
-          <span>WhatsApp Chef Ridha</span>
-        </a>
+        <div>
+          <a href="https://wa.me/918511839668?text=Hello%20Chef%20Ridha%2C%20I%20would%20like%20to%20schedule%20a%2010-minute%20Custom%20Cake%20Voice%20Call%20for%20our%20upcoming%20celebration%20in%20Chennai." target="_blank" rel="noopener" class="btn btn-whatsapp">
+            <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg>
+            <span>WhatsApp Chef Ridha</span>
+          </a>
+        </div>
       </div>
 
-      <!-- Direct 10-Min Voice Call Form -->
-      <div style="background: var(--yh-canvas); border: 1px solid var(--yh-ink); padding: 24px;">
-        <h3 style="font-family: var(--font-editorial); font-size: 1.45rem; color: var(--yh-ink); margin-bottom: 4px; font-weight: 400;">Book Your 10-Minute Call</h3>
-        <p style="font-size: 0.84rem; color: var(--yh-muted); margin-bottom: 16px;">Your request goes straight into our kitchen calendar, with no waiting on Instagram DMs.</p>
-
-        <form id="form-consultation-quick">
-          <div style="display: flex; flex-direction: column; gap: 12px;">
-            <input type="text" id="consult-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;" />
-            <div>
-              <label for="consult-name" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Your Full Name *</label>
-              <input type="text" id="consult-name" name="name" autocomplete="name" placeholder="Kavya Ramanathan" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
-            </div>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
-              <div>
-                <label for="consult-phone" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">WhatsApp / Phone *</label>
-                <input type="tel" id="consult-phone" name="phone" autocomplete="tel" placeholder="10-digit mobile" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
-              </div>
-              <div>
-                <label for="consult-email" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Email Address *</label>
-                <input type="email" id="consult-email" name="email" autocomplete="email" placeholder="you@example.com" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
-              </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
-              <div>
-                <label for="consult-date" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Celebration Date *</label>
-                <input type="date" id="consult-date" name="eventDate" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
-              </div>
-              <div>
-                <label for="consult-guests" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Expected Guests *</label>
-                <input type="text" id="consult-guests" name="guestCount" placeholder="40 guests or 100 boxes" required style="width: 100%; padding: 10px 12px; font-size: 0.9rem;" />
-              </div>
-            </div>
-
-            <div>
-              <label for="consult-call-slot" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Best Time to Call You *</label>
-              <select id="consult-call-slot" name="callSlot" style="width: 100%; padding: 10px 12px; font-size: 0.9rem;">
-                <option value="Morning, 11 AM to 1 PM">Morning, 11 AM to 1 PM</option>
-                <option value="Afternoon, 2 PM to 5 PM" selected>Afternoon, 2 PM to 5 PM</option>
-                <option value="Evening, 5 PM to 7:30 PM">Evening, 5 PM to 7:30 PM</option>
-              </select>
-            </div>
-
-            <div style="background: var(--yh-surface); border: 1px dashed var(--yh-rule-mid); padding: 12px;">
-              <label for="consult-photos" style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--yh-ink); margin-bottom: 6px;">Add Up to 3 Cake Inspiration Photos, Optional</label>
-              <input type="file" id="consult-photos" name="referencePhotos" accept="image/*" multiple style="font-size: 0.82rem; width: 100%; cursor: pointer;" />
-              <div id="consult-photo-previews" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;"></div>
-            </div>
-
-            <div>
-              <label for="consult-notes" style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--yh-ink); margin-bottom: 4px;">Your Cake Idea &amp; Area, Optional</label>
-              <textarea id="consult-notes" name="notes" placeholder="2-Tier pastel pink cake, Belgian chocolate truffle, Alwarpet delivery" rows="3" style="width: 100%; padding: 10px 12px; font-size: 0.9rem; resize: vertical;"></textarea>
-            </div>
-
-            <div id="consult-submit-status" style="display: none; padding: 12px; font-size: 0.86rem; line-height: 1.5;"></div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 13px 16px; font-size: 0.9rem; white-space: normal; text-align: center; line-height: 1.3;">
-              Book 10-Min Call with Chef Ridha
-            </button>
+      <div class="card card--soft stack-sm">
+        <div>
+          <h3>Book Your 10-Minute Call</h3>
+          <p class="text-sm">Your request goes straight into our kitchen calendar, with no waiting on Instagram DMs.</p>
+        </div>
+        <form id="form-consultation-quick" class="stack-sm">
+          <input type="text" id="consult-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only" />
+          <div>
+            <label for="consult-name">Your Full Name *</label>
+            <input type="text" id="consult-name" name="name" autocomplete="name" placeholder="Kavya Ramanathan" required />
           </div>
+          <div class="grid-form-2">
+            <div>
+              <label for="consult-phone">WhatsApp / Phone *</label>
+              <input type="tel" id="consult-phone" name="phone" autocomplete="tel" placeholder="10-digit mobile" required />
+            </div>
+            <div>
+              <label for="consult-email">Email Address *</label>
+              <input type="email" id="consult-email" name="email" autocomplete="email" placeholder="you@example.com" required />
+            </div>
+          </div>
+          <div class="grid-form-2">
+            <div>
+              <label for="consult-date">Celebration Date *</label>
+              <input type="date" id="consult-date" name="eventDate" required />
+            </div>
+            <div>
+              <label for="consult-guests">Expected Guests *</label>
+              <input type="text" id="consult-guests" name="guestCount" placeholder="40 guests or 100 boxes" required />
+            </div>
+          </div>
+          <div>
+            <label for="consult-call-slot">Best Time to Call You *</label>
+            <select id="consult-call-slot" name="callSlot">
+              <option value="Morning, 11 AM to 1 PM">Morning, 11 AM to 1 PM</option>
+              <option value="Afternoon, 2 PM to 5 PM" selected>Afternoon, 2 PM to 5 PM</option>
+              <option value="Evening, 5 PM to 7:30 PM">Evening, 5 PM to 7:30 PM</option>
+            </select>
+          </div>
+          <div class="card card--compact card--dashed stack-xs">
+            <label for="consult-photos">Add Up to 3 Cake Inspiration Photos, Optional</label>
+            <input type="file" id="consult-photos" name="referencePhotos" accept="image/*" multiple />
+            <div id="consult-photo-previews" class="row-sm"></div>
+          </div>
+          <div>
+            <label for="consult-notes">Your Cake Idea &amp; Area, Optional</label>
+            <textarea id="consult-notes" name="notes" placeholder="2-Tier pastel pink cake, Belgian chocolate truffle, Alwarpet delivery" rows="3"></textarea>
+          </div>
+          <div id="consult-submit-status" class="is-hidden text-sm"></div>
+          <button type="submit" class="btn btn-primary btn-full">Book 10-Min Call with Chef Ridha</button>
         </form>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Simple Read-Only Size & Starting Price Reference Guide -->
-  <section style="max-width: 1200px; margin: 0 auto 56px; padding: 0 16px;">
-    <div style="text-align: center; max-width: 640px; margin: 0 auto 24px;">
-      <div class="section-label-chip">Starting Price Guide</div>
-      <h2 style="font-family: var(--font-editorial); font-size: 1.75rem; color: var(--color-plum-royal); margin: 8px 0 6px;">Custom Cake Sizes &amp; Starting Prices</h2>
-      <p style="font-size: 0.92rem; color: var(--color-text-muted);">
-        These are starting prices. Final price depends on design, flavour, and date. No surprises on the call.
-      </p>
-    </div>
+    <section class="stack">
+      <div class="text-center max-w-narrow">
+        <span class="kicker">Starting Price Guide</span>
+        <h2>Custom Cake Sizes &amp; Starting Prices</h2>
+        <p class="text-sm">These are starting prices. Final price depends on design, flavour, and date. No surprises on the call.</p>
+      </div>
+      <div class="grid-auto">
+        <article class="card card--media">
+          <img src="assets/images/bento-noir-clean.jpg" alt="Velvet Noir Bento Cake" loading="lazy" />
+          <div class="card--media-body">
+            <h3>Bento Petite Cake</h3>
+            <p class="text-sm">0.5 kg, Serves 2 to 4 guests, Short custom message</p>
+            <strong class="price-tag">Starts at ₹850</strong>
+          </div>
+        </article>
+        <article class="card card--media">
+          <img src="assets/images/tier-mini-couture.jpg" alt="Mini Cake Box of 4" loading="lazy" />
+          <div class="card--media-body">
+            <h3>Mini Cake Box of 4</h3>
+            <p class="text-sm">600g total, 4 hand-piped mini cakes</p>
+            <strong class="price-tag">Starts at ₹1,200</strong>
+          </div>
+        </article>
+        <article class="card card--media">
+          <img src="assets/images/tier-single-petite.jpg" alt="Single Tier Celebration Cake" loading="lazy" />
+          <div class="card--media-body">
+            <h3>Single-Tier Celebration Cake</h3>
+            <p class="text-sm">1.0 kg, Serves 8 to 12 guests, Vintage or floral piping</p>
+            <strong class="price-tag">Starts at ₹1,650</strong>
+          </div>
+        </article>
+        <article class="card card--media">
+          <img src="assets/images/tier-two-tier-milestone.jpg" alt="Two-Tier Milestone Cake" loading="lazy" />
+          <div class="card--media-body">
+            <h3>Two-Tier Grand Milestone</h3>
+            <p class="text-sm">2.5 kg, Serves 18 to 24 guests, Pearls &amp; ruffle piping</p>
+            <strong class="price-tag">Starts at ₹3,950</strong>
+          </div>
+        </article>
+        <article class="card card--media">
+          <img src="assets/images/tier-three-tier-grand.jpg" alt="Three-Tier Royal Wedding Cake" loading="lazy" />
+          <div class="card--media-body">
+            <h3>Three-Tier Wedding Centerpiece</h3>
+            <p class="text-sm">4.5 kg+, Serves 35 to 60 guests, Sugar florals &amp; gold leaf</p>
+            <strong class="price-tag">Starts at ₹6,500</strong>
+          </div>
+        </article>
+      </div>
 
-    <div class="bespoke-guide-grid">
-      <article class="bespoke-guide-card">
-        <img src="assets/images/bento-noir-clean.jpg" alt="Velvet Noir Bento Cake" loading="lazy" />
-        <div class="bespoke-guide-body">
-          <h3>Bento Petite Cake</h3>
-          <p class="bespoke-guide-meta">0.5 kg, Serves 2 to 4 guests, Short custom message</p>
-          <div class="bespoke-guide-price">Starts at ₹850</div>
+      <div class="card card--soft text-center stack-xs">
+        <p><strong>Looking to order ready-made Festive Plum Cakes, Corporate Hampers, or Daily Desserts right now?</strong></p>
+        <div>
+          <a href="collection.html" class="btn btn-primary btn-sm">Browse Ready-to-Order Menu <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></a>
         </div>
-      </article>
-
-      <article class="bespoke-guide-card">
-        <img src="assets/images/tier-mini-couture.jpg" alt="Mini Cake Box of 4" loading="lazy" />
-        <div class="bespoke-guide-body">
-          <h3>Mini Cake Box of 4</h3>
-          <p class="bespoke-guide-meta">600g total, 4 hand-piped mini cakes</p>
-          <div class="bespoke-guide-price">Starts at ₹1,200</div>
-        </div>
-      </article>
-
-      <article class="bespoke-guide-card">
-        <img src="assets/images/tier-single-petite.jpg" alt="Single Tier Celebration Cake" loading="lazy" />
-        <div class="bespoke-guide-body">
-          <h3>Single-Tier Celebration Cake</h3>
-          <p class="bespoke-guide-meta">1.0 kg, Serves 8 to 12 guests, Vintage or floral piping</p>
-          <div class="bespoke-guide-price">Starts at ₹1,650</div>
-        </div>
-      </article>
-
-      <article class="bespoke-guide-card">
-        <img src="assets/images/tier-two-tier-milestone.jpg" alt="Two-Tier Milestone Cake" loading="lazy" />
-        <div class="bespoke-guide-body">
-          <h3>Two-Tier Grand Milestone</h3>
-          <p class="bespoke-guide-meta">2.5 kg, Serves 18 to 24 guests, Pearls &amp; ruffle piping</p>
-          <div class="bespoke-guide-price">Starts at ₹3,950</div>
-        </div>
-      </article>
-
-      <article class="bespoke-guide-card">
-        <img src="assets/images/tier-three-tier-grand.jpg" alt="Three-Tier Royal Wedding Cake" loading="lazy" />
-        <div class="bespoke-guide-body">
-          <h3>Three-Tier Wedding Centerpiece</h3>
-          <p class="bespoke-guide-meta">4.5 kg+, Serves 35 to 60 guests, Sugar florals &amp; gold leaf</p>
-          <div class="bespoke-guide-price">Starts at ₹6,500</div>
-        </div>
-      </article>
-    </div>
-
-    <div class="yh-open-frame yh-reveal" style="text-align: center; margin-top: 28px; padding: 22px 24px; background: var(--yh-surface); border-top: 1px solid var(--yh-ink);">
-      <p style="font-size: 0.94rem; color: var(--yh-ink); font-weight: 600; margin-bottom: 12px;">
-        Looking to order ready-made Festive Plum Cakes, Corporate Hampers, or Daily Desserts right now?
-      </p>
-      <a href="collection.html" class="btn btn-primary btn-sm">Browse Ready-to-Order Menu <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></a>
-    </div>
-  </section>
+      </div>
+    </section>
+  </main>
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="site-footer"></div>
 
-  <!-- Site Footer -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <!-- TODO: Chef Ridha to add 14-digit FSSAI registration number -->
-      <p style="font-size: 0.94rem; color: var(--yh-ink); margin: 0 0 28px; line-height: 1.6; max-width: 72ch;">
-        Your Huckleberry: eggless cakes and desserts, Nungambakkam, Chennai. Open Tue–Sun, 11 AM–9 PM. FSSAI: [NUMBER]. WhatsApp: <a href="https://wa.me/918511839668" target="_blank" rel="noopener">+91 85118 39668</a>.
-      </p>
-      <div class="footer-columns">
-        <div class="footer-brand">
-          <h3>Your Huckleberry</h3>
-          <p>
-            100% pure vegetarian eggless cakes, cheesecakes, mini boxes, and daily bakes from our Nungambakkam kitchen on Shafee Mohammed Road, Chennai 600006.
-          </p>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Bakery Menu</h4>
-          <ul class="footer-links-list">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="collection.html">Order Menu &amp; Hampers</a></li>
-            <li><a href="custom-cakes.html">Custom Cakes</a></li>
-            <li><a href="pipeline.html">Track Order</a></li>
-            <li><a href="gallery.html">Gallery</a></li>
-            <li><a href="location.html">Studio &amp; Pickup</a></li>
-            <li><a href="faq.html">FAQs</a></li>
-            <li><a href="policies.html">Store Policies &amp; Privacy</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Kitchen Contact</h4>
-          <p style="font-size: 0.86rem; margin-bottom: 6px;">Shafee Mohammed Road, Nungambakkam, Chennai 600006</p>
-          <p style="font-size: 0.86rem; margin-bottom: 6px;">WhatsApp: <button type="button" class="yh-copy-inline" data-copy="+91 85118 39668">+91 85118 39668</button></p>
-          <p style="font-size: 0.86rem; margin-bottom: 6px;">Orders Email: <button type="button" class="yh-copy-inline" data-copy="orders@yourhuckleberry.in">orders@yourhuckleberry.in</button></p>
-          <p style="font-size: 0.86rem;">Instagram: <a href="https://www.instagram.com/huckleberry.inn" target="_blank" rel="noopener">@huckleberry.inn</a></p>
-        </div>
-      </div>
-      <div class="footer-legal-bar">
-        <div>© 2026 Your Huckleberry (<a href="https://yourhuckleberry.in">yourhuckleberry.in</a>). All rights reserved.</div>
-        <div>100% Pure Veg Eggless Bakery, Nungambakkam, Chennai 600006 · FSSAI: [NUMBER]</div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="firebase-config.js?v=5.4.1"></script>
+  <script src="js/include.js?v=2.0.0" defer></script>
+  <script src="firebase-config.js?v=5.4.1" defer></script>
   <script type="module" src="firebase-service.js?v=10.6.0"></script>
-  <script src="data.js?v=5.8.0"></script>
-  <script src="app.js?v=5.8.2"></script>
+  <script src="data.js?v=5.8.0" defer></script>
+  <script src="app.js?v=5.9.0" defer></script>
 </body>
 </html>

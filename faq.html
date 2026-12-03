@@ -6,13 +6,12 @@
   <title>FAQs &amp; Ordering Guide | Your Huckleberry (@huckleberry.inn) Chennai</title>
   <meta name="description" content="Frequently asked questions about custom cakes, 100% pure veg eggless recipes, direct UPI checkout and custom cake bookings, Chennai delivery zones, and storage at Your Huckleberry." />
   <link rel="canonical" href="https://yourhuckleberry.in/faq.html" />
-  <!-- Open Graph -->
   <meta property="og:title" content="FAQs &amp; Ordering Guide | Your Huckleberry Chennai" />
   <meta property="og:description" content="Clear guidance on ordering, 100% pure veg recipes, payment via UPI, and storage in Chennai's climate." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yourhuckleberry.in/faq.html" />
   <meta property="og:image" content="https://yourhuckleberry.in/assets/images/hero-chocolate-tart.webp" />
-    <script type="application/ld+json">
+  <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -35,301 +34,130 @@
     ]
   }
   </script>
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
-  <link rel="stylesheet" href="style.css?v=5.6.0" />
-  <link rel="stylesheet" href="atelier-theme.css?v=9.7.2" />
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="css/tokens.css?v=2.0.0" as="style" />
+  <link rel="preload" href="css/components.css?v=2.0.0" as="style" />
+  <link rel="stylesheet" href="css/main.css?v=2.0.0" />
 </head>
-<body>
-<!-- Minimalist Sticky Header -->
-  <header class="site-navbar">
-    <div class="navbar-inner">
-      <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
-        <img src="assets/images/huckleberry-arch-logo.png" alt="" width="46" height="46" class="yh-brand-arch-mark" />
-        <div class="brand-meta">
-          <span class="brand-name">Your Huckleberry</span>
-          <span class="brand-locale">Nungambakkam, Chennai</span>
+<body data-page="faq">
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-breadcrumb"><a href="index.html">Home</a><span>/</span><span>Bakery FAQs</span></div>
+    <div class="kicker">Client Advisory &amp; Transparency</div>
+    <h1>Ordering &amp; Bakery FAQs</h1>
+    <p>Clear answers on pure vegetarian eggless sourcing, tropical climate storage, Chennai delivery zones, and our direct UPI booking process.</p>
+    <div class="row-sm justify-center mt-4">
+      <span class="trust-pill"><span class="fssai-veg-marker"></span> 100% Eggless Pure Veg</span>
+      <span class="trust-pill">UPI Verified: eoteatop@okicici</span>
+      <span class="trust-pill">Full Quality Guarantee</span>
+    </div>
+  </section>
+
+  <main class="container container--narrow section--flush stack-md">
+    <div class="media-frame">
+      <img src="assets/images/hero-patisserie-showcase.jpg" alt="Your Huckleberry Celebration Showcase" loading="lazy" />
+    </div>
+
+    <div class="stack-sm">
+      <details class="card faq-item" open>
+        <summary>
+          <span>Are all creations at Your Huckleberry 100% vegetarian and eggless?</span>
+          <span class="faq-icon-indicator">+</span>
+        </summary>
+        <div class="faq-answer-body stack-sm">
+          <p><strong>Yes, without exception.</strong> Every creation leaving our Nungambakkam kitchen is handcrafted with a 100% pure vegetarian, eggless recipe using French dairy, cultured butter, Belgian couverture chocolate, and Madagascar vanilla without eggs, gelatin, or animal rennet.</p>
+          <div class="grid-form-2">
+            <div class="media-frame"><img src="assets/images/flavour-pistachio-raspberry.jpg" alt="Pistachio Raspberry Eggless Cake Slice" loading="lazy" /></div>
+            <div class="media-frame"><img src="assets/images/flavour-valrhona-noir.jpg" alt="Valrhona Noir Salted Caramel Eggless Cake Slice" loading="lazy" /></div>
+          </div>
         </div>
-      </a>
-      <nav aria-label="Main Navigation">
-        <ul class="nav-menu">
-          <li><a href="collection.html">Menu</a></li>
-          <li><a href="custom-cakes.html">Custom Cakes</a></li>
-          <li><a href="pipeline.html">Track Order</a></li>
-          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
-          <li>
-            <details class="hb-nav-more">
-              <summary><span>More</span> <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chevron-down"></use></svg></summary>
-              <ul class="hb-nav-more-menu">
-                <li><a href="location.html">Studio</a></li>
-                <li><a href="faq.html" class="active">FAQs</a></li>
-                <li><a href="policies.html">Policies</a></li>
-                <li><a href="gallery.html">Gallery</a></li>
-              </ul>
-            </details>
-          </li>
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <button type="button" id="btn-nav-bag" class="hb-nav-bag-btn" aria-label="View Order Bag">
-          <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-bag"></use></svg>
-          <span>Bag (<span class="hb-nav-bag-count">0</span>)</span>
-        </button>
-        <button id="btn-mobile-nav" class="mobile-nav-toggle" aria-label="Open Navigation Menu" aria-expanded="false">
-          <span class="nav-bar"></span>
-          <span class="nav-bar"></span>
-          <span class="nav-bar"></span>
-        </button>
-      </div>
-    </div>
+      </details>
 
-    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
-    <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
-      <ul class="mobile-drawer-links">
-        <li><a href="index.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-home"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Home</span><span class="nav-item-desc">Today's Bakes &amp; Delivery PIN Check</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li><a href="collection.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-cake"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Menu</span><span class="nav-item-desc">Signature Cakes &amp; Daily Bakes</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li><a href="custom-cakes.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-phone"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Custom Cakes</span><span class="nav-item-desc">10-Min Call with Chef Ridha</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li><a href="pipeline.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-clock"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Track Order</span><span class="nav-item-desc">Live #HK Status Updates</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li>
-          <details class="hb-drawer-more" open>
-            <summary><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></span><span>More</span><span class="hb-drawer-chevron"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chevron-down"></use></svg></span></summary>
-            <ul class="hb-drawer-more-list">
-              <li><a href="location.html">Studio</a></li>
-              <li><a href="collection.html?category=festive">Festive</a></li>
-              <li><a href="faq.html" class="active">FAQs</a></li>
-              <li><a href="policies.html">Policies</a></li>
-              <li><a href="gallery.html">Gallery</a></li>
-            </ul>
-          </details>
-        </li>
-      </ul>
-      <div class="mobile-drawer-footer">
-        <a href="https://wa.me/918511839668" target="_blank" rel="noopener" class="drawer-whatsapp-btn">
-          <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg>
-          <span>WhatsApp: +91 85118 39668</span>
-        </a>
-      </div>
-    </div>
-  </header>
+      <details class="card faq-item">
+        <summary>
+          <span>How far in advance should I book my celebration cake?</span>
+          <span class="faq-icon-indicator">+</span>
+        </summary>
+        <div class="faq-answer-body">
+          <p>For <strong>Mini Cake Quad boxes and Bento cakes</strong>, same-day and next-day pickup or delivery are often available depending on daily kitchen batches. For custom tiered celebration cakes (Single-Tier Classic, Two-Tier Milestone, or Three-Tier Wedding cakes), we recommend booking <strong>24 to 48 hours in advance</strong> so Chef Ridha has time for piping, stabilization, and chilled setting.</p>
+        </div>
+      </details>
 
-  <!-- Page Hero Banner -->
-  <section class="page-hero-banner">
-    <div class="page-breadcrumb">
-      <a href="index.html">Home</a>
-      <span class="crumb-separator">/</span>
-      <span>Bakery FAQs</span>
-    </div>
-    <div class="section-label-chip">Client Advisory &amp; Transparency</div>
-    <h1>
-      <span>Ordering &amp; Bakery FAQs</span> &amp; FAQs
-    </h1>
-    <p class="page-hero-desc">
-      Clear answers on pure vegetarian eggless sourcing, tropical climate storage, Chennai delivery zones, and our direct UPI booking protocol.
-    </p>
-    <div class="page-hero-meta">
-      <span class="hero-trust-pill"><span class="fssai-veg-marker"></span> 100% Eggless Pure Veg</span>
-      <span class="hero-trust-pill">UPI Verified: eoteatop@okicici</span>
-      <span class="hero-trust-pill">Full Quality Guarantee</span>
-    </div>
-  </section>
+      <details class="card faq-item">
+        <summary>
+          <span>How should I store and serve my cake in Chennai's tropical climate?</span>
+          <span class="faq-icon-indicator">+</span>
+        </summary>
+        <div class="faq-answer-body stack-sm">
+          <p>Keep your cake refrigerated at <strong>4°C to 8°C</strong> right after delivery. For the softest sponge and silky ganache, bring the cake out of the refrigerator <strong>15 to 20 minutes before slicing</strong>.</p>
+          <div class="media-frame"><img src="assets/images/tier-two-tier-milestone.jpg" alt="Two-Tier Milestone Cake Chilled Presentation" loading="lazy" /></div>
+        </div>
+      </details>
 
-  <!-- Photographic Spotlight Banner -->
-  <section style="max-width: 900px; margin: 0 auto 30px; padding: 0 24px;">
-    <div style="border-radius: 20px; overflow: hidden; height: 260px; border: 1.5px solid rgba(212,175,55,0.3); box-shadow: 0 12px 30px rgba(44,17,51,0.08);">
-      <img src="assets/images/hero-patisserie-showcase.jpg" alt="Your Huckleberry Celebration Showcase" style="width: 100%; height: 100%; object-fit: cover;" />
-    </div>
-  </section>
+      <details class="card faq-item">
+        <summary>
+          <span>Which areas in Chennai do you deliver to? Can I pick up in person?</span>
+          <span class="faq-icon-indicator">+</span>
+        </summary>
+        <div class="faq-answer-body">
+          <p>We provide air-conditioned car delivery across <strong>Nungambakkam, Wallace Gardens, Thousand Lights, Alwarpet, Gopalapuram, T. Nagar, Anna Nagar, Kilpauk, Adyar, Besant Nagar, ECR, and OMR</strong>. Free in-person pickup is also available at our Shafee Mohammed Road kitchen.</p>
+        </div>
+      </details>
 
-  <!-- FAQ Accordion Section with Glassmorphic Cards -->
-  <section class="faq-section" style="padding-top: 10px;">
-    <div class="faq-container">
-      <div class="faq-accordion-list">
-        
-        <!-- Question 1: 100% Eggless Veg -->
-        <details class="faq-item" open>
-          <summary class="faq-summary">
-            <span class="faq-question-text">Are all creations at Your Huckleberry 100% vegetarian / eggless?</span>
-            <span class="faq-icon-indicator">+</span>
-          </summary>
-          <div class="faq-answer-body">
-            <p style="margin-bottom: 12px;">
-              <strong>Yes, without exception.</strong> Every single creation leaving our Nungambakkam kitchen is handcrafted with a 100% pure vegetarian, eggless recipe. We use premium French dairy, cultured high-fat butter, pure Belgian chocolate couverture, and Madagascar bourbon vanilla to ensure supreme moisture, smooth crumb, and luxurious texture without ever using eggs, gelatin, or animal rennet.
-            </p>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
-              <img src="assets/images/flavour-pistachio-raspberry.jpg" alt="Pistachio Raspberry Eggless Cake Slice" style="border-radius: 12px; width: 100%; height: 140px; object-fit: cover;" />
-              <img src="assets/images/flavour-valrhona-noir.jpg" alt="Valrhona Noir Salted Caramel Eggless Cake Slice" style="border-radius: 12px; width: 100%; height: 140px; object-fit: cover;" />
+      <details class="card faq-item">
+        <summary>
+          <span>How does Direct UPI payment work for menu orders vs custom wedding cakes?</span>
+          <span class="faq-icon-indicator">+</span>
+        </summary>
+        <div class="faq-answer-body stack">
+          <p>Ready-to-order menu treats, Signature Cakes, festive hampers, ₹39 Trial treats, and 7 PM Evening Saver boxes are paid via direct UPI at checkout with zero gateway fees. For custom wedding and multi-tier cakes planned on a 10-minute call with Chef Ridha, a <strong>50% UPI advance deposit</strong> locks your event date and oven slot.</p>
+          <div class="card card--soft card--compact stack-sm text-center">
+            <span class="qr-step-chip">Official Kitchen Payment QR</span>
+            <strong>Payee: Your Huckleberry (huckle berry)</strong>
+            <img src="assets/payment-qr.jpg" alt="Official Your Huckleberry Payment QR Code" class="modal-qr-img" loading="lazy" />
+            <div class="row-sm justify-center">
+              <code>eoteatop@okicici</code>
+              <button type="button" class="btn-copy-upi" data-upi="eoteatop@okicici" title="Copy UPI ID">Copy</button>
             </div>
+            <p class="text-xs">Google Pay, PhonePe, Paytm, BHIM, iMobile</p>
+            <a href="upi://pay?pa=eoteatop@okicici&pn=huckle%20berry&cu=INR" class="btn btn-primary btn-full">Pay via UPI App Directly</a>
           </div>
-        </details>
+          <p class="text-sm">Once transferred, share a screenshot with your order token to <a href="https://wa.me/918511839668" target="_blank" rel="noopener" class="btn-link">+91 85118 39668 on WhatsApp</a> for confirmation.</p>
+        </div>
+      </details>
 
-        <!-- Question 2: Advance Booking -->
-        <details class="faq-item">
-          <summary class="faq-summary">
-            <span class="faq-question-text">How far in advance should I book my celebration cake?</span>
-            <span class="faq-icon-indicator">+</span>
-          </summary>
-          <div class="faq-answer-body">
-            <p>
-              For our <strong>Mini Cake Quad boxes and Bento cakes</strong>, same-day and next-day pickup or dispatch are frequently available depending on daily kitchen batches. For custom tiered celebration cakes (Single-Tier Classic, Two-Tier Grand Milestone, or Three-Tier Couturier), we recommend locking your oven slot <strong>24 to 48 hours in advance</strong>. This allows our chefs ample time for delicate hand-piped detailing, structural stabilization, and chilled setting.
-            </p>
-          </div>
-        </details>
+      <details class="card faq-item">
+        <summary>
+          <span>Can I customize the color palette, piped plaque inscription, or allergen details?</span>
+          <span class="faq-icon-indicator">+</span>
+        </summary>
+        <div class="faq-answer-body">
+          <p><strong>Yes!</strong> Book a quick 10-minute voice call on our <a href="custom-cakes.html" class="btn-link">Custom &amp; Wedding Cakes page</a> and upload up to 3 inspiration photos. Chef Ridha will personally finalize custom pastel colors, ribbons, piped messages, or nut-free requests.</p>
+        </div>
+      </details>
 
-        <!-- Question 3: Storage & Climate -->
-        <details class="faq-item">
-          <summary class="faq-summary">
-            <span class="faq-question-text">How should I store and serve my cake in Chennai's tropical climate?</span>
-            <span class="faq-icon-indicator">+</span>
-          </summary>
-          <div class="faq-answer-body">
-            <p style="margin-bottom: 12px;">
-              Chennai's warmth requires mindful handling of high-grade European buttercream and ganache. Keep your cake refrigerated at <strong>4°C to 8°C</strong> immediately upon receipt. For optimal flavor bloom and silky mouthfeel, bring the cake out of the refrigerator approximately <strong>15 to 20 minutes prior to cutting</strong>.
-            </p>
-            <div style="border-radius: 12px; overflow: hidden; height: 160px; margin-top: 10px;">
-              <img src="assets/images/tier-two-tier-milestone.jpg" alt="Two-Tier Milestone Cake Chilled Presentation" style="width: 100%; height: 100%; object-fit: cover;" />
-            </div>
-          </div>
-        </details>
-
-        <!-- Question 4: Delivery Areas -->
-        <details class="faq-item">
-          <summary class="faq-summary">
-            <span class="faq-question-text">Which areas in Chennai do you deliver to? Can I pick up in person?</span>
-            <span class="faq-icon-indicator">+</span>
-          </summary>
-          <div class="faq-answer-body">
-            <p>
-              We provide dedicated temperature-controlled air-conditioned delivery across <strong>Nungambakkam, Wallace Gardens, Thousand Lights, Alwarpet, Gopalapuram, T. Nagar, Anna Nagar, Kilpauk, Adyar, Besant Nagar, ECR, and OMR</strong>. You are also welcome to schedule complimentary in-person collection at our Shafee Mohammed Road kitchen.
-            </p>
-          </div>
-        </details>
-
-        <!-- Question 5: Direct UPI & 50% Bespoke Advance with Embedded Payment QR -->
-        <details class="faq-item">
-          <summary class="faq-summary">
-            <span class="faq-question-text">How does Direct UPI payment work for menu orders vs custom wedding cakes?</span>
-            <span class="faq-icon-indicator">+</span>
-          </summary>
-          <div class="faq-answer-body">
-            <p>
-              Ready-to-order menu treats, Signature Cakes, festive hampers, ₹39 Trial treats, and 7 PM Surplus boxes are paid directly via UPI at checkout with zero payment gateway fees. For custom wedding and multi-tier centerpieces booked on a 10-minute call with Chef Ridha, a <strong>50% UPI advance deposit</strong> locks your event date, oven time, and fresh ingredient sourcing.
-            </p>
-
-            <!-- High-Quality Glassmorphic Payment QR Card Embedded in FAQ -->
-            <div class="payment-qr-card" style="margin: 18px 0; text-align: center;">
-              <div class="qr-card-header">
-                <span class="qr-step-chip">Official Kitchen Payment QR</span>
-                <div class="qr-advance-amount">Payee: Your Huckleberry (huckle berry)</div>
-              </div>
-              <div class="qr-image-wrapper">
-                <img src="assets/payment-qr.jpg" alt="Official Your Huckleberry Payment QR Code" class="modal-qr-img" style="width: 185px;" />
-                <div class="qr-payee-info">
-                  <div class="qr-upi-pill">
-                    <span class="upi-id-code">eoteatop@okicici</span>
-                    <button type="button" class="btn-copy-upi" data-upi="eoteatop@okicici" title="Copy UPI ID">Copy</button>
-                  </div>
-                </div>
-              </div>
-              <div class="qr-apps-row">
-                <span>Google Pay</span>, <span>PhonePe</span>, <span>Paytm</span>, <span>BHIM</span>, <span>iMobile</span>
-              </div>
-              <div class="qr-direct-pay-action" style="margin-top: 12px;">
-                <a href="upi://pay?pa=eoteatop@okicici&pn=huckle%20berry&cu=INR" class="btn-upi-app-link">
-                  <span>Pay via UPI App Directly</span>
-                </a>
-              </div>
-            </div>
-
-            <p style="font-size: 0.85rem; color: var(--color-text-muted);">
-              Once transferred, share a screenshot of your payment with your order token to <a href="https://wa.me/918511839668" target="_blank" rel="noopener" style="color: var(--color-gold-deep); font-weight: 600;">+91 8511839668 on WhatsApp</a> for instant reservation confirmation.
-            </p>
-          </div>
-        </details>
-
-        <!-- Question 6: Customization -->
-        <details class="faq-item">
-          <summary class="faq-summary">
-            <span class="faq-question-text">Can I customize the color palette, piped plaque inscription, or allergen details?</span>
-            <span class="faq-icon-indicator">+</span>
-          </summary>
-          <div class="faq-answer-body">
-            <p>
-              <strong>Yes!</strong> Book a quick 10-minute voice call on our <a href="custom-cakes.html" style="color: var(--color-gold-deep); font-weight: 600;">Custom &amp; Wedding Cakes page</a> and upload up to 3 inspiration photos. Chef Ridha will personally help you finalize custom pastel tint matching, ribbon accents, piped inscriptions, or specific allergen protocols such as nut-free recipes.
-            </p>
-          </div>
-        </details>
-
-        <!-- Question 7: Packaging & Transit -->
-        <details class="faq-item">
-          <summary class="faq-summary">
-            <span class="faq-question-text">How are fragile multi-tiered and mini cake boxes packaged for transit?</span>
-            <span class="faq-icon-indicator">+</span>
-          </summary>
-          <div class="faq-answer-body">
-            <p style="margin-bottom: 12px;">
-              Every cake is secured in reinforced custom-fit stabilizer presentation boxes, surrounded by temperature buffers and tied with signature satin ribbons. Multi-tiered centerpieces are anchored with food-safe internal support dowels to ensure zero shifting during Chennai transit.
-            </p>
-            <div style="border-radius: 12px; overflow: hidden; height: 160px;">
-              <img src="assets/images/tier-mini-couture.jpg" alt="Mini Cake Luxury Presentation Packaging" style="width: 100%; height: 100%; object-fit: cover;" />
-            </div>
-          </div>
-        </details>
-
-      </div>
+      <details class="card faq-item">
+        <summary>
+          <span>How are fragile multi-tiered and mini cake boxes packaged for transit?</span>
+          <span class="faq-icon-indicator">+</span>
+        </summary>
+        <div class="faq-answer-body stack-sm">
+          <p>Every cake is packed in reinforced stabilizer boxes tied with satin ribbons. Multi-tiered cakes are anchored with food-safe internal support dowels to prevent shifting during Chennai transit.</p>
+          <div class="media-frame"><img src="assets/images/tier-mini-couture.jpg" alt="Mini Cake Presentation Packaging" loading="lazy" /></div>
+        </div>
+      </details>
     </div>
-  </section>
+  </main>
 
-  <!-- Floating Toast Notification Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="site-footer"></div>
 
-  <!-- Site Footer -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <!-- TODO: Chef Ridha to add 14-digit FSSAI registration number -->
-      <p style="font-size: 0.94rem; color: var(--yh-ink); margin: 0 0 28px; line-height: 1.6; max-width: 72ch;">
-        Your Huckleberry: eggless cakes and desserts, Nungambakkam, Chennai. Open Tue–Sun, 11 AM–9 PM. FSSAI: [NUMBER]. WhatsApp: <a href="https://wa.me/918511839668" target="_blank" rel="noopener">+91 85118 39668</a>.
-      </p>
-      <div class="footer-columns">
-        <div class="footer-brand">
-          <h3>Your Huckleberry</h3>
-          <p>
-            100% pure vegetarian eggless cakes, cheesecakes, mini boxes, and daily bakes from our Nungambakkam kitchen on Shafee Mohammed Road, Chennai 600006.
-          </p>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Bakery Menu</h4>
-          <ul class="footer-links-list">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="collection.html">Order Menu &amp; Hampers</a></li>
-            <li><a href="custom-cakes.html">Custom Cakes</a></li>
-            <li><a href="pipeline.html">Track Order</a></li>
-            <li><a href="gallery.html">Gallery</a></li>
-            <li><a href="location.html">Studio &amp; Pickup</a></li>
-            <li><a href="faq.html">FAQs</a></li>
-            <li><a href="policies.html">Store Policies &amp; Privacy</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Kitchen Contact</h4>
-          <p style="font-size: 0.86rem; margin-bottom: 6px;">Shafee Mohammed Road, Nungambakkam, Chennai 600006</p>
-          <p style="font-size: 0.86rem; margin-bottom: 6px;">WhatsApp: <button type="button" class="yh-copy-inline" data-copy="+91 85118 39668">+91 85118 39668</button></p>
-          <p style="font-size: 0.86rem; margin-bottom: 6px;">Orders Email: <button type="button" class="yh-copy-inline" data-copy="orders@yourhuckleberry.in">orders@yourhuckleberry.in</button></p>
-          <p style="font-size: 0.86rem;">Instagram: <a href="https://www.instagram.com/huckleberry.inn" target="_blank" rel="noopener">@huckleberry.inn</a></p>
-        </div>
-      </div>
-      <div class="footer-legal-bar">
-        <div>© 2026 Your Huckleberry (<a href="https://yourhuckleberry.in">yourhuckleberry.in</a>). All rights reserved.</div>
-        <div>100% Pure Veg Eggless Bakery, Nungambakkam, Chennai 600006 · FSSAI: [NUMBER]</div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="firebase-config.js?v=5.4.1"></script>
+  <script src="js/include.js?v=2.0.0" defer></script>
+  <script src="firebase-config.js?v=5.4.1" defer></script>
   <script type="module" src="firebase-service.js?v=10.6.0"></script>
-  <script src="data.js?v=5.8.0"></script>
-  <script src="app.js?v=5.8.2"></script>
+  <script src="data.js?v=5.8.0" defer></script>
+  <script src="app.js?v=5.9.0" defer></script>
 </body>
 </html>

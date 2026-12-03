@@ -11,102 +11,31 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yourhuckleberry.in/policies.html" />
   <meta property="og:image" content="https://yourhuckleberry.in/assets/images/hero-chocolate-tart.webp" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
-  <link rel="stylesheet" href="style.css?v=5.6.0" />
-  <link rel="stylesheet" href="atelier-theme.css?v=9.7.2" />
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="css/tokens.css?v=2.0.0" as="style" />
+  <link rel="preload" href="css/components.css?v=2.0.0" as="style" />
+  <link rel="stylesheet" href="css/main.css?v=2.0.0" />
 </head>
-<body>
-<header class="site-navbar">
-    <div class="navbar-inner">
-      <a href="index.html" class="brand-wrapper" aria-label="Your Huckleberry Home">
-        <img src="assets/images/huckleberry-arch-logo.png" alt="" width="46" height="46" class="yh-brand-arch-mark" />
-        <div class="brand-meta">
-          <span class="brand-name">Your Huckleberry</span>
-          <span class="brand-locale">Nungambakkam, Chennai</span>
-        </div>
-      </a>
-      <nav aria-label="Main Navigation">
-        <ul class="nav-menu">
-          <li><a href="collection.html">Menu</a></li>
-          <li><a href="custom-cakes.html">Custom Cakes</a></li>
-          <li><a href="pipeline.html">Track Order</a></li>
-          <li><a href="collection.html?category=festive" class="nav-festive-link">Festive</a></li>
-          <li>
-            <details class="hb-nav-more">
-              <summary><span>More</span> <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chevron-down"></use></svg></summary>
-              <ul class="hb-nav-more-menu">
-                <li><a href="location.html">Studio</a></li>
-                <li><a href="faq.html">FAQs</a></li>
-                <li><a href="policies.html" class="active">Policies</a></li>
-                <li><a href="gallery.html">Gallery</a></li>
-              </ul>
-            </details>
-          </li>
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <button type="button" id="btn-nav-bag" class="hb-nav-bag-btn" aria-label="View Order Bag">
-          <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-bag"></use></svg>
-          <span>Bag (<span class="hb-nav-bag-count">0</span>)</span>
-        </button>
-        <button id="btn-mobile-nav" class="mobile-nav-toggle" aria-label="Open Navigation Menu" aria-expanded="false">
-          <span class="nav-bar"></span>
-          <span class="nav-bar"></span>
-          <span class="nav-bar"></span>
-        </button>
-      </div>
-    </div>
+<body data-page="policies">
+  <div id="site-header"></div>
 
-    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
-    <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
-      <ul class="mobile-drawer-links">
-        <li><a href="index.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-home"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Home</span><span class="nav-item-desc">Today's Bakes &amp; Delivery PIN Check</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li><a href="collection.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-cake"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Menu</span><span class="nav-item-desc">Signature Cakes &amp; Daily Bakes</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li><a href="custom-cakes.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-phone"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Custom Cakes</span><span class="nav-item-desc">10-Min Call with Chef Ridha</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li><a href="pipeline.html" class="mobile-link"><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-clock"></use></svg></span><div class="nav-item-content"><span class="nav-item-title">Track Order</span><span class="nav-item-desc">Live #HK Status Updates</span></div><span class="nav-item-arrow"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg></span></a></li>
-        <li>
-          <details class="hb-drawer-more" open>
-            <summary><span class="nav-item-icon"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></span><span>More</span><span class="hb-drawer-chevron"><svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chevron-down"></use></svg></span></summary>
-            <ul class="hb-drawer-more-list">
-              <li><a href="location.html">Studio</a></li>
-              <li><a href="collection.html?category=festive">Festive</a></li>
-              <li><a href="faq.html">FAQs</a></li>
-              <li><a href="policies.html" class="active">Policies</a></li>
-              <li><a href="gallery.html">Gallery</a></li>
-            </ul>
-          </details>
-        </li>
-      </ul>
-      <div class="mobile-drawer-footer">
-        <a href="https://wa.me/918511839668" target="_blank" rel="noopener" class="drawer-whatsapp-btn">
-          <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg>
-          <span>WhatsApp: +91 85118 39668</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <section class="page-hero-banner">
-    <div class="page-breadcrumb"><a href="index.html">Home</a><span class="crumb-separator">/</span><span>Policies &amp; Privacy</span></div>
-    <div class="section-label-chip">Client Assurance &amp; Transparency</div>
-    <h1><span>Store Policies &amp;</span> Privacy</h1>
-    <p class="page-hero-desc">Clear guidelines for custom cake bookings, direct UPI verification, Chennai temperature-controlled transit, refunds, and your personal data.</p>
+  <section class="page-hero">
+    <div class="page-breadcrumb"><a href="index.html">Home</a><span>/</span><span>Policies &amp; Privacy</span></div>
+    <div class="kicker">Client Assurance &amp; Transparency</div>
+    <h1>Store Policies &amp; Privacy</h1>
+    <p>Clear guidelines for custom cake bookings, direct UPI verification, Chennai temperature-controlled transit, refunds, and your personal data.</p>
   </section>
 
-  <main style="max-width: 880px; margin: 0 auto 72px; padding: 0 20px; display: flex; flex-direction: column; gap: 22px;">
-    <article class="yh-policy-card" style="padding: 26px 28px;">
-      <h2 style="font-family: var(--font-editorial); color: var(--yh-ink); margin-bottom: 10px; font-weight: 400;">1. Booking, Direct UPI &amp; Slot Confirmation</h2>
-      <p style="font-size: 0.92rem; line-height: 1.7; color: var(--yh-muted);">
-        Every cake, hamper, and dessert at Your Huckleberry is handcrafted fresh from scratch in our 100% Pure Veg Eggless Nungambakkam kitchen. Online storefront orders (Signature Cakes, festive hampers, daily desserts, ₹39 Trial, and 7 PM Evening Saver boxes) are confirmed with <strong>direct UPI payment</strong> to our official merchant UPI ID <code>eoteatop@okicici</code> and a screenshot upload at checkout. Custom wedding and multi-tier cakes planned on Chef Ridha's 10-minute voice call lock their oven slot with a <strong>50% UPI advance</strong>. Baking begins once our kitchen verifies the transfer.
-      </p>
+  <main class="container container--narrow section--flush stack">
+    <article class="card stack-sm">
+      <h2>1. Booking, Direct UPI &amp; Slot Confirmation</h2>
+      <p>Every cake, hamper, and dessert at Your Huckleberry is handcrafted fresh from scratch in our 100% Pure Veg Eggless Nungambakkam kitchen. Online storefront orders (Signature Cakes, festive hampers, daily desserts, ₹39 Trial, and 7 PM Evening Saver boxes) are confirmed with <strong>direct UPI payment</strong> to our official merchant UPI ID <code>eoteatop@okicici</code> and a screenshot upload at checkout. Custom wedding and multi-tier cakes planned on Chef Ridha's 10-minute voice call lock their oven slot with a <strong>50% UPI advance</strong>. Baking begins once our kitchen verifies the transfer.</p>
     </article>
 
-    <article class="yh-policy-card" style="padding: 26px 28px;">
-      <h2 style="font-family: var(--font-editorial); color: var(--yh-ink); margin-bottom: 10px; font-weight: 400;">2. Cancellation, Rescheduling &amp; Refund Policy</h2>
-      <ul style="font-size: 0.92rem; line-height: 1.75; color: var(--yh-muted); padding-left: 20px;">
+    <article class="card stack-sm">
+      <h2>2. Cancellation, Rescheduling &amp; Refund Policy</h2>
+      <ul class="list-bullet">
         <li><strong>48+ hours before delivery:</strong> Full refund of advance deposit or complimentary date reschedule.</li>
         <li><strong>24 to 48 hours before delivery:</strong> 100% store credit valid for 60 days, or free reschedule subject to oven availability.</li>
         <li><strong>Under 24 hours / Same-day perishable orders:</strong> Ingredients, Belgian ganache, and fresh sponge prep have already started; therefore cancellations are non-refundable.</li>
@@ -114,66 +43,27 @@
       </ul>
     </article>
 
-    <article class="yh-policy-card" style="padding: 26px 28px;">
-      <h2 style="font-family: var(--font-editorial); color: var(--yh-ink); margin-bottom: 10px; font-weight: 400;">3. Special Offers &amp; Evening Saver</h2>
-      <ul style="font-size: 0.92rem; line-height: 1.75; color: var(--yh-muted); padding-left: 20px;">
-        <li><strong><code>TASTE39</code> Trial Hook:</strong> Limited to 1 order per first-time Chennai buyer. Valid for studio pickup in Nungambakkam or standard Chennai delivery zone fee.</li>
+    <article class="card stack-sm">
+      <h2>3. Special Offers &amp; Evening Saver</h2>
+      <ul class="list-bullet">
+        <li><strong><code>TASTE39</code> Trial Offer:</strong> Limited to 1 order per first-time Chennai buyer. Valid for studio pickup in Nungambakkam or standard Chennai delivery zone fee.</li>
         <li><strong>7:00 PM to 7:30 PM Evening Saver:</strong> Daily surplus quantities are limited and sold on a first-verified basis for 8:00 PM to 9:00 PM Chennai delivery with the standard zone delivery fee. Verified accounts can apply coupon <code>FIRSTTRY</code> once.</li>
       </ul>
     </article>
 
-    <article class="yh-policy-card" style="padding: 26px 28px;">
-      <h2 style="font-family: var(--font-editorial); color: var(--yh-ink); margin-bottom: 10px; font-weight: 400;">4. Privacy Policy &amp; Customer Data Protection</h2>
-      <p style="font-size: 0.92rem; line-height: 1.7; color: var(--yh-muted);">
-        We collect only the information needed to bake, verify payment, and deliver your order: your name, email address, WhatsApp number, Chennai delivery address/pincode, and uploaded UPI transfer screenshot. Payment screenshots and customer contact details are stored securely in encrypted access-controlled storage accessible strictly to authorized Your Huckleberry kitchen staff. We never sell or rent your data to third parties. To request deletion of your contact details, email <code>orders@yourhuckleberry.in</code> or WhatsApp <strong>+91 85118 39668</strong>.
-      </p>
+    <article class="card stack-sm">
+      <h2>4. Privacy Policy &amp; Customer Data Protection</h2>
+      <p>We collect only the information needed to bake, verify payment, and deliver your order: your name, email address, WhatsApp number, Chennai delivery address/pincode, and uploaded UPI transfer screenshot. Payment screenshots and customer contact details are stored securely in encrypted access-controlled storage accessible strictly to authorized Your Huckleberry kitchen staff. We never sell or rent your data to third parties. To request deletion of your contact details, email <code>orders@yourhuckleberry.in</code> or WhatsApp <strong>+91 85118 39668</strong>.</p>
     </article>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <!-- TODO: Chef Ridha to add 14-digit FSSAI registration number -->
-      <p style="font-size: 0.94rem; color: var(--yh-ink); margin: 0 0 28px; line-height: 1.6; max-width: 72ch;">
-        Your Huckleberry: eggless cakes and desserts, Nungambakkam, Chennai. Open Tue–Sun, 11 AM–9 PM. FSSAI: [NUMBER]. WhatsApp: <a href="https://wa.me/918511839668" target="_blank" rel="noopener">+91 85118 39668</a>.
-      </p>
-      <div class="footer-columns">
-        <div class="footer-brand">
-          <h3>Your Huckleberry</h3>
-          <p>
-            100% pure vegetarian eggless cakes, cheesecakes, mini boxes, and daily bakes from our Nungambakkam kitchen on Shafee Mohammed Road, Chennai 600006.
-          </p>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Bakery Menu</h4>
-          <ul class="footer-links-list">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="collection.html">Order Menu &amp; Hampers</a></li>
-            <li><a href="custom-cakes.html">Custom Cakes</a></li>
-            <li><a href="pipeline.html">Track Order</a></li>
-            <li><a href="gallery.html">Gallery</a></li>
-            <li><a href="location.html">Studio &amp; Pickup</a></li>
-            <li><a href="faq.html">FAQs</a></li>
-            <li><a href="policies.html">Store Policies &amp; Privacy</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Kitchen Contact</h4>
-          <p style="font-size: 0.86rem; margin-bottom: 6px;">Shafee Mohammed Road, Nungambakkam, Chennai 600006</p>
-          <p style="font-size: 0.86rem; margin-bottom: 6px;">WhatsApp: <button type="button" class="yh-copy-inline" data-copy="+91 85118 39668">+91 85118 39668</button></p>
-          <p style="font-size: 0.86rem; margin-bottom: 6px;">Orders Email: <button type="button" class="yh-copy-inline" data-copy="orders@yourhuckleberry.in">orders@yourhuckleberry.in</button></p>
-          <p style="font-size: 0.86rem;">Instagram: <a href="https://www.instagram.com/huckleberry.inn" target="_blank" rel="noopener">@huckleberry.inn</a></p>
-        </div>
-      </div>
-      <div class="footer-legal-bar">
-        <div>© 2026 Your Huckleberry (<a href="https://yourhuckleberry.in">yourhuckleberry.in</a>). All rights reserved.</div>
-        <div>100% Pure Veg Eggless Bakery, Nungambakkam, Chennai 600006 · FSSAI: [NUMBER]</div>
-      </div>
-    </div>
-  </footer>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="site-footer"></div>
 
-  <script src="firebase-config.js?v=5.4.1"></script>
+  <script src="js/include.js?v=2.0.0" defer></script>
+  <script src="firebase-config.js?v=5.4.1" defer></script>
   <script type="module" src="firebase-service.js?v=10.6.0"></script>
-  <script src="data.js?v=5.8.0"></script>
-  <script src="app.js?v=5.8.2"></script>
+  <script src="data.js?v=5.8.0" defer></script>
+  <script src="app.js?v=5.9.0" defer></script>
 </body>
 </html>
