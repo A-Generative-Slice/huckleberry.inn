@@ -11,6 +11,7 @@ import {
   getFirestore,
   doc,
   getDoc,
+  getDocs,
   setDoc,
   addDoc,
   updateDoc,
@@ -19,8 +20,10 @@ import {
   query,
   orderBy,
   limit,
+  startAfter,
   onSnapshot,
   writeBatch,
+  runTransaction,
   serverTimestamp,
   increment,
   arrayUnion
@@ -187,14 +190,20 @@ function compressImageToDataUrl(file, maxDim = 960, quality = 0.72, maxChars = 3
 // ============================================================================
 // Optional Cloudflare Email Relay (orders@ & corporate@)
 // ============================================================================
-async function notifyEmailRelay(endpointPath, payload) {
+async function notifyEmailRelay(endpointPath, payload, { requireAuth = false } = {}) {
   const baseUrl = (cfg.emailRelayUrl || "").trim().replace(/\/$/, "");
   if (!baseUrl) return { skipped: true };
   try {
+    const bodyPayload = { ...payload };
+    if (requireAuth && auth && auth.currentUser) {
+      try {
+        bodyPayload.idToken = await auth.currentUser.getIdToken();
+      } catch (_) {}
+    }
     const res = await fetch(`${baseUrl}${endpointPath}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(bodyPayload)
     });
     if (!res.ok) {
       console.warn("[HuckleberryCloud] Email relay non-OK response:", res.status);
@@ -438,6 +447,64 @@ async function updateCustomerProfile({ fullName, phone, address, pincode }) {
 }
 
 /**
+ * Recovers an authenticated Firebase Auth user whose `users/{uid}` profile doc
+ * was missing (e.g. interrupted signup or admin testing storefront checkout).
+ */
+async function completeCustomerProfile({ fullName, phone, address, pincode }) {
+  if (!cloudReady || !auth || !db || !auth.currentUser) {
+    throw new Error("Please sign in first.");
+  }
+  const user = auth.currentUser;
+  const uid = user.uid;
+  const cleanEmail = String(user.email || "").trim().toLowerCase().slice(0, 160);
+  const cleanName = String(fullName || "").trim().slice(0, 120);
+  const cleanPhone = String(phone || "").trim().slice(0, 24);
+  const normPhone = normalizeIndianPhone(cleanPhone);
+  const cleanAddr = String(address || "").trim().slice(0, 500);
+  const cleanPin = String(pincode || "").replace(/\D/g, "").slice(0, 6);
+
+  if (!isValidEmail(cleanEmail)) {
+    throw new Error("Account email is missing. Please sign out and sign in again.");
+  }
+  if (!cleanName || normPhone.length < 10 || cleanAddr.length < 3 || !/^\d{6}$/.test(cleanPin) || !cleanPin.startsWith("60")) {
+    throw new Error("Please enter valid name, 10-digit WhatsApp number, Chennai pincode (60xxxx), and address.");
+  }
+
+  const now = serverTimestamp();
+  const profileData = {
+    uid,
+    fullName: cleanName,
+    email: cleanEmail,
+    phone: cleanPhone,
+    normalizedPhone: normPhone,
+    address: cleanAddr,
+    pincode: cleanPin,
+    usedCoupons: [],
+    bagValue: 0,
+    bagItemCount: 0,
+    emailVerified: true,
+    createdAt: now,
+    updatedAt: now
+  };
+
+  const emailHash = await sha256Hex(cleanEmail);
+  let regExists = false;
+  try {
+    const regSnap = await getDoc(doc(db, "email_registry", emailHash));
+    regExists = regSnap.exists();
+  } catch (_) {}
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, "users", uid), profileData);
+  if (!regExists) {
+    batch.set(doc(db, "email_registry", emailHash), { uid, exists: true, createdAt: now });
+  }
+  await batch.commit();
+
+  return { ...profileData, createdAt: null, updatedAt: null };
+}
+
+/**
  * Persists the signed-in customer's live Order Bag subtotal and item count
  * on `users/{uid}` so Admin Buyers CSV shows current in-bag value.
  */
@@ -517,11 +584,12 @@ async function submitOrder({ order, proofDataUrl }) {
     pincode: String(order.pincode || "").trim().slice(0, 12),
     items: sanitizedItems,
     itemSummary: String(order.itemSummary || "Atelier Order").trim().slice(0, 300),
-    subtotal: Math.max(0, Number(order.subtotal ?? order.total ?? 0)),
+    subtotal: Math.max(1, Number(order.subtotal ?? order.total ?? 1)),
+    deliveryFee: Math.max(0, Number(order.deliveryFee ?? 0)),
     discount: Math.max(0, Number(order.discount ?? 0)),
     couponCode: couponCode.slice(0, 30),
-    total: Math.max(1, Number(order.total || 0)),
-    advanceAmount: Math.max(0, Math.min(Number(order.advanceAmount ?? order.total ?? 0), Number(order.total || 0))),
+    total: Math.max(1, Number(order.total || 1)),
+    advanceAmount: Math.max(1, Math.min(Number(order.advanceAmount ?? order.total ?? 1), Math.max(1, Number(order.total || 1)))),
     paymentMethod: order.paymentMethod === "upi_full" ? "upi_full" : "upi_advance",
     utr: String(order.utr || "").trim().slice(0, 64),
     hasProof: true,
@@ -586,21 +654,25 @@ async function submitOrder({ order, proofDataUrl }) {
     throw err;
   }
 
-  // Trigger automated email receipt + instant kitchen alert (non-blocking)
-  notifyEmailRelay("/api/notify-order", {
-    token,
-    customerName: sanitizedOrder.customerName,
-    customerEmail: sanitizedOrder.customerEmail,
-    customerPhone: sanitizedOrder.customerPhone,
-    address: sanitizedOrder.address,
-    itemSummary: sanitizedOrder.itemSummary,
-    total: sanitizedOrder.total,
-    advanceAmount: sanitizedOrder.advanceAmount,
-    deliveryDate: sanitizedOrder.deliveryDate,
-    deliverySlot: sanitizedOrder.deliverySlot,
-    utr: sanitizedOrder.utr,
-    orderType: sanitizedOrder.orderType
-  });
+  // Trigger authenticated automated email receipt + instant kitchen alert (non-blocking)
+  notifyEmailRelay(
+    "/api/notify-order",
+    {
+      token,
+      customerName: sanitizedOrder.customerName,
+      customerEmail: sanitizedOrder.customerEmail,
+      customerPhone: sanitizedOrder.customerPhone,
+      address: sanitizedOrder.address,
+      itemSummary: sanitizedOrder.itemSummary,
+      total: sanitizedOrder.total,
+      advanceAmount: sanitizedOrder.advanceAmount,
+      deliveryDate: sanitizedOrder.deliveryDate,
+      deliverySlot: sanitizedOrder.deliverySlot,
+      utr: sanitizedOrder.utr,
+      orderType: sanitizedOrder.orderType
+    },
+    { requireAuth: true }
+  );
 
   trackPixelEvent("Purchase", {
     value: sanitizedOrder.total,
@@ -667,6 +739,7 @@ async function submitConsultation(payload) {
     guestCount,
     preferredCallSlot,
     notes,
+    website: String(payload.website || "").trim(),
     photoCount: referencePhotos.length
   });
 
@@ -678,14 +751,36 @@ async function submitConsultation(payload) {
   return { id: docId, cloudSaved: cloudReady };
 }
 
-function subscribeFlashSale(callback) {
+async function getLiveFlashAvailability(flashItemId) {
+  if (!cloudReady || !db) return { ok: true, skipped: true };
+  const [cfgSnap, itemSnap] = await Promise.all([
+    getDoc(doc(db, "flash_config", "evening_saver")),
+    flashItemId ? getDoc(doc(db, "flash_items", flashItemId)) : Promise.resolve(null)
+  ]);
+  const windowActive = cfgSnap.exists() && Boolean(cfgSnap.data().active);
+  const itemData = itemSnap && itemSnap.exists() ? itemSnap.data() : null;
+  const qtyRemaining = itemData ? Number(itemData.qtyRemaining || 0) : 0;
+  const itemActive = Boolean(itemData && itemData.active !== false && qtyRemaining > 0);
+  return {
+    ok: windowActive && (!flashItemId || itemActive),
+    windowActive,
+    itemActive,
+    qtyRemaining,
+    item: itemData
+  };
+}
+
+function subscribeFlashSale(callback, options = {}) {
   if (!cloudReady || !db) {
-    callback({ configured: false, active: false, note: "", items: [] });
+    callback({ configured: false, active: false, note: "", bannerImage: "", items: [] });
     return () => {};
   }
 
+  const isAdmin = Boolean(options && options.isAdmin);
   let currentConfig = { active: false, note: "", bannerImage: "", windowStart: "19:00", windowEnd: "19:30", deliveryWindow: "8:00 PM – 9:00 PM (Central Chennai)" };
   let currentItems = [];
+  let unsubItems = null;
+  let fetchedStaticPreview = false;
 
   const emit = () => {
     callback({
@@ -700,28 +795,60 @@ function subscribeFlashSale(callback) {
     });
   };
 
+  const attachLiveItems = () => {
+    if (unsubItems) return;
+    unsubItems = onSnapshot(
+      query(collection(db, "flash_items"), orderBy("updatedAt", "desc"), limit(30)),
+      (snap) => {
+        currentItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        emit();
+      },
+      (err) => console.warn("[HuckleberryCloud] Flash items listener:", err.code)
+    );
+  };
+
+  const detachLiveItems = () => {
+    if (unsubItems) {
+      try { unsubItems(); } catch (_) {}
+      unsubItems = null;
+    }
+  };
+
+  const loadStaticPreviewOnce = async () => {
+    if (fetchedStaticPreview) return;
+    fetchedStaticPreview = true;
+    try {
+      const snap = await getDocs(query(collection(db, "flash_items"), orderBy("updatedAt", "desc"), limit(30)));
+      currentItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      emit();
+    } catch (err) {
+      console.warn("[HuckleberryCloud] Flash items preview fetch:", err.code);
+    }
+  };
+
+  if (isAdmin) {
+    attachLiveItems();
+  }
+
   const unsubCfg = onSnapshot(
     doc(db, "flash_config", "evening_saver"),
     (snap) => {
       if (snap.exists()) currentConfig = { ...currentConfig, ...snap.data() };
       else currentConfig = { ...currentConfig, active: false };
+      if (isAdmin || currentConfig.active) {
+        attachLiveItems();
+      } else {
+        detachLiveItems();
+        loadStaticPreviewOnce();
+      }
       emit();
     },
     (err) => console.warn("[HuckleberryCloud] Flash config listener:", err.code)
   );
 
-  const unsubItems = onSnapshot(
-    query(collection(db, "flash_items"), orderBy("updatedAt", "desc"), limit(30)),
-    (snap) => {
-      currentItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      emit();
-    },
-    (err) => console.warn("[HuckleberryCloud] Flash items listener:", err.code)
-  );
-
   return () => {
     unsubCfg();
-    unsubItems();
+    detachLiveItems();
   };
 }
 
@@ -758,17 +885,27 @@ async function checkIsAdmin(uid) {
   }
 }
 
-function subscribeOrders(callback, onError) {
+function subscribeOrders(callback, onError, pageLimit = 250) {
   if (!cloudReady || !db) return () => {};
-  const q = query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(200));
+  const q = query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(pageLimit));
   return onSnapshot(
     q,
     (snap) => {
       const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      callback(list);
+      const lastDoc = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+      callback(list, { lastDoc, hasMore: snap.docs.length >= pageLimit });
     },
     (err) => onError && onError(err)
   );
+}
+
+async function fetchMoreOrders(lastDoc, pageLimit = 250) {
+  if (!cloudReady || !db || !lastDoc) return { list: [], lastDoc: null, hasMore: false };
+  const q = query(collection(db, "orders"), orderBy("createdAt", "desc"), startAfter(lastDoc), limit(pageLimit));
+  const snap = await getDocs(q);
+  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const nextLast = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+  return { list, lastDoc: nextLast, hasMore: snap.docs.length >= pageLimit };
 }
 
 async function getOrderProof(orderId) {
@@ -788,54 +925,75 @@ const ORDER_STATUS_LABELS = {
 async function updateOrderStatus(orderId, newStatus, extra = {}) {
   if (!cloudReady || !db) throw new Error("Firebase not configured.");
   const label = ORDER_STATUS_LABELS[newStatus] || newStatus;
-  const batch = writeBatch(db);
-  const now = serverTimestamp();
+  const verifiedStages = ["baking", "delivery", "delivered"];
+  let updatedOrderData = null;
 
-  const orderUpdate = {
-    status: newStatus,
-    statusLabel: label,
-    updatedAt: now
-  };
-  if (newStatus === "baking" && extra.markVerified) {
-    orderUpdate.verifiedAt = now;
-  }
+  await runTransaction(db, async (tx) => {
+    const orderRef = doc(db, "orders", orderId);
+    const trackingRef = doc(db, "order_tracking", orderId);
+    const orderSnap = await tx.get(orderRef);
+    if (!orderSnap.exists()) throw new Error(`Order #${orderId} not found.`);
+    const prevOrder = orderSnap.data();
+    updatedOrderData = prevOrder;
 
-  batch.update(doc(db, "orders", orderId), orderUpdate);
-  const trackingRef = doc(db, "order_tracking", orderId);
-  const trackingSnap = await getDoc(trackingRef);
-  if (trackingSnap.exists()) {
-    batch.update(trackingRef, {
+    const trackingSnap = await tx.get(trackingRef);
+    const isAdvancingToVerified = verifiedStages.includes(newStatus);
+    const shouldDeductFlash =
+      isAdvancingToVerified &&
+      prevOrder.orderType === "flash" &&
+      prevOrder.flashItemId &&
+      prevOrder.stockDeducted !== true;
+
+    let flashRef = null;
+    let flashSnap = null;
+    if (shouldDeductFlash) {
+      flashRef = doc(db, "flash_items", prevOrder.flashItemId);
+      flashSnap = await tx.get(flashRef);
+    }
+
+    const now = serverTimestamp();
+    const orderUpdate = {
       status: newStatus,
       statusLabel: label,
       updatedAt: now
-    });
-  }
+    };
+    if (isAdvancingToVerified && !prevOrder.verifiedAt) {
+      orderUpdate.verifiedAt = now;
+    }
+    if (shouldDeductFlash) {
+      orderUpdate.stockDeducted = true;
+    }
 
-  // Automatically decrement evening flash stock when Kitchen verifies a flash order
-  if (extra.decrementFlashItemId && extra.decrementFlashQty > 0) {
-    const flashRef = doc(db, "flash_items", extra.decrementFlashItemId);
-    const flashSnap = await getDoc(flashRef);
-    if (flashSnap.exists()) {
+    tx.update(orderRef, orderUpdate);
+
+    if (trackingSnap.exists()) {
+      tx.update(trackingRef, {
+        status: newStatus,
+        statusLabel: label,
+        updatedAt: now
+      });
+    }
+
+    if (shouldDeductFlash && flashRef && flashSnap && flashSnap.exists()) {
       const cur = Number(flashSnap.data().qtyRemaining || 0);
-      const nextQty = Math.max(0, cur - Number(extra.decrementFlashQty));
-      batch.update(flashRef, {
+      const decQty = Math.max(1, Number(prevOrder.flashQty || extra.decrementFlashQty || 1));
+      const nextQty = Math.max(0, cur - decQty);
+      tx.update(flashRef, {
         qtyRemaining: nextQty,
         active: nextQty > 0,
         updatedAt: now
       });
     }
-  }
+  });
 
-  await batch.commit();
-
-  // Trigger non-blocking customer status progress email if Email Relay is active
+  // Trigger authenticated non-blocking customer status progress email if Email Relay is active
   if ((cfg.emailRelayUrl || "").trim() && ["baking", "delivery", "delivered", "cancelled"].includes(newStatus)) {
     try {
-      const orderSnap = await getDoc(doc(db, "orders", orderId));
-      if (orderSnap.exists()) {
-        const ord = orderSnap.data();
-        if (ord.customerEmail && isValidEmail(ord.customerEmail)) {
-          notifyEmailRelay("/api/notify-status", {
+      const ord = updatedOrderData || (await getDoc(doc(db, "orders", orderId))).data();
+      if (ord && ord.customerEmail && isValidEmail(ord.customerEmail)) {
+        notifyEmailRelay(
+          "/api/notify-status",
+          {
             token: ord.token || orderId,
             customerName: ord.customerName || "",
             customerEmail: ord.customerEmail,
@@ -843,8 +1001,9 @@ async function updateOrderStatus(orderId, newStatus, extra = {}) {
             status: newStatus,
             deliveryDate: ord.deliveryDate || "",
             deliverySlot: ord.deliverySlot || ""
-          });
-        }
+          },
+          { requireAuth: true }
+        );
       }
     } catch (err) {
       console.warn("[HuckleberryCloud] Status email lookup skipped:", err);
@@ -975,6 +1134,7 @@ window.HuckleberryCloud = {
   sendCustomerPasswordRecovery,
   getCustomerProfile,
   updateCustomerProfile,
+  completeCustomerProfile,
   syncCustomerBagState,
   getCurrentCustomerUser,
   onCustomerAuthChange,
@@ -983,6 +1143,7 @@ window.HuckleberryCloud = {
   submitOrder,
   lookupOrderTracking,
   submitConsultation,
+  getLiveFlashAvailability,
   subscribeFlashSale,
   // Admin
   onAdminAuthChange,
@@ -990,6 +1151,7 @@ window.HuckleberryCloud = {
   signOutAdmin,
   checkIsAdmin,
   subscribeOrders,
+  fetchMoreOrders,
   subscribeUsers,
   getOrderProof,
   updateOrderStatus,

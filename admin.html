@@ -68,7 +68,7 @@
     }
     .gate-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
     .gate-brand img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1.5px solid #D4AF37; }
-    .gate-brand h1 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--plum); }
+    .gate-brand h2, .gate-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--plum); }
     .gate-brand p { font-size: 0.82rem; color: var(--muted); }
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .form-group label { font-size: 0.84rem; font-weight: 600; color: var(--plum); }
@@ -352,7 +352,7 @@
   <section id="view-loading" class="gate-screen">
     <div class="gate-card" style="text-align: center;">
       <img src="assets/logo.jpg" alt="Your Huckleberry Logo" style="width: 56px; height: 56px; border-radius: 14px; border: 1.5px solid #D4AF37; margin-bottom: 14px;" />
-      <h1 style="font-family: var(--font-display); font-size: 1.25rem; color: var(--plum); margin-bottom: 6px;">Your Huckleberry Kitchen</h1>
+      <h2 class="gate-title" style="margin-bottom: 6px;">Your Huckleberry Kitchen</h2>
       <p id="loading-status-text" style="font-size: 0.88rem; color: var(--muted);">Connecting to Kitchen Cloud...</p>
     </div>
   </section>
@@ -362,9 +362,9 @@
     <div class="gate-card">
       <div class="gate-brand">
         <img src="assets/logo.jpg" alt="Your Huckleberry Logo" />
-        <div><h1>Kitchen Setup</h1><p>Firebase connection pending</p></div>
+        <div><h2>Kitchen Setup</h2><p>Cloud connection pending</p></div>
       </div>
-      <div class="info-box">Paste your Firebase Web App credentials into <code>firebase-config.js</code> and deploy <code>firestore.rules</code> to activate live Kitchen Operations.</div>
+      <div class="info-box">Kitchen Operations cloud service is not connected yet. Please verify your configuration or try again shortly.</div>
       <a href="index.html" class="btn btn-plum" style="width: 100%;">← Return to Storefront</a>
     </div>
   </section>
@@ -374,7 +374,7 @@
     <div class="gate-card">
       <div class="gate-brand">
         <img src="assets/logo.jpg" alt="Your Huckleberry Logo" />
-        <div><h1>Your Huckleberry Kitchen</h1><p>Authorized Kitchen Staff Sign In</p></div>
+        <div><h2>Your Huckleberry Kitchen</h2><p>Authorized Kitchen Staff Sign In</p></div>
       </div>
       <div id="login-error" class="error-banner" role="alert"></div>
       <form id="form-admin-login">
@@ -397,15 +397,13 @@
     <div class="gate-card">
       <div class="gate-brand">
         <img src="assets/logo.jpg" alt="Your Huckleberry Logo" />
-        <div><h1>Admin Access Required</h1><p>Signed in as <span id="unauth-email"></span></p></div>
+        <div><h2>Staff Access Required</h2><p>Signed in as <span id="unauth-email"></span></p></div>
       </div>
       <div class="info-box">
-        Add your User UID to Firestore collection <code>admins</code> (field <code>role: "owner"</code>):
-        <div id="unauth-uid" class="code-pill"></div>
-        <button type="button" id="btn-copy-uid" class="btn btn-outline btn-sm" style="margin-top: 6px;">Copy My UID</button>
+        This Kitchen Operations area is restricted to authorized Your Huckleberry staff. Please sign in with an approved kitchen account or return to the storefront.
       </div>
-      <div style="display: flex; gap: 10px;">
-        <button type="button" id="btn-recheck-admin" class="btn btn-plum" style="flex: 1;">Recheck Access</button>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="index.html" class="btn btn-plum" style="flex: 1;">← Return to Storefront</a>
         <button type="button" id="btn-unauth-signout" class="btn btn-outline" style="flex: 1;">Sign Out</button>
       </div>
     </div>
@@ -510,6 +508,10 @@
         <div class="order-grid" id="order-cards-container">
           <div class="empty-state">Loading live kitchen orders...</div>
         </div>
+
+        <div id="orders-pagination-bar" style="display:none; text-align:center; margin-top:16px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-load-more-orders">Load Older Orders</button>
+        </div>
       </section>
 
       <!-- TAB 2: 7:00 PM ZERO-WASTE EVENING SAVER -->
@@ -532,8 +534,8 @@
           <div style="background:#FFFFFF; border:1px solid var(--terracotta-border); border-radius:12px; padding:12px; margin-bottom:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
               <div>
-                <strong style="font-size:0.86rem; color:var(--plum);">Custom Banner Showcase Photo (Optional)</strong>
-                <span style="display:block; font-size:0.75rem; color:var(--muted);">Displayed across the 7 PM Evening Saver waiting/live banner on your storefront.</span>
+                <label for="flash-banner-photo" style="font-size:0.86rem; font-weight:700; color:var(--plum); display:block;">Custom Banner Showcase Photo (Optional)</label>
+                <span style="display:block; font-size:0.75rem; color:var(--muted);">Displayed across the 7 PM Evening Saver waiting/live banner on your storefront (auto-compressed under 50 KB).</span>
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-plum btn-sm" id="btn-save-flash-banner" style="display:none;">Save Banner Photo</button>
@@ -541,7 +543,7 @@
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <input type="file" id="flash-banner-photo" accept="image/*" class="form-input" style="flex:1 1 220px; min-width:0; padding:7px;" />
+              <input type="file" id="flash-banner-photo" accept="image/*" aria-label="Custom banner showcase photo" class="form-input" style="flex:1 1 220px; min-width:0; padding:7px;" />
               <img id="flash-banner-preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Banner Showcase Preview" style="display:none; width:96px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
             </div>
           </div>
@@ -661,16 +663,34 @@
   <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
 
   <script src="firebase-config.js?v=5.4.1"></script>
-  <script type="module" src="firebase-service.js?v=10.4.0"></script>
+  <script type="module" src="firebase-service.js?v=10.5.0"></script>
   <script>
     (function () {
+      let liveOrders = [];
+      let archivedOrders = [];
       let allOrders = [];
+      let ordersCursor = null;
+      let hasMoreOrders = false;
       let allConsultations = [];
       let allUsers = [];
       let flashState = { active: false, items: [] };
       let currentFilter = "all";
       let activeAuditOrder = null;
       let unsubs = [];
+
+      function rebuildAllOrders() {
+        const seen = new Set();
+        const merged = [];
+        liveOrders.forEach((o) => {
+          if (!seen.has(o.id)) { seen.add(o.id); merged.push(o); }
+        });
+        archivedOrders.forEach((o) => {
+          if (!seen.has(o.id)) { seen.add(o.id); merged.push(o); }
+        });
+        allOrders = merged;
+        const pagBar = document.getElementById("orders-pagination-bar");
+        if (pagBar) pagBar.style.display = hasMoreOrders ? "block" : "none";
+      }
 
       const stationTitles = {
         all: "All Kitchen Orders",
@@ -722,11 +742,24 @@
         return date.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
       }
 
+      function getIstDateKey(dateObj) {
+        try {
+          return new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+          }).format(dateObj);
+        } catch (_) {
+          return new Date(dateObj.getTime() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+        }
+      }
+
       function isToday(ts) {
         if (!ts) return false;
         const d = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
-        const now = new Date();
-        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        if (isNaN(d.getTime())) return false;
+        return getIstDateKey(d) === getIstDateKey(new Date());
       }
 
       function cleanupSubscriptions() {
@@ -973,6 +1006,7 @@
               bagValue: Number(seed.bagValue || 0),
               bagItemCount: Number(seed.bagItemCount || 0),
               hasConsult: Boolean(seed.hasConsult),
+              consultCount: Number(seed.consultCount || 0),
               coupons: new Set(seed.coupons || [])
             });
           }
@@ -1021,11 +1055,11 @@
             name: c.name || "Lead",
             email: c.email || "",
             phone: c.phone || "",
-            pincode: "Custom Call",
-            hasConsult: true,
-            coupons: ["Custom Cake Call"]
+            pincode: "",
+            hasConsult: true
           });
           b.hasConsult = true;
+          b.consultCount += 1;
         });
 
         return Array.from(map.values())
@@ -1048,13 +1082,16 @@
           return;
         }
         tbody.innerHTML = buyers.map((b) => {
-          const orderSub = b.deliveredOrders > 0 && b.activeOrders > 0
+          const baseOrderSub = b.deliveredOrders > 0 && b.activeOrders > 0
             ? `${b.deliveredOrders} delivered · ${b.activeOrders} active`
             : b.deliveredOrders > 0
               ? `${b.deliveredOrders} delivered`
               : b.activeOrders > 0
                 ? `${b.activeOrders} in progress`
                 : "No orders yet";
+          const orderSub = b.consultCount > 0
+            ? `${baseOrderSub} · ${b.consultCount} custom call${b.consultCount === 1 ? "" : "s"}`
+            : baseOrderSub;
           const bagHtml = b.bagValue > 0
             ? `<strong style="color:var(--terracotta);">₹${b.bagValue.toLocaleString("en-IN")}</strong><span class="buyer-submeta">${b.bagItemCount} item${b.bagItemCount === 1 ? "" : "s"} in bag</span>`
             : `<span style="color:var(--muted);">₹0</span>`;
@@ -1098,12 +1135,8 @@
       async function moveOrderStatus(orderId, newStatus) {
         const order = allOrders.find((o) => o.id === orderId);
         const extra = {};
-        if (order && order.status === "pending" && newStatus === "baking") {
-          extra.markVerified = true;
-          if (order.orderType === "flash" && order.flashItemId) {
-            extra.decrementFlashItemId = order.flashItemId;
-            extra.decrementFlashQty = order.flashQty || 1;
-          }
+        if (order && order.orderType === "flash" && order.flashItemId) {
+          extra.decrementFlashQty = order.flashQty || 1;
         }
         await window.HuckleberryCloud.updateOrderStatus(orderId, newStatus, extra);
         showToast(`Order #${orderId} moved to: ${window.HuckleberryCloud.ORDER_STATUS_LABELS[newStatus]}`);
@@ -1111,14 +1144,57 @@
 
       function startLiveSubscriptions() {
         cleanupSubscriptions();
+        archivedOrders = [];
+        ordersCursor = null;
+        hasMoreOrders = false;
         const cloud = window.HuckleberryCloud;
-        unsubs.push(cloud.subscribeOrders((orders) => { allOrders = orders; updateKPIs(); renderOrders(); renderCustomers(); }, (err) => showToast(`Orders sync error: ${err.code || err.message}`)));
+        unsubs.push(
+          cloud.subscribeOrders(
+            (orders, meta) => {
+              liveOrders = orders;
+              if (!archivedOrders.length && meta) {
+                ordersCursor = meta.lastDoc || null;
+                hasMoreOrders = Boolean(meta.hasMore);
+              }
+              rebuildAllOrders();
+              updateKPIs();
+              renderOrders();
+              renderCustomers();
+            },
+            (err) => showToast(`Orders sync error: ${err.code || err.message}`)
+          )
+        );
         unsubs.push(cloud.subscribeConsultations((list) => { allConsultations = list; updateKPIs(); renderConsultations(); renderCustomers(); }, (err) => showToast(`Consultations error: ${err.code || err.message}`)));
-        unsubs.push(cloud.subscribeFlashSale((state) => { flashState = state; updateKPIs(); renderFlashItems(); }));
+        unsubs.push(cloud.subscribeFlashSale((state) => { flashState = state; updateKPIs(); renderFlashItems(); }, { isAdmin: true }));
         if (cloud.subscribeUsers) {
           unsubs.push(cloud.subscribeUsers((users) => { allUsers = users; renderCustomers(); }, () => {}));
         }
       }
+
+      document.getElementById("btn-load-more-orders")?.addEventListener("click", async () => {
+        const btn = document.getElementById("btn-load-more-orders");
+        if (!ordersCursor || !window.HuckleberryCloud?.fetchMoreOrders) return;
+        btn.disabled = true;
+        btn.textContent = "Loading older orders...";
+        try {
+          const res = await window.HuckleberryCloud.fetchMoreOrders(ordersCursor, 250);
+          if (res.list.length) {
+            archivedOrders = archivedOrders.concat(res.list);
+          }
+          ordersCursor = res.lastDoc;
+          hasMoreOrders = Boolean(res.hasMore);
+          rebuildAllOrders();
+          updateKPIs();
+          renderOrders();
+          renderCustomers();
+          showToast(`Loaded ${res.list.length} older order${res.list.length === 1 ? "" : "s"} (${allOrders.length} total).`);
+        } catch (err) {
+          showToast(`Could not load older orders: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Load Older Orders";
+        }
+      });
 
       // Tabs
       document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1264,10 +1340,10 @@
         const file = e.target.files?.[0];
         if (!file) return;
         try {
-          const dataUrl = await window.HuckleberryCloud.compressImageToDataUrl(file, 960, 0.72, 240000);
+          const dataUrl = await window.HuckleberryCloud.compressImageToDataUrl(file, 720, 0.62, 52000);
           pendingFlashBannerImage = dataUrl;
           renderFlashBannerControls();
-          showToast("Banner photo ready — tap Save Banner Photo.");
+          showToast(`Banner photo ready (${Math.round(dataUrl.length / 1024)} KB) — tap Save Banner Photo.`);
         } catch (err) {
           showToast(`Banner image error: ${err.message}`);
         }
@@ -1305,12 +1381,12 @@
         const file = e.target.files?.[0];
         if (!file) return;
         try {
-          pendingFlashItemImage = await window.HuckleberryCloud.compressImageToDataUrl(file, 720, 0.72, 200000);
+          pendingFlashItemImage = await window.HuckleberryCloud.compressImageToDataUrl(file, 400, 0.62, 28000);
           const prev = document.getElementById("flash-item-photo-preview");
           const clr = document.getElementById("btn-clear-flash-item-photo");
           if (prev) { prev.src = pendingFlashItemImage; prev.style.display = "block"; }
           if (clr) clr.style.display = "inline-block";
-          showToast("Item photo ready!");
+          showToast(`Item photo ready (${Math.round(pendingFlashItemImage.length / 1024)} KB)!`);
         } catch (err) {
           clearPendingFlashItemPhoto();
           showToast(`Photo error: ${err.message}`);
@@ -1387,7 +1463,7 @@
       document.getElementById("btn-export-orders")?.addEventListener("click", () => {
         if (!allOrders.length) return showToast("No orders to export yet.");
         downloadCsv(
-          `your_huckleberry_orders_${new Date().toISOString().slice(0, 10)}.csv`,
+          `your_huckleberry_orders_${getIstDateKey(new Date())}.csv`,
           ["Token", "Type", "Status", "Customer", "Email", "Phone", "Address", "Pincode", "Items", "Total", "PaidAdvance", "Coupon", "UTR", "DeliveryDate", "Slot"],
           allOrders.map((o) => [o.id, o.orderType, o.statusLabel, o.customerName, o.customerEmail, o.customerPhone, o.address, o.pincode, o.itemSummary, o.total, o.advanceAmount, o.couponCode, o.utr, o.deliveryDate, o.deliverySlot])
         );
@@ -1398,15 +1474,15 @@
         const buyers = computeBuyers();
         if (!buyers.length) return showToast("No verified buyers to export yet.");
         downloadCsv(
-          `your_huckleberry_customers_${new Date().toISOString().slice(0, 10)}.csv`,
+          `your_huckleberry_customers_${getIstDateKey(new Date())}.csv`,
           [
             "Name", "Email", "WhatsApp", "Pincode", "TotalOrders", "DeliveredOrders",
-            "InBagItems", "InBagValueINR", "DeliveredSpendINR", "ActiveOrderSpendINR",
+            "CustomConsultations", "InBagItems", "InBagValueINR", "DeliveredSpendINR", "ActiveOrderSpendINR",
             "CustomerValueTier", "OffersUsed"
           ],
           buyers.map((b) => [
             b.name, b.email, b.phone, b.pincode, b.orders, b.deliveredOrders,
-            b.bagItemCount, b.bagValue, b.deliveredSpend, b.activeSpend,
+            b.consultCount, b.bagItemCount, b.bagValue, b.deliveredSpend, b.activeSpend,
             b.valueTier.label, Array.from(b.coupons).join("; ")
           ])
         );
@@ -1433,12 +1509,6 @@
       document.getElementById("btn-admin-signout")?.addEventListener("click", doSignOut);
       document.getElementById("btn-unauth-signout")?.addEventListener("click", doSignOut);
 
-      document.getElementById("btn-copy-uid")?.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(document.getElementById("unauth-uid")?.textContent || ""); showToast("UID copied!"); }
-        catch (_) { showToast("Select and copy your UID manually."); }
-      });
-      document.getElementById("btn-recheck-admin")?.addEventListener("click", () => window.location.reload());
-
       function boot() {
         const cloud = window.HuckleberryCloud;
         if (!cloud || !cloud.isReady()) { showView("setup"); return; }
@@ -1447,8 +1517,8 @@
           const isAdmin = await cloud.checkIsAdmin(user.uid);
           if (!isAdmin) {
             cleanupSubscriptions();
-            document.getElementById("unauth-email").textContent = user.email || "";
-            document.getElementById("unauth-uid").textContent = user.uid;
+            const unauthEl = document.getElementById("unauth-email");
+            if (unauthEl) unauthEl.textContent = user.email || "";
             showView("unauth");
             return;
           }

@@ -339,10 +339,28 @@ void main() {
       return BERRY_END_POS + Math.round(((p - 0.59) / 0.41) * (TOTAL_FRAMES - BERRY_END_POS - 1));
     }
 
+    const netConn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+    const isSaveData = Boolean(netConn && netConn.saveData);
+    const netType = netConn && netConn.effectiveType ? String(netConn.effectiveType) : "";
+    const isVerySlowNet = isSaveData || netType === "slow-2g" || netType === "2g";
+    const isLowRamOrMobile =
+      isCoarse ||
+      netType === "3g" ||
+      (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4);
+    const frameStride = isVerySlowNet ? TOTAL_FRAMES : (isLowRamOrMobile ? 2 : 1);
+    const KEY_BOUNDARIES = new Set([0, BERRY_END_POS - 1, BERRY_END_POS, TOTAL_FRAMES - 1]);
+
+    function isAllowedFrame(idx) {
+      if (idx < 0 || idx >= TOTAL_FRAMES) return false;
+      if (KEY_BOUNDARIES.has(idx)) return true;
+      if (isVerySlowNet) return false;
+      return idx % frameStride === 0;
+    }
+
     function prioritizeAround(centerIdx) {
-      for (let d = 0; d <= 5; d++) {
-        enqueueFrame(centerIdx + d, true);
-        if (d > 0) enqueueFrame(centerIdx - d, true);
+      for (let d = 0; d <= 6; d++) {
+        if (isAllowedFrame(centerIdx + d)) enqueueFrame(centerIdx + d, true);
+        if (d > 0 && isAllowedFrame(centerIdx - d)) enqueueFrame(centerIdx - d, true);
       }
       pumpQueue();
     }
@@ -352,9 +370,25 @@ void main() {
     enqueueFrame(BERRY_END_POS - 1, true);
     enqueueFrame(BERRY_END_POS, true);
     enqueueFrame(TOTAL_FRAMES - 1, true);
-    for (let i = 0; i < TOTAL_FRAMES; i += 3) enqueueFrame(i, false);
-    for (let i = 0; i < TOTAL_FRAMES; i++) enqueueFrame(i, false);
     pumpQueue();
+
+    if (!isVerySlowNet) {
+      const queueRemainingFrames = () => {
+        const coarseStep = frameStride * 3;
+        for (let i = 0; i < TOTAL_FRAMES; i += coarseStep) {
+          if (isAllowedFrame(i)) enqueueFrame(i, false);
+        }
+        for (let i = 0; i < TOTAL_FRAMES; i += frameStride) {
+          if (isAllowedFrame(i)) enqueueFrame(i, false);
+        }
+        pumpQueue();
+      };
+      if (isLowRamOrMobile) {
+        setTimeout(queueRemainingFrames, 180);
+      } else {
+        queueRemainingFrames();
+      }
+    }
 
     function findNearestLoaded(targetIdx) {
       if (loadedFlags[targetIdx]) return targetIdx;

@@ -4,10 +4,12 @@ compatibility_date = "2026-11-01"
 
 [vars]
 ALLOWED_ORIGIN = "https://yourhuckleberry.in"
+FIREBASE_PROJECT_ID = "your-huckleberry"
 ORDERS_FROM = "Your Huckleberry Orders <orders@yourhuckleberry.in>"
 AUTH_FROM = "Your Huckleberry <orders@yourhuckleberry.in>"
 KITCHEN_ALERT_TO = "corporate@yourhuckleberry.in"
 
 # Add these secrets via Cloudflare Dashboard or `npx wrangler secret put <NAME>`:
-# - RESEND_API_KEY   (re_...)
-# - OTP_HMAC_SECRET  (any random 32+ char string)
+# - RESEND_API_KEY       (re_...)
+# - OTP_HMAC_SECRET      (any random 32+ char string)
+# - TURNSTILE_SECRET_KEY (optional Cloudflare Turnstile secret for public endpoints)
