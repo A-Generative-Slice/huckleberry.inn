@@ -121,25 +121,25 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const HB_ICONS = {
-    home: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>',
-    menu: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
-    cake: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h16v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6z"/><path d="M4 14c0-2.5 2-4 4-4h8c2 0 4 1.5 4 4"/><path d="M8 10V7"/><path d="M12 10V6"/><path d="M16 10V7"/></svg>',
-    gift: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><path d="M12 8H8.5a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8z"/><path d="M12 8h3.5a2.5 2.5 0 0 0 0-5C13 3 12 8 12 8z"/></svg>',
-    phone: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
-    chat: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/></svg>',
-    pin: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>',
-    clock: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
-    bag: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>',
-    arrowRight: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>',
-    arrowLeft: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="11 6 5 12 11 18"/></svg>',
-    chevronDown: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
-    check: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
-    upload: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
-    copy: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-    search: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>',
-    filter: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 4 21 4 14 12.5 14 19 10 21 10 12.5 3 4"/></svg>',
-    close: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-    user: '<svg class="hb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>'
+    home: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-home"></use></svg>',
+    menu: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg>',
+    cake: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-cake"></use></svg>',
+    gift: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-gift"></use></svg>',
+    phone: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-phone"></use></svg>',
+    chat: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg>',
+    pin: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-pin"></use></svg>',
+    clock: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-clock"></use></svg>',
+    bag: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-bag"></use></svg>',
+    arrowRight: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>',
+    arrowLeft: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-left"></use></svg>',
+    chevronDown: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-chevron-down"></use></svg>',
+    check: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-check"></use></svg>',
+    upload: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-upload"></use></svg>',
+    copy: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-copy"></use></svg>',
+    search: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg>',
+    filter: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-filter"></use></svg>',
+    close: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-close"></use></svg>',
+    user: '<svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-user"></use></svg>'
   };
 
   function hbIcon(name) {
