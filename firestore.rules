@@ -33,9 +33,10 @@ rules_version = '2';
 //
 // Collection: orders (Private Full Order Records — contains PII)
 // Document ID: {orderId} (Token e.g. "HK-8K4M2P", 5–24 chars matching ^[A-Za-z0-9_-]{5,24}$)
-// Access: Public `create` only; Admin-only `read`, `update`, `delete`.
-// Fields (all 28 required on create; all except status/statusLabel/adminNotes/verifiedAt/updatedAt immutable):
-//   - id: string (required, immutable, == orderId, 5–24 chars)
+// Access: Authenticated customer `create` only; Admin-only `read`, `update`, `delete`.
+// Fields (all 29 required on create; pre-auth legacy orders may lack `userId` on Admin update; all except status/statusLabel/adminNotes/verifiedAt/updatedAt immutable):
+//   - id: string (required on create, immutable, == orderId, 5–24 chars)
+//   - userId: string (required & immutable on new orders, == request.auth.uid, 10–64 chars; optional on pre-auth legacy orders on update)
 //   - orderType: string (required, immutable, in ['custom', 'festive', 'everyday', 'trial', 'flash'])
 //   - customerName: string (required, immutable, 1–120 chars)
 //   - customerEmail: string (required, immutable, 5–160 chars, valid email format)
@@ -387,15 +388,24 @@ service cloud.firestore {
         );
     }
 
+    // Update validator for orders/{orderId} (Admin-only status & audit updates).
+    // Intentionally omits isValidOrderCore(data, orderId) because isValidOrderCore
+    // requires all 29 create-time fields (including `userId`), which would reject
+    // status progression on pre-auth legacy orders that lack `userId`.
     function isValidOrderUpdate(data, prevData, orderId) {
-      return hasOnlyAllowedFields(orderUpdateAllowedFields()) &&
-        isValidOrderCore(data, orderId) &&
-        areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+      return isValidOrderId(orderId) &&
+        (!('id' in data) || data.id == orderId) &&
+        hasOnlyAllowedFields(orderUpdateAllowedFields()) &&
+        hasRequiredFields(['status', 'statusLabel', 'updatedAt']) &&
+        areImmutableFieldsUnchanged(['id', 'userId', 'createdAt']) &&
         data.diff(prevData).affectedKeys().hasOnly([
           'status', 'statusLabel', 'adminNotes', 'verifiedAt', 'updatedAt'
         ]) &&
+        isValidOrderStatus(data.status) &&
+        isValidString(data.statusLabel, 1, 60) &&
         isValidOptionalString(data, 'adminNotes', 0, 500) &&
-        (!('verifiedAt' in data) || data.verifiedAt == null || data.verifiedAt is timestamp);
+        (!('verifiedAt' in data) || data.verifiedAt == null || data.verifiedAt is timestamp) &&
+        data.updatedAt is timestamp;
     }
 
     // Validator for order_proofs/{orderId} (create only; immutable once created)

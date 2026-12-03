@@ -800,11 +800,15 @@ async function updateOrderStatus(orderId, newStatus, extra = {}) {
   }
 
   batch.update(doc(db, "orders", orderId), orderUpdate);
-  batch.update(doc(db, "order_tracking", orderId), {
-    status: newStatus,
-    statusLabel: label,
-    updatedAt: now
-  });
+  const trackingRef = doc(db, "order_tracking", orderId);
+  const trackingSnap = await getDoc(trackingRef);
+  if (trackingSnap.exists()) {
+    batch.update(trackingRef, {
+      status: newStatus,
+      statusLabel: label,
+      updatedAt: now
+    });
+  }
 
   // Automatically decrement evening flash stock when Kitchen verifies a flash order
   if (extra.decrementFlashItemId && extra.decrementFlashQty > 0) {
