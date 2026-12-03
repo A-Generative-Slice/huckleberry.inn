@@ -32,6 +32,7 @@
   let drawnFloat = -99;
   let canvasW = 0;
   let canvasH = 0;
+  let curDpr = 1;
   let hasFirstCanvasFrame = false;
 
   const clamp01 = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v);
@@ -60,6 +61,7 @@
     const rect = canvas.getBoundingClientRect();
     const maxDpr = isMobile() ? 1.5 : 2;
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    curDpr = dpr;
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
     if (w !== canvasW || h !== canvasH) {
@@ -107,10 +109,13 @@
     const toPlum = smoothstep(134, 174, floatIdx);
     const toBuy = smoothstep(192, 212, floatIdx);
 
-    const wIntro = cw * 1.12;
-    const wCream = cw * 1.18;
-    const wPlum = cw * 1.44;
-    const wBuy = cw * 1.32;
+    // Responsive portrait sizing (DPR-exact across 360x640 short Android & 390x844 tall iPhone)
+    const px = (n) => n * curDpr;
+    const wIntro = Math.min(cw * 1.48, Math.max(cw * 1.12, ch * 0.44 * iAspect));
+    const wCream = cw * 1.2;
+    const wPlum = Math.min(cw * 1.62, Math.max(cw * 1.42, ch * 0.46 * iAspect));
+    const availAboveBuy = Math.max(px(210), ch - px(305));
+    const wBuy = Math.min(cw * 1.56, Math.max(cw * 1.32, availAboveBuy * 0.88 * iAspect));
     const dw = lerp(lerp(wIntro, wCream, toCream), lerp(wPlum, wBuy, toBuy), toPlum);
     const dh = dw / iAspect;
 
@@ -118,11 +123,11 @@
     const subjectX = lerp(0.5, 0.67, toPlum);
     const dx = Math.max(cw - dw, Math.min(0, cw * 0.5 - dw * subjectX));
 
-    // Vertically keep video completely clear of bottom text / Buy Card at every single beat
+    // Vertically center each beat cleanly inside its unobstructed space above bottom text / Buy Card
     const yIntro = 0;
-    const yCream = ch * 0.53 - dh * 0.5;
-    const yPlum = ch * 0.30 - dh * 0.5;
-    const yBuy = Math.max(8, ch * 0.23 - dh * 0.5);
+    const yCream = ch * 0.54 - dh * 0.5;
+    const yPlum = Math.max(px(8), (ch - px(190) - dh) * 0.45);
+    const yBuy = Math.max(px(8), (availAboveBuy - dh) * 0.5);
     const dy = lerp(lerp(yIntro, yCream, toCenterY), lerp(yPlum, yBuy, toBuy), toPlum);
 
     return { dx, dy, dw, dh, iw, ih, isPortrait: true };
@@ -141,15 +146,16 @@
     return `rgb(${r},${g},${b})`;
   };
 
-  // Zero-fog seamless edge extension: extends the video's real studio lighting above & below on portrait phones
-  // without putting ANY fog or gradient on top of the video itself!
+  // Zero-fog seamless edge extension on clean studio acts (cream f040..f136 & deep plum f176..f240)
   const drawWithStudioExtend = (bmp, rect, floatIdx) => {
     if (rect.isPortrait) {
-      if (floatIdx >= 40 && rect.dy > 0) {
+      const cleanTop = (floatIdx >= 40 && floatIdx <= 136) || floatIdx >= 176;
+      const cleanBot = (floatIdx >= 62 && floatIdx <= 136) || floatIdx >= 176;
+      if (cleanTop && rect.dy > 0) {
         ctx.drawImage(bmp, 0, 2, rect.iw, 2, rect.dx, 0, rect.dw, rect.dy + 2);
       }
       const botY = rect.dy + rect.dh;
-      if (floatIdx >= 62 && botY < canvasH) {
+      if (cleanBot && botY < canvasH) {
         ctx.drawImage(bmp, 0, rect.ih - 4, rect.iw, 2, rect.dx, botY - 2, rect.dw, canvasH - botY + 3);
       }
     }
