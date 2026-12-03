@@ -1408,7 +1408,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span class="yh-xmas-card-brand">Huckleberry • Chennai / Christmas 2026</span>
                 <span class="yh-xmas-card-tag">${escapeHtml(pkg.badge)}</span>
               </div>
-              <img src="${escapeHtml(pkg.image)}" alt="${escapeHtml(pkg.title)}" class="yh-xmas-hero-photo" loading="lazy" decoding="async" />
+              <img src="${escapeHtml(pkg.image)}" alt="${escapeHtml(pkg.title)}" width="960" height="478" class="yh-xmas-hero-photo" loading="lazy" decoding="async" />
               <div class="yh-xmas-banner">
                 <h3>${escapeHtml(pkg.title)}</h3>
                 <p>${escapeHtml(pkg.subtitle)}</p>
