@@ -1803,7 +1803,11 @@ dialog.order-dialog {
   border-radius: 2px;
 }
 
-.hb-hero-media picture,
+.hb-hero-media picture {
+  display: block;
+  width: 100%;
+}
+
 .hb-hero-media img {
   display: block;
   width: 100%;
