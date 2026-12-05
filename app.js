@@ -630,7 +630,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div id="acc-dup-alert" style="display:none; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:12px; padding:14px; margin-top:10px;">
               <div style="font-weight:700; color:#991B1B; font-size:0.88rem; margin-bottom:4px;">Account Already Registered</div>
               <p style="font-size:0.8rem; color:#7F1D1D; margin:0 0 10px;">
-                An account with <strong id="acc-dup-email-label"></strong> already exists. Duplicate registration is blocked. Please sign in or reset your password via <strong>orders@yourhuckleberry.in</strong>.
+                An account with <strong id="acc-dup-email-label"></strong> already exists. Duplicate registration is blocked. Please sign in or reset your password via <strong>hello@yourhuckleberry.in</strong>.
               </p>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" id="acc-btn-dup-forgot" class="btn btn-primary btn-sm">Forgot Password? Send Email Reset</button>
@@ -662,7 +662,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <button type="button" id="si-btn-submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;">Sign In to Your Account ${hbIcon("arrowRight")}</button>
             <div style="text-align:center;">
-              <button type="button" id="si-btn-forgot" style="background:none; border:none; color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:700; text-decoration:underline; cursor:pointer;">Forgot Password? Send Reset Email via orders@yourhuckleberry.in</button>
+              <button type="button" id="si-btn-forgot" style="background:none; border:none; color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:700; text-decoration:underline; cursor:pointer;">Forgot Password? Send Reset Email via hello@yourhuckleberry.in</button>
             </div>
           </div>
 
