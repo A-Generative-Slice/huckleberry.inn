@@ -122,6 +122,7 @@
       padding: 10px 16px; min-height: 42px; border-radius: 10px; cursor: pointer;
       text-decoration: none; border: none; white-space: nowrap; transition: background-color 0.2s, border-color 0.2s;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-plum { background: var(--plum); color: #FAF8F5; }
     .btn-plum:hover { background: var(--plum-deep); }
     .btn-terracotta { background: var(--terracotta); color: #FFFFFF; }
@@ -286,6 +287,38 @@
       flex: 1; min-width: 135px; padding: 7px 9px; border: 1px solid #D6CCC2; border-radius: 8px;
       font-size: 0.78rem; font-weight: 600; background: var(--surface); color: var(--text);
     }
+    .card-pipeline {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    }
+    .pipe-step {
+      appearance: none; border: 1px solid var(--border); background: var(--bg);
+      border-radius: 7px; padding: 5px 4px; text-align: center; cursor: pointer;
+      font-family: var(--font-sans); font-size: 0.68rem; font-weight: 700; color: var(--muted);
+      line-height: 1.2; transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+    }
+    .pipe-step:hover:not(:disabled) { border-color: var(--plum); color: var(--plum); }
+    .pipe-step:disabled { opacity: 0.6; cursor: not-allowed; }
+    .pipe-step.is-done { background: var(--green-soft); border-color: rgba(7, 74, 66, 0.35); color: var(--green); }
+    .pipe-step.is-current { background: var(--plum); border-color: var(--plum); color: #FFF8ED; }
+    .pipe-cancelled {
+      padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
+      background: var(--red-soft); color: var(--red); border: 1px solid #FECACA; text-align: center;
+    }
+    .email-audit-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .email-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    }
+    .email-pill--sent { background: var(--green-soft); color: var(--green); }
+    .email-pill--failed { background: var(--red-soft); color: var(--red); }
+    .email-pill--pending { background: #FEF3C7; color: #92400E; }
+    .email-pill--none { background: var(--surface-subtle); color: var(--muted); }
+    .pending-action-split {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    @media (max-width: 480px) { .pending-action-split { grid-template-columns: 1fr; } }
 
     /* Flash Sale Section */
     .flash-box {
@@ -381,7 +414,7 @@
       <form id="form-admin-login">
         <div class="form-group">
           <label for="admin-email">Kitchen Admin Email</label>
-          <input type="email" id="admin-email" name="email" class="form-input" placeholder="corporate@yourhuckleberry.in" autocomplete="username" required />
+          <input type="email" id="admin-email" name="email" class="form-input" placeholder="admin@yourhuckleberry.in" autocomplete="username" required />
         </div>
         <div class="form-group">
           <label for="admin-password">Password</label>
@@ -438,15 +471,15 @@
         <div class="shift-steps">
           <div class="shift-step-box">
             <strong>1. Check Payment First</strong>
-            Open "1. Verify Payment" → tap <em>Inspect Proof</em> → verify money in GPay/IOB → tap <em>Money Received, Send to Oven</em>.
+            Open "1. Verify Payment" → tap <em>Inspect Proof</em> or <em>Approve, Bake &amp; Mail</em> → verifies UPI and emails buyer via <code>orders@</code>.
           </div>
           <div class="shift-step-box">
             <strong>2. Bake &amp; Print/Copy Slip</strong>
-            Inside "2. Bake &amp; Prep", tap <em>Copy Slip</em> for the baking table. When packed, tap <em>Mark Out for Delivery</em>.
+            Inside "2. Bake &amp; Prep", tap <em>Copy Slip</em> for the baking table. Tapping any pipeline stage advances &amp; emails buyer automatically.
           </div>
           <div class="shift-step-box">
-            <strong>3. Notify Customer</strong>
-            Tap <em>WhatsApp</em> on any card to send the customer an instant pre-typed update with their live tracking link.
+            <strong>3. Auto-Email &amp; WhatsApp</strong>
+            Every card tracks its live <code>orders@yourhuckleberry.in</code> email status. Tap <em>Send / Resend Mail</em> anytime or tap <em>WhatsApp Buyer</em>.
           </div>
           <div class="shift-step-box">
             <strong>4. 7:00 PM Zero-Waste</strong>
@@ -482,6 +515,11 @@
           <span class="station-count" data-count="delivered">0</span>
           <span class="station-hint">Completed orders</span>
         </button>
+        <button type="button" class="station-btn" data-station="cancelled">
+          <span class="station-step-label">Cancelled</span>
+          <span class="station-count" data-count="cancelled">0</span>
+          <span class="station-hint">Cancelled / closed</span>
+        </button>
       </section>
 
       <!-- Compact Live Summary Pills -->
@@ -489,6 +527,7 @@
         <div class="kpi-pill">Today's Orders: <strong id="stat-order-count">0</strong></div>
         <div class="kpi-pill">Verified Revenue (₹0 Gateway Fee): <strong id="stat-revenue">₹0</strong></div>
         <div class="kpi-pill">Open Wedding / Custom Calls: <strong id="stat-consultations">0</strong></div>
+        <div class="kpi-pill">Order Mail Relay: <strong id="stat-relay-health">Checking...</strong></div>
       </div>
 
       <!-- Navigation Tabs -->
@@ -664,7 +703,7 @@
   <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
 
   <script src="firebase-config.js?v=5.4.1"></script>
-  <script type="module" src="firebase-service.js?v=10.6.0"></script>
+  <script type="module" src="firebase-service.js?v=10.7.0"></script>
   <script>
     (function () {
       let liveOrders = [];
@@ -698,7 +737,8 @@
         pending: "Step 1: Verify UPI Payment Screenshots",
         baking: "Step 2: In Oven / Baking & Piping Table",
         delivery: "Step 3: Packed & Out for Chennai Delivery",
-        delivered: "Step 4: Delivered Orders"
+        delivered: "Step 4: Delivered Orders",
+        cancelled: "Cancelled Orders"
       };
 
       const views = {
@@ -774,6 +814,7 @@
         const bakingCount = allOrders.filter((o) => o.status === "baking").length;
         const deliveryCount = allOrders.filter((o) => o.status === "delivery").length;
         const deliveredCount = allOrders.filter((o) => o.status === "delivered").length;
+        const cancelledCount = allOrders.filter((o) => o.status === "cancelled").length;
         const verifiedRevenue = allOrders
           .filter((o) => o.status === "baking" || o.status === "delivery" || o.status === "delivered")
           .reduce((sum, o) => sum + Number(o.total || 0), 0);
@@ -787,21 +828,80 @@
         document.getElementById("tab-count-flash").textContent = String((flashState.items || []).filter((i) => i.qtyRemaining > 0).length);
         document.getElementById("tab-count-consultations").textContent = String(allConsultations.length);
 
-        const counts = { all: allOrders.length, pending: pendingCount, baking: bakingCount, delivery: deliveryCount, delivered: deliveredCount };
+        const counts = { all: allOrders.length, pending: pendingCount, baking: bakingCount, delivery: deliveryCount, delivered: deliveredCount, cancelled: cancelledCount };
         document.querySelectorAll("#station-stepper [data-count]").forEach((el) => {
           el.textContent = String(counts[el.dataset.count] ?? 0);
         });
       }
 
+      function renderCardPipeline(o) {
+        if (o.status === "cancelled") {
+          return `<div class="pipe-cancelled">Order Cancelled — Use stage selector below to reopen if needed</div>`;
+        }
+        const stages = [
+          { key: "pending", short: "1. Audit" },
+          { key: "baking", short: "2. Bake" },
+          { key: "delivery", short: "3. Delivery" },
+          { key: "delivered", short: "4. Done" }
+        ];
+        const activeIdx = Math.max(0, stages.findIndex((s) => s.key === o.status));
+        return `
+          <div class="card-pipeline" role="group" aria-label="Order Pipeline Stages for ${escapeHtml(o.id)}">
+            ${stages.map((st, idx) => {
+              const cls = idx < activeIdx ? "is-done" : (idx === activeIdx ? "is-current" : "");
+              const mark = idx < activeIdx ? "✓ " : "";
+              return `<button type="button" class="pipe-step btn-pipe-stage ${cls}" data-order-id="${escapeHtml(o.id)}" data-next="${st.key}" ${idx === activeIdx ? "aria-current=\"step\"" : ""} title="Move #${escapeHtml(o.id)} to ${st.short} & email buyer">${mark}${st.short}</button>`;
+            }).join("")}
+          </div>`;
+      }
+
+      function renderEmailAuditPill(o) {
+        const hasEmail = Boolean(o.customerEmail && window.HuckleberryCloud?.isValidEmail(o.customerEmail));
+        if (!hasEmail) {
+          return `<div class="email-audit-row"><span class="email-pill email-pill--none">No buyer email on order — Use WhatsApp</span></div>`;
+        }
+        const stageNames = {
+          pending: "Order Confirm",
+          baking: "Baking Started",
+          delivery: "Out for Delivery",
+          delivered: "Delivered",
+          cancelled: "Cancelled"
+        };
+        let pillHtml = "";
+        if (o.emailLastStatus === "sent") {
+          const stLabel = stageNames[o.emailLastStage] || o.emailLastStage || "Sent";
+          const when = o.emailLastAttemptAt ? ` • ${escapeHtml(formatTimestamp(o.emailLastAttemptAt))}` : "";
+          pillHtml = `<span class="email-pill email-pill--sent">✓ Mail Sent: ${escapeHtml(stLabel)}${when}</span>`;
+        } else if (o.emailLastStatus === "failed") {
+          const err = o.emailLastError ? ` (${escapeHtml(o.emailLastError)})` : "";
+          pillHtml = `<span class="email-pill email-pill--failed">! Mail Failed${err}</span>`;
+        } else {
+          const fallbackCopy = o.status === "pending"
+            ? "New Order • Checkout Mail Queued (Tap Send to Confirm)"
+            : "Stage Mail Pending (Tap Resend)";
+          pillHtml = `<span class="email-pill email-pill--pending">✉ ${fallbackCopy}</span>`;
+        }
+        const btnLabel = o.status === "pending" ? "✉ Send Order & Kitchen Mail" : "✉ Resend Stage Mail";
+        return `
+          <div class="email-audit-row">
+            ${pillHtml}
+            <button type="button" class="btn btn-outline btn-sm btn-resend-email" data-order-id="${escapeHtml(o.id)}">${btnLabel}</button>
+          </div>`;
+      }
+
       function renderNextStepButton(o) {
         if (o.status === "pending") {
-          return `<button type="button" class="btn btn-terracotta primary-next-action btn-inspect-proof" data-order-id="${escapeHtml(o.id)}">1. Inspect UPI Screenshot &amp; Approve ➔</button>`;
+          return `
+            <div class="pending-action-split">
+              <button type="button" class="btn btn-outline btn-inspect-proof" data-order-id="${escapeHtml(o.id)}">Inspect UPI Proof</button>
+              <button type="button" class="btn btn-terracotta btn-quick-advance" data-order-id="${escapeHtml(o.id)}" data-next="baking">Approve, Bake &amp; Mail ✓</button>
+            </div>`;
         }
         if (o.status === "baking") {
-          return `<button type="button" class="btn btn-plum primary-next-action btn-quick-advance" data-order-id="${escapeHtml(o.id)}" data-next="delivery">2. Done Baking, Mark Out for Delivery ➔</button>`;
+          return `<button type="button" class="btn btn-plum primary-next-action btn-quick-advance" data-order-id="${escapeHtml(o.id)}" data-next="delivery">Mark Out for Delivery (+ Auto-Mail) ➔</button>`;
         }
         if (o.status === "delivery") {
-          return `<button type="button" class="btn btn-green primary-next-action btn-quick-advance" data-order-id="${escapeHtml(o.id)}" data-next="delivered">3. Confirm Delivered ✓</button>`;
+          return `<button type="button" class="btn btn-green primary-next-action btn-quick-advance" data-order-id="${escapeHtml(o.id)}" data-next="delivered">Confirm Delivered (+ Auto-Mail) ✓</button>`;
         }
         return `<button type="button" class="btn btn-outline btn-sm primary-next-action btn-inspect-proof" data-order-id="${escapeHtml(o.id)}">View Payment Proof</button>`;
       }
@@ -845,6 +945,8 @@
                 <span class="badge-status badge-${escapeHtml(o.status || "pending")}">${escapeHtml(o.statusLabel || o.status)}</span>
               </div>
 
+              ${renderCardPipeline(o)}
+
               <div class="order-items">
                 <strong style="color:var(--plum);">${escapeHtml(o.itemSummary)}</strong>
                 ${o.inscription ? `<span style="font-size:0.8rem; color:var(--terracotta);">Plaque Text: “${escapeHtml(o.inscription)}”</span>` : ""}
@@ -852,7 +954,7 @@
               </div>
 
               <div class="order-customer">
-                <strong>${escapeHtml(o.customerName)}</strong> • ${escapeHtml(o.customerPhone)}<br />
+                <strong>${escapeHtml(o.customerName)}</strong> • ${escapeHtml(o.customerPhone)}${o.customerEmail ? ` • ${escapeHtml(o.customerEmail)}` : ""}<br />
                 <span style="color:var(--muted); font-size:0.78rem;">${escapeHtml(o.address || "Studio Pickup")}</span>
               </div>
 
@@ -862,6 +964,8 @@
                 </span>
                 <span>Total ₹${Number(o.total || 0).toLocaleString("en-IN")}</span>
               </div>
+
+              ${renderEmailAuditPill(o)}
 
               ${renderNextStepButton(o)}
 
@@ -1133,14 +1237,63 @@
         URL.revokeObjectURL(url);
       }
 
-      async function moveOrderStatus(orderId, newStatus) {
+      async function moveOrderStatus(orderId, newStatus, triggerEl = null) {
         const order = allOrders.find((o) => o.id === orderId);
         const extra = {};
         if (order && order.orderType === "flash" && order.flashItemId) {
           extra.decrementFlashQty = order.flashQty || 1;
         }
-        await window.HuckleberryCloud.updateOrderStatus(orderId, newStatus, extra);
-        showToast(`Order #${orderId} moved to: ${window.HuckleberryCloud.ORDER_STATUS_LABELS[newStatus]}`);
+        if (newStatus === "pending") {
+          extra.sendKitchenCopy = true;
+        }
+        const prevText = triggerEl ? triggerEl.textContent : "";
+        if (triggerEl) {
+          triggerEl.disabled = true;
+          if (triggerEl.tagName === "BUTTON") triggerEl.textContent = "Updating & Mailing...";
+        }
+        try {
+          const result = await window.HuckleberryCloud.updateOrderStatus(orderId, newStatus, extra);
+          const stageLabel = window.HuckleberryCloud.ORDER_STATUS_LABELS[newStatus] || newStatus;
+          const em = result && result.emailResult;
+          if (em && em.ok) {
+            showToast(`Order #${orderId} → ${stageLabel} • Automated email sent to buyer!`);
+          } else if (em && em.reason === "no_email") {
+            showToast(`Order #${orderId} → ${stageLabel} (No buyer email; notify on WhatsApp)`);
+          } else {
+            showToast(`Order #${orderId} → ${stageLabel} • Email notice FAILED (${em?.error || "Check relay"}). Tap Resend on card.`);
+          }
+          return result;
+        } finally {
+          if (triggerEl) {
+            triggerEl.disabled = false;
+            if (triggerEl.tagName === "BUTTON" && prevText) triggerEl.textContent = prevText;
+          }
+        }
+      }
+
+      async function checkRelayHealth() {
+        const el = document.getElementById("stat-relay-health");
+        if (!el) return;
+        const base = (window.HUCKLEBERRY_CONFIG?.emailRelayUrl || "").trim().replace(/\/$/, "");
+        if (!base) {
+          el.textContent = "Not Configured";
+          el.style.color = "var(--red)";
+          return;
+        }
+        try {
+          const res = await fetch(`${base}/health`);
+          const data = await res.json();
+          if (res.ok && data?.ok && data?.resendConfigured) {
+            el.textContent = "Live • orders@";
+            el.style.color = "var(--green)";
+          } else {
+            el.textContent = "Key Missing";
+            el.style.color = "var(--terracotta)";
+          }
+        } catch (_) {
+          el.textContent = "Unreachable";
+          el.style.color = "var(--red)";
+        }
       }
 
       function startLiveSubscriptions() {
@@ -1148,6 +1301,7 @@
         archivedOrders = [];
         ordersCursor = null;
         hasMoreOrders = false;
+        checkRelayHealth();
         const cloud = window.HuckleberryCloud;
         unsubs.push(
           cloud.subscribeOrders(
@@ -1260,9 +1414,47 @@
         const advBtn = e.target.closest(".btn-quick-advance");
         if (advBtn) {
           try {
-            await moveOrderStatus(advBtn.dataset.orderId, advBtn.dataset.next);
+            await moveOrderStatus(advBtn.dataset.orderId, advBtn.dataset.next, advBtn);
           } catch (err) {
             showToast(`Could not advance order: ${err.message}`);
+          }
+          return;
+        }
+
+        const pipeBtn = e.target.closest(".btn-pipe-stage");
+        if (pipeBtn) {
+          const order = allOrders.find((o) => o.id === pipeBtn.dataset.orderId);
+          if (!order || order.status === pipeBtn.dataset.next) return;
+          try {
+            await moveOrderStatus(pipeBtn.dataset.orderId, pipeBtn.dataset.next, pipeBtn);
+          } catch (err) {
+            showToast(`Could not update stage: ${err.message}`);
+          }
+          return;
+        }
+
+        const resendBtn = e.target.closest(".btn-resend-email");
+        if (resendBtn) {
+          const order = allOrders.find((o) => o.id === resendBtn.dataset.orderId);
+          if (!order) return;
+          const origTxt = resendBtn.textContent;
+          resendBtn.disabled = true;
+          resendBtn.textContent = "Sending Mail...";
+          try {
+            const res = await window.HuckleberryCloud.resendOrderEmail(order.id, {
+              stageOverride: order.status || "pending",
+              includeKitchenCopy: order.status === "pending"
+            });
+            if (res && res.ok) {
+              showToast(`Automated mail sent for #${order.id} to ${res.recipient}!`);
+            } else {
+              showToast(`Mail failed for #${order.id}: ${res?.error || "Unknown error"}`);
+            }
+          } catch (err) {
+            showToast(`Mail error: ${err.message}`);
+          } finally {
+            resendBtn.disabled = false;
+            resendBtn.textContent = origTxt;
           }
           return;
         }
@@ -1285,7 +1477,7 @@
         const sel = e.target.closest(".order-status-select");
         if (!sel) return;
         try {
-          await moveOrderStatus(sel.dataset.orderId, sel.value);
+          await moveOrderStatus(sel.dataset.orderId, sel.value, sel);
         } catch (err) {
           showToast(`Update failed: ${err.message}`);
           renderOrders();
@@ -1294,8 +1486,9 @@
 
       document.getElementById("btn-proof-verify-action")?.addEventListener("click", async () => {
         if (!activeAuditOrder) return;
+        const btn = document.getElementById("btn-proof-verify-action");
         try {
-          await moveOrderStatus(activeAuditOrder.id, "baking");
+          await moveOrderStatus(activeAuditOrder.id, "baking", btn);
           document.getElementById("modal-proof-viewer")?.close();
         } catch (err) {
           showToast(`Verify failed: ${err.message}`);

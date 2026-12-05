@@ -48,7 +48,8 @@ rules_version = '2';
 // Access: Authenticated verified customer `create` only; Admin-only `read`, `update`, `delete`.
 // Fields (29 required on create + optional `deliveryFee`; pre-auth legacy orders may lack `userId`,
 // `deliveryFee`, or `stockDeducted` on Admin update; all except status/statusLabel/adminNotes/
-// verifiedAt/stockDeducted/updatedAt are immutable):
+// verifiedAt/stockDeducted/emailLastStage/emailLastStatus/emailLastError/emailLastAttemptAt/
+// updatedAt are immutable):
 //   - id: string (required on create, immutable, == orderId, 5–24 chars)
 //   - userId: string (required & immutable on new orders, == request.auth.uid, 10–64 chars; optional on pre-auth legacy orders)
 //   - orderType: string (required, immutable, in ['custom', 'festive', 'everyday', 'trial', 'flash'])
@@ -80,6 +81,10 @@ rules_version = '2';
 //   - adminNotes: string (optional on Admin update only, 0–500 chars)
 //   - verifiedAt: timestamp | null (optional on Admin update only)
 //   - stockDeducted: bool (optional on Admin update only; monotonic latch — once true, cannot revert to false or be removed)
+//   - emailLastStage: string (optional on Admin update only, '' or in ['pending', 'baking', 'delivery', 'delivered', 'cancelled'])
+//   - emailLastStatus: string (optional on Admin update only, in ['sent', 'failed', 'no_email', 'skipped'])
+//   - emailLastError: string (optional on Admin update only, 0–240 chars)
+//   - emailLastAttemptAt: timestamp | null (optional on Admin update only)
 //   - createdAt: timestamp (required, immutable, == request.time on create)
 //   - updatedAt: timestamp (required, == request.time on create; timestamp on update)
 //
@@ -348,7 +353,7 @@ service cloud.firestore {
       ];
     }
 
-    // Allowed fields on Admin order update (adds `adminNotes`, `verifiedAt`, `stockDeducted`)
+    // Allowed fields on Admin order update (adds `adminNotes`, `verifiedAt`, `stockDeducted`, and email telemetry)
     function orderUpdateAllowedFields() {
       return [
         'id', 'userId', 'orderType', 'customerName', 'customerEmail', 'customerPhone',
@@ -357,6 +362,7 @@ service cloud.firestore {
         'paymentMethod', 'utr', 'hasProof', 'deliveryDate', 'deliverySlot',
         'inscription', 'isEggless', 'flashItemId', 'flashQty',
         'status', 'statusLabel', 'adminNotes', 'verifiedAt', 'stockDeducted',
+        'emailLastStage', 'emailLastStatus', 'emailLastError', 'emailLastAttemptAt',
         'createdAt', 'updatedAt'
       ];
     }
@@ -477,10 +483,11 @@ service cloud.firestore {
         );
     }
 
-    // Update validator for orders/{orderId} (Admin-only status, verification & stock-deduction updates).
+    // Update validator for orders/{orderId} (Admin-only status, verification, stock-deduction & email telemetry updates).
     // Intentionally omits isValidOrderCore(data, orderId) because isValidOrderCore
     // requires all 29 create-time fields (including `userId`), which would reject
-    // status progression on pre-auth legacy orders that lack `userId`, `deliveryFee`, or `stockDeducted`.
+    // status progression or email resend updates on pre-auth legacy orders that lack `userId`,
+    // `deliveryFee`, or `stockDeducted`.
     function isValidOrderUpdate(data, prevData, orderId) {
       return isValidOrderId(orderId) &&
         (!('id' in data) || data.id == orderId) &&
@@ -488,7 +495,9 @@ service cloud.firestore {
         hasRequiredFields(['status', 'statusLabel', 'updatedAt']) &&
         areImmutableFieldsUnchanged(['id', 'userId', 'deliveryFee', 'createdAt']) &&
         data.diff(prevData).affectedKeys().hasOnly([
-          'status', 'statusLabel', 'adminNotes', 'verifiedAt', 'stockDeducted', 'updatedAt'
+          'status', 'statusLabel', 'adminNotes', 'verifiedAt', 'stockDeducted',
+          'emailLastStage', 'emailLastStatus', 'emailLastError', 'emailLastAttemptAt',
+          'updatedAt'
         ]) &&
         isValidOrderStatus(data.status) &&
         isValidString(data.statusLabel, 1, 60) &&
@@ -497,6 +506,10 @@ service cloud.firestore {
         (!('stockDeducted' in data) || data.stockDeducted is bool) &&
         // Monotonic double-decrement guard: once stockDeducted is true, it cannot be reverted or deleted
         (!('stockDeducted' in prevData && prevData.stockDeducted == true) || ('stockDeducted' in data && data.stockDeducted == true)) &&
+        (!('emailLastStage' in data) || (data.emailLastStage is string && (data.emailLastStage == '' || isValidOrderStatus(data.emailLastStage)))) &&
+        (!('emailLastStatus' in data) || (data.emailLastStatus is string && data.emailLastStatus in ['sent', 'failed', 'no_email', 'skipped'])) &&
+        isValidOptionalString(data, 'emailLastError', 0, 240) &&
+        (!('emailLastAttemptAt' in data) || data.emailLastAttemptAt == null || data.emailLastAttemptAt is timestamp) &&
         data.updatedAt is timestamp;
     }
 

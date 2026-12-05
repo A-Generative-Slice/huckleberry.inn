@@ -190,29 +190,46 @@ function compressImageToDataUrl(file, maxDim = 960, quality = 0.72, maxChars = 3
 // ============================================================================
 // Optional Cloudflare Email Relay (orders@ & corporate@)
 // ============================================================================
-async function notifyEmailRelay(endpointPath, payload, { requireAuth = false } = {}) {
+async function notifyEmailRelay(endpointPath, payload, { requireAuth = false, timeoutMs = 9000 } = {}) {
   const baseUrl = (cfg.emailRelayUrl || "").trim().replace(/\/$/, "");
-  if (!baseUrl) return { skipped: true };
+  if (!baseUrl) return { skipped: true, ok: false, error: "Email relay URL not configured." };
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   try {
     const bodyPayload = { ...payload };
+    const headers = { "Content-Type": "application/json" };
     if (requireAuth && auth && auth.currentUser) {
       try {
-        bodyPayload.idToken = await auth.currentUser.getIdToken();
+        const idToken = await auth.currentUser.getIdToken();
+        if (idToken) {
+          bodyPayload.idToken = idToken;
+          headers.Authorization = `Bearer ${idToken}`;
+        }
       } catch (_) {}
     }
-    const res = await fetch(`${baseUrl}${endpointPath}`, {
+    const fetchOpts = {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(bodyPayload)
-    });
+    };
+    if (ctrl) fetchOpts.signal = ctrl.signal;
+    const res = await fetch(`${baseUrl}${endpointPath}`, fetchOpts);
+    let data = {};
+    try {
+      data = await res.json();
+    } catch (_) {}
     if (!res.ok) {
-      console.warn("[HuckleberryCloud] Email relay non-OK response:", res.status);
-      return { ok: false, status: res.status };
+      const errMsg = data?.error || `HTTP ${res.status}`;
+      console.warn("[HuckleberryCloud] Email relay non-OK response:", res.status, errMsg);
+      return { ok: false, status: res.status, error: errMsg, ...data };
     }
-    return await res.json();
+    return { ok: true, status: res.status, ...data };
   } catch (err) {
-    console.warn("[HuckleberryCloud] Email relay unreachable (order still saved):", err);
-    return { ok: false };
+    const errMsg = err && err.name === "AbortError" ? "Email server timed out" : (err?.message || "Email relay unreachable");
+    console.warn("[HuckleberryCloud] Email relay error (order still saved):", errMsg);
+    return { ok: false, status: 0, error: errMsg };
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
@@ -345,7 +362,7 @@ async function registerCustomerAccount({ fullName, email, password, phone, addre
     throw dupErr;
   }
 
-  // Verify 4-digit OTP issued by orders@yourhuckleberry.in
+  // Verify 6-digit OTP issued by hello@yourhuckleberry.in
   await verifySignupOtp(cleanEmail, otpCode, otpChallenge);
 
   let cred;
@@ -404,7 +421,7 @@ async function sendCustomerPasswordRecovery(email) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   if (!isValidEmail(cleanEmail)) throw new Error("Please enter a valid registered email address.");
   await sendPasswordResetEmail(auth, cleanEmail);
-  // Also send branded reminder from orders@yourhuckleberry.in via Worker if configured (non-blocking)
+  // Also send branded reminder from hello@yourhuckleberry.in via Worker if configured (non-blocking)
   notifyEmailRelay("/api/notify-recovery", { email: cleanEmail });
   return { ok: true };
 }
@@ -666,25 +683,28 @@ async function submitOrder({ order, proofDataUrl }) {
     }
   }
 
-  // Trigger authenticated automated email receipt + instant kitchen alert (non-blocking)
-  notifyEmailRelay(
-    "/api/notify-order",
-    {
-      token,
-      customerName: sanitizedOrder.customerName,
-      customerEmail: sanitizedOrder.customerEmail,
-      customerPhone: sanitizedOrder.customerPhone,
-      address: sanitizedOrder.address,
-      itemSummary: sanitizedOrder.itemSummary,
-      total: sanitizedOrder.total,
-      advanceAmount: sanitizedOrder.advanceAmount,
-      deliveryDate: sanitizedOrder.deliveryDate,
-      deliverySlot: sanitizedOrder.deliverySlot,
-      utr: sanitizedOrder.utr,
-      orderType: sanitizedOrder.orderType
-    },
-    { requireAuth: true }
-  );
+  // Wait briefly for automated email receipt + instant kitchen alert so mobile browsers don't abort on navigation
+  let emailResult = { skipped: true, ok: false };
+  try {
+    emailResult = await notifyEmailRelay(
+      "/api/notify-order",
+      {
+        token,
+        customerName: sanitizedOrder.customerName,
+        customerEmail: sanitizedOrder.customerEmail,
+        customerPhone: sanitizedOrder.customerPhone,
+        address: sanitizedOrder.address,
+        itemSummary: sanitizedOrder.itemSummary,
+        total: sanitizedOrder.total,
+        advanceAmount: sanitizedOrder.advanceAmount,
+        deliveryDate: sanitizedOrder.deliveryDate,
+        deliverySlot: sanitizedOrder.deliverySlot,
+        utr: sanitizedOrder.utr,
+        orderType: sanitizedOrder.orderType
+      },
+      { requireAuth: true, timeoutMs: 8500 }
+    );
+  } catch (_) {}
 
   trackPixelEvent("Purchase", {
     value: sanitizedOrder.total,
@@ -693,7 +713,13 @@ async function submitOrder({ order, proofDataUrl }) {
     content_type: sanitizedOrder.orderType
   });
 
-  return { token, cloudSaved: cloudReady, order: sanitizedOrder };
+  return {
+    token,
+    cloudSaved: cloudReady,
+    order: sanitizedOrder,
+    emailSent: Boolean(emailResult && (emailResult.customerSent || emailResult.ok)),
+    emailResult
+  };
 }
 
 async function lookupOrderTracking(rawToken) {
@@ -1011,29 +1037,109 @@ async function updateOrderStatus(orderId, newStatus, extra = {}) {
     }
   }
 
-  // Trigger authenticated non-blocking customer status progress email if Email Relay is active
-  if ((cfg.emailRelayUrl || "").trim() && ["baking", "delivery", "delivered", "cancelled"].includes(newStatus)) {
+  // Trigger & await authenticated customer status progress email, then persist email audit telemetry on the order card
+  let emailResult = { skipped: true, ok: false, error: "Email relay not configured." };
+  if ((cfg.emailRelayUrl || "").trim() && ["pending", "baking", "delivery", "delivered", "cancelled"].includes(newStatus)) {
     try {
       const ord = updatedOrderData || (await getDoc(doc(db, "orders", orderId))).data();
       if (ord && ord.customerEmail && isValidEmail(ord.customerEmail)) {
-        notifyEmailRelay(
+        emailResult = await notifyEmailRelay(
           "/api/notify-status",
           {
             token: ord.token || orderId,
             customerName: ord.customerName || "",
             customerEmail: ord.customerEmail,
+            customerPhone: ord.customerPhone || "",
+            address: ord.address || "",
             itemSummary: ord.itemSummary || "",
+            total: ord.total || "",
+            advanceAmount: ord.advanceAmount || "",
+            utr: ord.utr || "",
+            orderType: ord.orderType || "",
             status: newStatus,
             deliveryDate: ord.deliveryDate || "",
-            deliverySlot: ord.deliverySlot || ""
+            deliverySlot: ord.deliverySlot || "",
+            sendKitchenCopy: Boolean(extra.sendKitchenCopy && newStatus === "pending")
           },
-          { requireAuth: true }
+          { requireAuth: true, timeoutMs: 9000 }
         );
+      } else {
+        emailResult = { ok: false, skipped: true, reason: "no_email", error: "No valid buyer email on order." };
       }
     } catch (err) {
-      console.warn("[HuckleberryCloud] Status email lookup skipped:", err);
+      emailResult = { ok: false, error: err?.message || "Status email dispatch error." };
+    }
+
+    try {
+      await updateDoc(doc(db, "orders", orderId), {
+        emailLastStage: newStatus,
+        emailLastStatus: emailResult.ok ? "sent" : (emailResult.reason === "no_email" ? "no_email" : "failed"),
+        emailLastError: emailResult.ok ? "" : String(emailResult.error || "").slice(0, 220),
+        emailLastAttemptAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    } catch (auditErr) {
+      console.warn("[HuckleberryCloud] Could not record email audit metadata (deploy updated firestore.rules):", auditErr?.code || auditErr);
     }
   }
+
+  return { updated: true, status: newStatus, statusLabel: label, emailResult };
+}
+
+async function resendOrderEmail(orderId, { stageOverride = null, includeKitchenCopy = false } = {}) {
+  if (!cloudReady || !db) throw new Error("Firebase is not connected.");
+  const snap = await getDoc(doc(db, "orders", orderId));
+  if (!snap.exists()) throw new Error(`Order #${orderId} not found.`);
+  const ord = snap.data();
+  const targetStage = stageOverride || ord.status || "pending";
+  if (!ord.customerEmail || !isValidEmail(ord.customerEmail)) {
+    const noEmailRes = { ok: false, skipped: true, reason: "no_email", error: "Buyer has no valid email on this order." };
+    try {
+      await updateDoc(doc(db, "orders", orderId), {
+        emailLastStage: targetStage,
+        emailLastStatus: "no_email",
+        emailLastError: noEmailRes.error,
+        emailLastAttemptAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    } catch (_) {}
+    return noEmailRes;
+  }
+
+  const res = await notifyEmailRelay(
+    "/api/notify-status",
+    {
+      token: ord.token || orderId,
+      customerName: ord.customerName || "",
+      customerEmail: ord.customerEmail,
+      customerPhone: ord.customerPhone || "",
+      address: ord.address || "",
+      itemSummary: ord.itemSummary || "",
+      total: ord.total || "",
+      advanceAmount: ord.advanceAmount || "",
+      utr: ord.utr || "",
+      orderType: ord.orderType || "",
+      status: targetStage,
+      deliveryDate: ord.deliveryDate || "",
+      deliverySlot: ord.deliverySlot || "",
+      sendKitchenCopy: Boolean(includeKitchenCopy && targetStage === "pending")
+    },
+    { requireAuth: true, timeoutMs: 9000 }
+  );
+
+  try {
+    await updateDoc(doc(db, "orders", orderId), {
+      emailLastStage: targetStage,
+      emailLastStatus: res.ok ? "sent" : "failed",
+      emailLastError: res.ok ? "" : String(res.error || "").slice(0, 220),
+      emailLastAttemptAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+  } catch (auditErr) {
+    console.warn("[HuckleberryCloud] Could not record email audit metadata:", auditErr?.code || auditErr);
+  }
+
+  return { ...res, stage: targetStage, recipient: ord.customerEmail };
 }
 
 function subscribeConsultations(callback, onError) {
@@ -1180,6 +1286,7 @@ window.HuckleberryCloud = {
   subscribeUsers,
   getOrderProof,
   updateOrderStatus,
+  resendOrderEmail,
   subscribeConsultations,
   updateConsultationStatus,
   setFlashConfig,

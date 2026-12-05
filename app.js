@@ -641,7 +641,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <!-- Step 2: 6-Digit Email OTP Input -->
             <div id="acc-signup-step2" style="display:none; background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:14px; margin-top:10px;">
               <label for="su-otp-code" style="display:block; font-weight:700; color:var(--color-plum-royal); font-size:0.9rem; margin-bottom:4px;">Enter 6-Digit Verification Code</label>
-              <p style="font-size:0.8rem; color:var(--color-text-muted); margin:0 0 10px;">Sent via <strong>orders@yourhuckleberry.in</strong> to <strong id="su-otp-email-lbl"></strong>.</p>
+              <p style="font-size:0.8rem; color:var(--color-text-muted); margin:0 0 10px;">Sent via <strong>hello@yourhuckleberry.in</strong> to <strong id="su-otp-email-lbl"></strong>.</p>
               <input type="text" id="su-otp-code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" style="width:100%; text-align:center; letter-spacing:8px; font-size:1.35rem; font-weight:800; padding:10px; border:1px solid #D5C9BF; border-radius:8px; background:#FFF; margin-bottom:10px;" />
               <div style="display:flex; gap:8px;">
                 <button type="button" id="su-btn-verify-create" class="btn btn-primary" style="flex:1; justify-content:center;">Verify &amp; Activate Account ${hbIcon("arrowRight")}</button>
@@ -790,7 +790,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        btn.textContent = "Sending OTP via orders@yourhuckleberry.in...";
+        btn.textContent = "Sending OTP via hello@yourhuckleberry.in...";
         const res = await cloud.sendSignupOtp(email);
         activeChallenge = res.challenge || "";
         dlg.querySelector("#acc-signup-step1").style.display = "none";
@@ -817,7 +817,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!cloud) return;
       try {
         await cloud.sendCustomerPasswordRecovery(email);
-        setAuthMsg(`Password reset & login recovery email sent to ${email} via orders@yourhuckleberry.in!`, true);
+        setAuthMsg(`Password reset & login recovery email sent to ${email} via hello@yourhuckleberry.in!`, true);
       } catch (err) {
         setAuthMsg("" + (err.message || "Could not send recovery email."));
       }
@@ -916,7 +916,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       try {
         await cloud.sendCustomerPasswordRecovery(email);
-        setAuthMsg(`Password reset link sent to ${email} via orders@yourhuckleberry.in!`, true);
+        setAuthMsg(`Password reset link sent to ${email} via hello@yourhuckleberry.in!`, true);
       } catch (err) {
         setAuthMsg("" + (err.message || "Could not send password recovery email."));
       }
@@ -1257,23 +1257,44 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.detail) launchFullPageCheckout(e.detail);
   });
 
+  function syncHeroStickyBagVisibility() {
+    const bar = document.getElementById("sticky-bag-bar");
+    const heroStage = document.getElementById("hero-stage");
+    if (!bar) return;
+    if (!heroStage) {
+      bar.classList.remove("is-hero-hidden");
+      return;
+    }
+    const rect = heroStage.getBoundingClientRect();
+    // Keep hero stage CTAs & chapter controls unobstructed while pinned above the fold
+    bar.classList.toggle("is-hero-hidden", rect.top <= 90 && rect.bottom > window.innerHeight - 24);
+  }
+
+  let heroBagScrollBound = false;
   function renderStickyBagBar(shouldBump = false) {
     syncHeaderBagCount();
     const bar = ensureStickyBagBar();
-    if (!bar) return;
     const totalItems = orderBag.reduce((s, i) => s + i.qty, 0);
+    document.body.classList.toggle("has-sticky-bag", Boolean(bar && totalItems > 0));
+    if (!bar) return;
+    if (!heroBagScrollBound && document.getElementById("hero-stage")) {
+      heroBagScrollBound = true;
+      window.addEventListener("scroll", syncHeroStickyBagVisibility, { passive: true });
+      window.addEventListener("resize", syncHeroStickyBagVisibility);
+    }
     const subtotal = orderBag.reduce((s, i) => s + i.price * i.qty, 0);
     if (totalItems > 0) {
       bar.classList.add("visible");
       bar.querySelector("#sticky-bag-count").textContent = `${totalItems} item${totalItems === 1 ? "" : "s"} in bag`;
       bar.querySelector("#sticky-bag-total").textContent = `₹${subtotal.toLocaleString("en-IN")}`;
+      syncHeroStickyBagVisibility();
       if (shouldBump) {
         bar.classList.remove("bump");
         void bar.offsetWidth;
         bar.classList.add("bump");
       }
     } else {
-      bar.classList.remove("visible", "bump");
+      bar.classList.remove("visible", "bump", "is-hero-hidden");
     }
   }
 
@@ -1423,7 +1444,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${canOrderNow ? "LIVE NOW · 7:00 TO 7:30 PM FRESH BAKES" : "TONIGHT'S FRESH BAKES · 7:00 TO 7:30 PM IST"}
               </div>
               <h2 style="font-family:var(--font-heading); font-size:1.38rem; color:var(--color-plum-royal); margin:0 0 4px;">
-                Tonight's fresh bakes, 7:00–7:30 PM. Limited boxes, delivered 8–9 PM.
+                Tonight's fresh bakes, <span class="nowrap">7:00–7:30 PM.</span> Limited boxes, delivered <span class="nowrap">8–9 PM.</span>
               </h2>
               <p style="font-size:0.86rem; color:var(--color-text-muted); margin:0; line-height:1.5;">
                 Fresh evening boxes at near-cost between <strong>7:00 PM and 7:30 PM IST</strong> for 8–9 PM Chennai delivery. Delivery fee applies · Verified accounts can claim <strong>FIRSTTRY</strong> once.
@@ -2502,9 +2523,11 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         let cloudSaved = false;
+        let emailSent = false;
         if (cloud) {
           const res = await cloud.submitOrder({ order: orderPayload, proofDataUrl });
           cloudSaved = res.cloudSaved;
+          emailSent = Boolean(res.emailSent);
           if (orderPayload.couponCode && authState.profile) {
             authState.profile.usedCoupons = [...new Set([...(authState.profile.usedCoupons || []), orderPayload.couponCode])];
           }
@@ -2536,7 +2559,9 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("co-success-token").textContent = `#${token}`;
         document.getElementById("co-success-summary").textContent = `${orderPayload.itemSummary} · Paid ₹${calc.payableNow.toLocaleString("en-IN")}`;
         document.getElementById("co-success-subtitle").textContent = cloudSaved
-          ? "Your payment proof is live in Chef Ridha's Kitchen Command and an email receipt is on its way via orders@yourhuckleberry.in."
+          ? (emailSent
+              ? `Your payment proof is live in Chef Ridha's Kitchen Command and an order confirmation from orders@yourhuckleberry.in has been sent to ${email}.`
+              : `Your payment proof is live in Chef Ridha's Kitchen Command (#${token}). Tap WhatsApp below to also notify Chef Ridha directly.`)
           : "Tap WhatsApp below to send your order slip directly to Chef Ridha.";
         document.getElementById("co-success-wa").href = `https://wa.me/${getPrimaryWhatsAppNumber()}?text=${encodeURIComponent(waMsg)}`;
         document.getElementById("co-success-track").href = `pipeline.html?token=${encodeURIComponent(token)}`;

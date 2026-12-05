@@ -13,12 +13,13 @@
  *  - Honeypot field guard on /api/notify-consultation.
  *
  * Endpoints:
- *  - POST /api/notify-order        -> [Auth: Customer] Receipt (orders@) + Kitchen alert (corporate@)
- *  - POST /api/notify-status       -> [Auth: Admin]    Customer live status update (orders@)
- *  - POST /api/notify-consultation -> [Public+RL]      Customer confirmation + Chef Ridha alert
- *  - POST /api/send-otp            -> [Public+RL]      6-digit verification code (orders@) + signed token
- *  - POST /api/verify-otp          -> [Public+RL]      Verifies 6-digit code with max-5 attempt lockout
- *  - POST /api/notify-recovery     -> [Public+RL]      Branded password/login recovery notice (orders@)
+ *  - GET  /health                   -> [Public]         Worker health & sender configuration check
+ *  - POST /api/notify-order         -> [Auth: Customer] Receipt (orders@) + Kitchen alert (corporate@)
+ *  - POST /api/notify-status        -> [Auth: Admin]    Customer live status update & manual resend (orders@)
+ *  - POST /api/notify-consultation  -> [Public+RL]      Customer confirmation + Chef Ridha alert
+ *  - POST /api/send-otp             -> [Public+RL]      6-digit verification code (hello@) + signed token
+ *  - POST /api/verify-otp           -> [Public+RL]      Verifies 6-digit code with max-5 attempt lockout
+ *  - POST /api/notify-recovery      -> [Public+RL]      Branded password/login recovery notice (hello@)
  */
 
 const FIREBASE_JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
@@ -39,7 +40,7 @@ function corsHeaders(origin, allowedOrigin) {
   const matched = allowed.includes(origin) ? origin : allowedOrigin;
   return {
     "Access-Control-Allow-Origin": matched,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Vary": "Origin",
     "Content-Type": "application/json",
@@ -349,8 +350,19 @@ export default {
     const allowedOrigin = env.ALLOWED_ORIGIN || "https://yourhuckleberry.in";
     const headers = corsHeaders(origin, allowedOrigin);
 
+    const url = new URL(request.url);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers });
+    }
+    if (request.method === "GET" && (url.pathname === "/health" || url.pathname === "/")) {
+      return jsonResp({
+        ok: true,
+        service: "huckleberry-mail-relay",
+        projectId: env.FIREBASE_PROJECT_ID || "your-huckleberry",
+        ordersFrom: env.ORDERS_FROM ? "configured" : "default",
+        authFrom: env.AUTH_FROM ? "configured" : "default",
+        resendConfigured: Boolean(env.RESEND_API_KEY)
+      }, 200, headers);
     }
     if (request.method !== "POST") {
       return jsonResp({ ok: false, error: "Method not allowed" }, 405, headers);
@@ -361,7 +373,6 @@ export default {
       return jsonResp({ ok: false, error: "Payload too large" }, 413, headers);
     }
 
-    const url = new URL(request.url);
     let body;
     try {
       body = await request.json();
@@ -375,7 +386,8 @@ export default {
 
     const ip = getClientIp(request);
     const ordersFrom = env.ORDERS_FROM || "Your Huckleberry Orders <orders@yourhuckleberry.in>";
-    const authFrom = env.AUTH_FROM || "Your Huckleberry <orders@yourhuckleberry.in>";
+    const authFrom = env.AUTH_FROM || "Your Huckleberry <hello@yourhuckleberry.in>";
+    const authReplyTo = env.AUTH_REPLY_TO || "hello@yourhuckleberry.in";
     const kitchenTo = env.KITCHEN_ALERT_TO || "corporate@yourhuckleberry.in";
 
     try {
@@ -421,64 +433,80 @@ export default {
         const trackUrl = `https://yourhuckleberry.in/pipeline.html?token=${encodeURIComponent(cleanToken)}`;
         const adminUrl = `https://yourhuckleberry.in/admin.html`;
 
-        // Customer Receipt
-        await sendResendEmail(env, {
-          from: ordersFrom,
-          to: cleanEmail,
-          replyTo: kitchenTo,
-          subject: `Order Received #${cleanHeader(cleanToken, 32)} | Your Huckleberry Chennai`,
-          html: `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #29222A; border: 1px solid #DFCBB7; border-radius: 14px; overflow: hidden;">
-              <div style="background: #361E29; color: #FFF8ED; padding: 22px 24px;">
-                <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E9C88A;">Your Huckleberry • Nungambakkam, Chennai</div>
-                <h1 style="margin: 6px 0 0; font-size: 20px;">Thank You, ${esc(customerName)}!</h1>
-              </div>
-              <div style="padding: 22px 24px; background: #FFFFFF;">
-                <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.6;">
-                  We have received your booking slip and UPI payment proof for token <strong>#${esc(cleanToken)}</strong>. Chef Ridha's kitchen team will verify your transfer and begin baking!
-                </p>
-                <div style="background: #FFF8ED; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px;">
-                  <div><strong>Order Token:</strong> #${esc(cleanToken)}</div>
-                  <div><strong>Selection:</strong> ${esc(itemSummary)}</div>
-                  <div><strong>Total:</strong> ₹${esc(total)} (Paid/Advance: ₹${esc(advanceAmount)})</div>
-                  <div><strong>Delivery / Pickup:</strong> ${esc(deliveryDate || "Confirmed via WhatsApp")} • ${esc(deliverySlot || "")}</div>
-                  <div><strong>Address:</strong> ${esc(address || "Shafee Mohammed Rd Studio Pickup")}</div>
-                  ${utr ? `<div><strong>UPI Ref / UTR:</strong> ${esc(utr)}</div>` : ""}
+        const [customerRes, kitchenRes] = await Promise.allSettled([
+          sendResendEmail(env, {
+            from: ordersFrom,
+            to: cleanEmail,
+            replyTo: kitchenTo,
+            subject: `Order Received #${cleanHeader(cleanToken, 32)} | Your Huckleberry Chennai`,
+            html: `
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #29222A; border: 1px solid #DFCBB7; border-radius: 14px; overflow: hidden;">
+                <div style="background: #361E29; color: #FFF8ED; padding: 22px 24px;">
+                  <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E9C88A;">Your Huckleberry • Nungambakkam, Chennai</div>
+                  <h1 style="margin: 6px 0 0; font-size: 20px;">Thank You, ${esc(customerName)}!</h1>
                 </div>
-                <p style="text-align: center; margin: 18px 0;">
-                  <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">Track Live Kitchen Status ➔</a>
+                <div style="padding: 22px 24px; background: #FFFFFF;">
+                  <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.6;">
+                    We have received your booking slip and UPI payment proof for token <strong>#${esc(cleanToken)}</strong>. Chef Ridha's kitchen team will verify your transfer and begin baking!
+                  </p>
+                  <div style="background: #FFF8ED; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px;">
+                    <div><strong>Order Token:</strong> #${esc(cleanToken)}</div>
+                    <div><strong>Selection:</strong> ${esc(itemSummary)}</div>
+                    <div><strong>Total:</strong> ₹${esc(total)} (Paid/Advance: ₹${esc(advanceAmount)})</div>
+                    <div><strong>Delivery / Pickup:</strong> ${esc(deliveryDate || "Confirmed via WhatsApp")} • ${esc(deliverySlot || "")}</div>
+                    <div><strong>Address:</strong> ${esc(address || "Shafee Mohammed Rd Studio Pickup")}</div>
+                    ${utr ? `<div><strong>UPI Ref / UTR:</strong> ${esc(utr)}</div>` : ""}
+                  </div>
+                  <p style="text-align: center; margin: 18px 0;">
+                    <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">Track Live Kitchen Status ➔</a>
+                  </p>
+                  <p style="font-size: 12px; color: #655157; margin-top: 16px;">
+                    100% Pure Veg Eggless Bakery • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
+                    WhatsApp Concierge: +91 85118 39668
+                  </p>
+                </div>
+              </div>`
+          }),
+          sendResendEmail(env, {
+            from: ordersFrom,
+            to: kitchenTo,
+            replyTo: cleanEmail,
+            subject: `NEW ORDER #${cleanHeader(cleanToken, 32)} (₹${cleanHeader(total, 16)}) | ${cleanHeader(customerName, 50)} [${cleanHeader(orderType || "web", 20)}]`,
+            html: `
+              <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #29222A;">
+                <h2 style="color: #A43F28; margin-bottom: 10px;">New Paid Order Awaiting Verification</h2>
+                <p><strong>Token:</strong> #${esc(cleanToken)} (${esc(orderType)})<br/>
+                <strong>Customer:</strong> ${esc(customerName)} • ${esc(customerPhone)} • ${esc(cleanEmail)}<br/>
+                <strong>Items:</strong> ${esc(itemSummary)}<br/>
+                <strong>Total / Paid:</strong> ₹${esc(total)} / ₹${esc(advanceAmount)}<br/>
+                <strong>UTR:</strong> ${esc(utr || "See attached screenshot in Admin")}<br/>
+                <strong>Slot:</strong> ${esc(deliveryDate)} • ${esc(deliverySlot)}<br/>
+                <strong>Address:</strong> ${esc(address)}</p>
+                <p style="margin-top: 16px;">
+                  <a href="${adminUrl}" style="background: #A43F28; color: #FFF8ED; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Kitchen Command &amp; Verify Screenshot ➔</a>
                 </p>
-                <p style="font-size: 12px; color: #655157; margin-top: 16px;">
-                  100% Pure Veg Eggless Haute Pâtisserie • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
-                  WhatsApp Concierge: +91 85118 39668
-                </p>
-              </div>
-            </div>`
-        });
+              </div>`
+          })
+        ]);
 
-        // Instant Kitchen Alert to Ridha's Phone
-        await sendResendEmail(env, {
-          from: ordersFrom,
-          to: kitchenTo,
-          replyTo: cleanEmail,
-          subject: `NEW ORDER #${cleanHeader(cleanToken, 32)} (₹${cleanHeader(total, 16)}) | ${cleanHeader(customerName, 50)} [${cleanHeader(orderType || "web", 20)}]`,
-          html: `
-            <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #29222A;">
-              <h2 style="color: #A43F28; margin-bottom: 10px;">New Paid Order Awaiting Verification</h2>
-              <p><strong>Token:</strong> #${esc(cleanToken)} (${esc(orderType)})<br/>
-              <strong>Customer:</strong> ${esc(customerName)} • ${esc(customerPhone)} • ${esc(cleanEmail)}<br/>
-              <strong>Items:</strong> ${esc(itemSummary)}<br/>
-              <strong>Total / Paid:</strong> ₹${esc(total)} / ₹${esc(advanceAmount)}<br/>
-              <strong>UTR:</strong> ${esc(utr || "See attached screenshot in Admin")}<br/>
-              <strong>Slot:</strong> ${esc(deliveryDate)} • ${esc(deliverySlot)}<br/>
-              <strong>Address:</strong> ${esc(address)}</p>
-              <p style="margin-top: 16px;">
-                <a href="${adminUrl}" style="background: #A43F28; color: #FFF8ED; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Kitchen Command &amp; Verify Screenshot ➔</a>
-              </p>
-            </div>`
-        });
+        const customerSent = customerRes.status === "fulfilled";
+        const kitchenSent = kitchenRes.status === "fulfilled";
+        const errParts = [];
+        if (!customerSent) errParts.push(`Customer email: ${customerRes.reason?.message || "Failed"}`);
+        if (!kitchenSent) errParts.push(`Kitchen alert: ${kitchenRes.reason?.message || "Failed"}`);
 
-        return jsonResp({ ok: true }, 200, headers);
+        return jsonResp(
+          {
+            ok: customerSent && kitchenSent,
+            customerSent,
+            kitchenSent,
+            customerMessageId: customerSent ? customerRes.value?.id || null : null,
+            kitchenMessageId: kitchenSent ? kitchenRes.value?.id || null : null,
+            error: errParts.join(" | ")
+          },
+          customerSent || kitchenSent ? (customerSent && kitchenSent ? 200 : 207) : 502,
+          headers
+        );
       }
 
       // ======================================================================
@@ -499,11 +527,19 @@ export default {
           return jsonResp({ ok: false, error: "Rate limit exceeded" }, 429, headers);
         }
 
-        const { token, customerName, customerEmail, itemSummary, status, deliveryDate, deliverySlot } = body;
+        const {
+          token, customerName, customerEmail, customerPhone, address, itemSummary,
+          total, advanceAmount, utr, orderType, status, deliveryDate, deliverySlot, sendKitchenCopy
+        } = body;
         const cleanToken = String(token || "").trim();
         const cleanEmail = String(customerEmail || "").trim().toLowerCase();
 
         const STATUS_COPY = {
+          pending: {
+            subject: `Order Received #${cleanHeader(cleanToken, 32)} | Payment Audit in Progress`,
+            heading: "We Received Your Order & Payment Slip!",
+            body: "Thank you for ordering with Your Huckleberry! Chef Ridha's kitchen team has received your UPI payment slip and is verifying it right now before baking begins."
+          },
           baking: {
             subject: `Payment Verified & Baking Started #${cleanHeader(cleanToken, 32)} | Your Huckleberry`,
             heading: "Your Payment Is Verified, Baking Has Begun!",
@@ -531,36 +567,83 @@ export default {
         }
 
         const trackUrl = `https://yourhuckleberry.in/pipeline.html?token=${encodeURIComponent(cleanToken)}`;
-        await sendResendEmail(env, {
-          from: ordersFrom,
-          to: cleanEmail,
-          replyTo: kitchenTo,
-          subject: copy.subject,
-          html: `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #29222A; border: 1px solid #DFCBB7; border-radius: 14px; overflow: hidden;">
-              <div style="background: #361E29; color: #FFF8ED; padding: 22px 24px;">
-                <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E9C88A;">Your Huckleberry • Nungambakkam, Chennai</div>
-                <h1 style="margin: 6px 0 0; font-size: 19px;">${copy.heading}</h1>
-              </div>
-              <div style="padding: 22px 24px; background: #FFFFFF;">
-                <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.6;">Hi ${esc(customerName || "there")},</p>
-                <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6;">${copy.body}</p>
-                <div style="background: #FFF8ED; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px;">
-                  <div><strong>Order Token:</strong> #${esc(cleanToken)}</div>
-                  ${itemSummary ? `<div><strong>Selection:</strong> ${esc(itemSummary)}</div>` : ""}
-                  ${deliveryDate ? `<div><strong>Slot:</strong> ${esc(deliveryDate)} ${deliverySlot ? `• ${esc(deliverySlot)}` : ""}</div>` : ""}
+        const adminUrl = `https://yourhuckleberry.in/admin.html`;
+        const sendJobs = [
+          sendResendEmail(env, {
+            from: ordersFrom,
+            to: cleanEmail,
+            replyTo: kitchenTo,
+            subject: copy.subject,
+            html: `
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #29222A; border: 1px solid #DFCBB7; border-radius: 14px; overflow: hidden;">
+                <div style="background: #361E29; color: #FFF8ED; padding: 22px 24px;">
+                  <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E9C88A;">Your Huckleberry • Nungambakkam, Chennai</div>
+                  <h1 style="margin: 6px 0 0; font-size: 19px;">${copy.heading}</h1>
                 </div>
-                <p style="text-align: center; margin: 18px 0;">
-                  <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">View Live Order Tracker ➔</a>
-                </p>
-                <p style="font-size: 12px; color: #655157; margin-top: 16px;">
-                  Your Huckleberry • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
-                  WhatsApp Concierge: +91 85118 39668
-                </p>
-              </div>
-            </div>`
-        });
-        return jsonResp({ ok: true }, 200, headers);
+                <div style="padding: 22px 24px; background: #FFFFFF;">
+                  <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.6;">Hi ${esc(customerName || "there")},</p>
+                  <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6;">${copy.body}</p>
+                  <div style="background: #FFF8ED; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px;">
+                    <div><strong>Order Token:</strong> #${esc(cleanToken)}</div>
+                    ${itemSummary ? `<div><strong>Selection:</strong> ${esc(itemSummary)}</div>` : ""}
+                    ${total ? `<div><strong>Total / Paid:</strong> ₹${esc(total)}${advanceAmount ? ` (Paid/Adv: ₹${esc(advanceAmount)})` : ""}</div>` : ""}
+                    ${deliveryDate ? `<div><strong>Slot:</strong> ${esc(deliveryDate)} ${deliverySlot ? `• ${esc(deliverySlot)}` : ""}</div>` : ""}
+                  </div>
+                  <p style="text-align: center; margin: 18px 0;">
+                    <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">View Live Order Tracker ➔</a>
+                  </p>
+                  <p style="font-size: 12px; color: #655157; margin-top: 16px;">
+                    Your Huckleberry • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
+                    WhatsApp Concierge: +91 85118 39668
+                  </p>
+                </div>
+              </div>`
+          })
+        ];
+
+        if (sendKitchenCopy && status === "pending") {
+          sendJobs.push(
+            sendResendEmail(env, {
+              from: ordersFrom,
+              to: kitchenTo,
+              replyTo: cleanEmail,
+              subject: `ORDER COPY #${cleanHeader(cleanToken, 32)} (${total ? `₹${cleanHeader(total, 16)}` : "Review"}) | ${cleanHeader(customerName || "Buyer", 50)}`,
+              html: `
+                <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #29222A;">
+                  <h2 style="color: #A43F28; margin-bottom: 10px;">Order Confirmation Copy Triggered From Admin</h2>
+                  <p><strong>Token:</strong> #${esc(cleanToken)} (${esc(orderType || "web")})<br/>
+                  <strong>Customer:</strong> ${esc(customerName)} • ${esc(customerPhone || "N/A")} • ${esc(cleanEmail)}<br/>
+                  <strong>Items:</strong> ${esc(itemSummary)}<br/>
+                  ${total ? `<strong>Total / Paid:</strong> ₹${esc(total)} / ₹${esc(advanceAmount || total)}<br/>` : ""}
+                  ${utr ? `<strong>UTR:</strong> ${esc(utr)}<br/>` : ""}
+                  <strong>Slot:</strong> ${esc(deliveryDate)} • ${esc(deliverySlot)}<br/>
+                  <strong>Address:</strong> ${esc(address || "Studio Pickup")}</p>
+                  <p style="margin-top: 16px;">
+                    <a href="${adminUrl}" style="background: #A43F28; color: #FFF8ED; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Kitchen Command ➔</a>
+                  </p>
+                </div>`
+            })
+          );
+        }
+
+        const results = await Promise.allSettled(sendJobs);
+        const customerOk = results[0].status === "fulfilled";
+        const kitchenOk = results.length > 1 ? results[1].status === "fulfilled" : true;
+        if (!customerOk) {
+          throw results[0].reason || new Error("Customer status email failed");
+        }
+        return jsonResp(
+          {
+            ok: true,
+            status,
+            recipient: cleanEmail,
+            customerSent: customerOk,
+            kitchenSent: kitchenOk,
+            messageId: results[0].value?.id || null
+          },
+          200,
+          headers
+        );
       }
 
       // ======================================================================
@@ -629,7 +712,7 @@ export default {
       }
 
       // ======================================================================
-      // 3. Hardened 6-Digit Email OTP (orders@yourhuckleberry.in)
+      // 3. Hardened 6-Digit Email OTP (hello@yourhuckleberry.in — NEVER orders@)
       // ======================================================================
       if (url.pathname === "/api/send-otp") {
         const turnstileOk = await verifyTurnstileIfConfigured(env, body.turnstileToken, ip);
@@ -661,6 +744,7 @@ export default {
         await sendResendEmail(env, {
           from: authFrom,
           to: email,
+          replyTo: authReplyTo,
           subject: `${code} is your Your Huckleberry verification code`,
           html: `
             <div style="font-family: -apple-system, sans-serif; max-width: 480px; color: #29222A; padding: 20px; border: 1px solid #DFCBB7; border-radius: 12px;">
@@ -741,7 +825,7 @@ export default {
         await sendResendEmail(env, {
           from: authFrom,
           to: email,
-          replyTo: kitchenTo,
+          replyTo: authReplyTo,
           subject: "Your Huckleberry Account Login & Password Reset",
           html: `
             <div style="font-family: -apple-system, sans-serif; max-width: 520px; color: #29222A; padding: 22px; border: 1px solid #DFCBB7; border-radius: 14px;">
