@@ -458,11 +458,11 @@ export default {
                     ${utr ? `<div><strong>UPI Ref / UTR:</strong> ${esc(utr)}</div>` : ""}
                   </div>
                   <p style="text-align: center; margin: 18px 0;">
-                    <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">Track Live Kitchen Status ➔</a>
+                    <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">Track Live Kitchen Status &rarr;</a>
                   </p>
                   <p style="font-size: 12px; color: #655157; margin-top: 16px;">
                     100% Pure Veg Eggless Bakery • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
-                    WhatsApp Concierge: +91 85118 39668
+                    WhatsApp Kitchen Desk: +91 85118 39668
                   </p>
                 </div>
               </div>`
@@ -483,7 +483,7 @@ export default {
                 <strong>Slot:</strong> ${esc(deliveryDate)} • ${esc(deliverySlot)}<br/>
                 <strong>Address:</strong> ${esc(address)}</p>
                 <p style="margin-top: 16px;">
-                  <a href="${adminUrl}" style="background: #A43F28; color: #FFF8ED; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Kitchen Command &amp; Verify Screenshot ➔</a>
+                  <a href="${adminUrl}" style="background: #A43F28; color: #FFF8ED; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Kitchen Command &amp; Verify Screenshot &rarr;</a>
                 </p>
               </div>`
           })
@@ -590,11 +590,11 @@ export default {
                     ${deliveryDate ? `<div><strong>Slot:</strong> ${esc(deliveryDate)} ${deliverySlot ? `• ${esc(deliverySlot)}` : ""}</div>` : ""}
                   </div>
                   <p style="text-align: center; margin: 18px 0;">
-                    <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">View Live Order Tracker ➔</a>
+                    <a href="${trackUrl}" style="background: #361E29; color: #FFF8ED; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px;">View Live Order Tracker &rarr;</a>
                   </p>
                   <p style="font-size: 12px; color: #655157; margin-top: 16px;">
                     Your Huckleberry • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
-                    WhatsApp Concierge: +91 85118 39668
+                    WhatsApp Kitchen Desk: +91 85118 39668
                   </p>
                 </div>
               </div>`
@@ -619,7 +619,7 @@ export default {
                   <strong>Slot:</strong> ${esc(deliveryDate)} • ${esc(deliverySlot)}<br/>
                   <strong>Address:</strong> ${esc(address || "Studio Pickup")}</p>
                   <p style="margin-top: 16px;">
-                    <a href="${adminUrl}" style="background: #A43F28; color: #FFF8ED; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Kitchen Command ➔</a>
+                    <a href="${adminUrl}" style="background: #A43F28; color: #FFF8ED; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Kitchen Command &rarr;</a>
                   </p>
                 </div>`
             })
@@ -679,7 +679,7 @@ export default {
           from: ordersFrom,
           to: kitchenTo,
           replyTo: cleanEmail,
-          subject: `BESPOKE CONSULTATION: ${cleanHeader(name, 50)} | ${cleanHeader(eventDate, 24)} (${cleanHeader(guestCount, 24)} guests)`,
+          subject: `CUSTOM CAKE CONSULTATION: ${cleanHeader(name, 50)} | ${cleanHeader(eventDate, 24)} (${cleanHeader(guestCount, 24)} guests)`,
           html: `
             <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #29222A;">
               <h2 style="color: #A43F28;">New Wedding / Milestone Voice Call Request</h2>
@@ -691,7 +691,7 @@ export default {
               <strong>Preferred 10-Min Call Slot:</strong> ${esc(preferredCallSlot)}<br/>
               <strong>Dream Cake Photos Attached:</strong> ${esc(photoCount || 0)}<br/>
               <strong>Notes:</strong> ${esc(notes)}</p>
-              <p><a href="https://yourhuckleberry.in/admin.html" style="background: #361E29; color: #FFF8ED; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;">View Reference Photos in Admin ➔</a></p>
+              <p><a href="https://yourhuckleberry.in/admin.html" style="background: #361E29; color: #FFF8ED; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;">View Reference Photos in Admin &rarr;</a></p>
             </div>`
         });
 
@@ -702,7 +702,7 @@ export default {
           subject: `Consultation Call Requested | Chef Ridha, Your Huckleberry`,
           html: `
             <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #29222A;">
-              <h2 style="color: #361E29;">We've Received Your Bespoke Cake Request</h2>
+              <h2 style="color: #361E29;">We've Received Your Custom Cake Request</h2>
               <p>Hi ${esc(name)}, thank you for reaching out to Your Huckleberry! Chef Ridha has received your event details (${esc(eventDate)} • ${esc(guestCount)} guests) and preferred 10-minute call window (${esc(preferredCallSlot)}).</p>
               <p>We will reach out to you on <strong>${esc(phone)}</strong> shortly. For immediate inspiration sharing, message us anytime on WhatsApp at <strong>+91 85118 39668</strong>.</p>
             </div>`

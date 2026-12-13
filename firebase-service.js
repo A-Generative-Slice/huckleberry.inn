@@ -25,7 +25,6 @@ import {
   writeBatch,
   runTransaction,
   serverTimestamp,
-  increment,
   arrayUnion
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import {
@@ -582,12 +581,12 @@ async function submitOrder({ order, proofDataUrl }) {
 
   const sanitizedItems = Array.isArray(order.items) && order.items.length
     ? order.items.slice(0, 20).map((it) => ({
-        name: String(it.name || it.title || "Atelier Creation").slice(0, 140),
+        name: String(it.name || it.title || "Your Huckleberry Creation").slice(0, 140),
         qty: Math.max(1, Number(it.qty || 1)),
         price: Math.max(0, Number(it.price || 0)),
         image: String(it.image || "").startsWith("data:") ? "" : String(it.image || "").slice(0, 300)
       }))
-    : [{ name: String(order.itemSummary || "Atelier Creation").slice(0, 140), qty: 1, price: Number(order.total || 0), image: "" }];
+    : [{ name: String(order.itemSummary || "Your Huckleberry Creation").slice(0, 140), qty: 1, price: Number(order.total || 0), image: "" }];
 
   const sanitizedOrder = {
     id: token,
@@ -600,7 +599,7 @@ async function submitOrder({ order, proofDataUrl }) {
     address: String(order.address || "").trim().slice(0, 500),
     pincode: String(order.pincode || "").trim().slice(0, 12),
     items: sanitizedItems,
-    itemSummary: String(order.itemSummary || "Atelier Order").trim().slice(0, 300),
+    itemSummary: String(order.itemSummary || "Your Huckleberry Order").trim().slice(0, 300),
     subtotal: Math.max(1, Number(order.subtotal ?? order.total ?? 1)),
     deliveryFee: Math.max(0, Number(order.deliveryFee ?? 0)),
     discount: Math.max(0, Number(order.discount ?? 0)),
@@ -1037,9 +1036,11 @@ async function updateOrderStatus(orderId, newStatus, extra = {}) {
     }
   }
 
-  // Trigger & await authenticated customer status progress email, then persist email audit telemetry on the order card
-  let emailResult = { skipped: true, ok: false, error: "Email relay not configured." };
-  if ((cfg.emailRelayUrl || "").trim() && ["pending", "baking", "delivery", "delivered", "cancelled"].includes(newStatus)) {
+  // Trigger & await authenticated customer status progress email (skipped on backwards stage rollback unless explicitly resent)
+  let emailResult = extra.skipEmail
+    ? { skipped: true, ok: false, reason: "skipped_regression", error: "" }
+    : { skipped: true, ok: false, error: "Email relay not configured." };
+  if (!extra.skipEmail && (cfg.emailRelayUrl || "").trim() && ["pending", "baking", "delivery", "delivered", "cancelled"].includes(newStatus)) {
     try {
       const ord = updatedOrderData || (await getDoc(doc(db, "orders", orderId))).data();
       if (ord && ord.customerEmail && isValidEmail(ord.customerEmail)) {
@@ -1204,17 +1205,27 @@ async function setFlashBannerImage(bannerImage = "", fallbackActive = false) {
 
 async function addFlashItem({ name, originalPrice, flashPrice, qtyRemaining, image = "" }) {
   if (!cloudReady || !db) throw new Error("Firebase not configured.");
+  const cleanName = String(name || "").trim().slice(0, 120);
+  if (!cleanName) throw new Error("Surplus item name is required.");
   const qty = Math.max(1, Math.min(500, parseInt(qtyRemaining, 10) || 1));
-  const orig = Math.max(1, Number(originalPrice) || Number(flashPrice));
-  const flash = Math.max(1, Number(flashPrice) || 1);
+  const orig = Number(originalPrice);
+  const flash = Number(flashPrice);
+  if (!Number.isFinite(orig) || orig < 1 || !Number.isFinite(flash) || flash < 1) {
+    throw new Error("Enter valid positive regular and saver prices.");
+  }
+  if (flash >= orig) {
+    throw new Error("Saver price must be lower than the regular price.");
+  }
+  const now = serverTimestamp();
   return addDoc(collection(db, "flash_items"), {
-    name: String(name || "").trim().slice(0, 120),
+    name: cleanName,
     originalPrice: orig,
     flashPrice: flash,
     qtyRemaining: qty,
     active: qty > 0,
     image: sanitizeFlashImage(image),
-    updatedAt: serverTimestamp()
+    createdAt: now,
+    updatedAt: now
   });
 }
 
@@ -1294,8 +1305,7 @@ window.HuckleberryCloud = {
   addFlashItem,
   updateFlashItemQty,
   removeFlashItem,
-  ORDER_STATUS_LABELS,
-  increment
+  ORDER_STATUS_LABELS
 };
 
 window.dispatchEvent(new CustomEvent("huckleberry:cloud-ready", { detail: { ready: cloudReady } }));

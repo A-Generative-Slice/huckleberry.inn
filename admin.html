@@ -6,10 +6,23 @@
   <title>Kitchen Operations Command Center | Your Huckleberry Chennai</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   <style>
+    @font-face {
+      font-family: "Fraunces";
+      src: url("assets/fonts/fraunces-latin.woff2") format("woff2");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Hanken Grotesk";
+      src: url("assets/fonts/hanken-grotesk-latin.woff2") format("woff2");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
     :root {
       --plum: #361E29;
       --plum-deep: #24121B;
@@ -31,8 +44,8 @@
       --text: #29222A;
       --muted: #655157;
       --border: #DFCBB7;
-      --font-display: 'Playfair Display', Georgia, serif;
-      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -47,7 +60,8 @@
       overflow-x: hidden;
     }
     :focus-visible { outline: 2.5px solid var(--plum); outline-offset: 2px; }
-    .hidden { display: none !important; }
+    .dashboard-shell { display: flex; flex-direction: column; flex: 1; }
+    .cap-notice { font-size: 0.78rem; color: var(--muted); text-align: center; padding: 10px 12px; }
 
     /* Auth Gate & Setup Screens */
     .gate-screen {
@@ -378,6 +392,7 @@
       font-size: 0.86rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
       display: none; z-index: 200; max-width: 92vw; text-align: center;
     }
+    .hidden, .gate-screen.hidden, .dashboard-shell.hidden { display: none; }
   </style>
 </head>
 <body>
@@ -444,7 +459,7 @@
   </section>
 
   <!-- 4. Live Kitchen Operations Command Center -->
-  <div id="view-dashboard" class="hidden" style="display: flex; flex-direction: column; flex: 1;">
+  <div id="view-dashboard" class="dashboard-shell hidden">
     <header class="admin-header">
       <div class="header-brand">
         <img src="assets/images/huckleberry-arch-logo.png" alt="Your Huckleberry Logo" />
@@ -648,6 +663,7 @@
             </tbody>
           </table>
         </div>
+        <p id="consultations-cap-note" class="cap-notice hidden">Showing the latest 100 consultation requests.</p>
       </section>
 
       <!-- TAB 4: VERIFIED BUYERS CSV -->
@@ -680,6 +696,7 @@
             </tbody>
           </table>
         </div>
+        <p id="customers-cap-note" class="cap-notice hidden">Showing the latest 500 registered customer accounts merged with loaded orders.</p>
       </section>
     </main>
   </div>
@@ -702,8 +719,8 @@
 
   <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
 
-  <script src="firebase-config.js?v=5.4.1"></script>
-  <script type="module" src="firebase-service.js?v=10.7.0"></script>
+  <script src="firebase-config.js?v=5.5.0"></script>
+  <script type="module" src="firebase-service.js?v=10.8.0"></script>
   <script>
     (function () {
       let liveOrders = [];
@@ -1024,6 +1041,8 @@
 
       function renderConsultations() {
         const tbody = document.getElementById("consultations-tbody");
+        const capNote = document.getElementById("consultations-cap-note");
+        if (capNote) capNote.classList.toggle("hidden", allConsultations.length < 100);
         if (!tbody) return;
         if (!allConsultations.length) {
           tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No custom or wedding cake call requests yet.</td></tr>`;
@@ -1096,7 +1115,26 @@
 
       function computeBuyers() {
         const map = new Map();
-        const ensureBuyer = (key, seed) => {
+        const phoneToKey = new Map();
+        const normPhone = (raw) => {
+          if (window.HuckleberryCloud?.normalizeIndianPhone) {
+            return window.HuckleberryCloud.normalizeIndianPhone(raw || "");
+          }
+          const digits = String(raw || "").replace(/\D/g, "");
+          return digits.length === 10 ? `91${digits}` : digits;
+        };
+        const resolveAndEnsureBuyer = (seed) => {
+          const emailKey = String(seed.email || "").trim().toLowerCase();
+          const phoneKey = normPhone(seed.normalizedPhone || seed.phone || "");
+          let key = "";
+          if (emailKey && map.has(emailKey)) {
+            key = emailKey;
+          } else if (phoneKey.length >= 10 && phoneToKey.has(phoneKey)) {
+            key = phoneToKey.get(phoneKey);
+          } else {
+            key = emailKey || phoneKey || String(seed.fallbackId || "").toLowerCase();
+          }
+
           if (!map.has(key)) {
             map.set(key, {
               name: seed.name || "Member",
@@ -1115,15 +1153,23 @@
               coupons: new Set(seed.coupons || [])
             });
           }
-          return map.get(key);
+          const rec = map.get(key);
+          if (!rec.email && seed.email) rec.email = seed.email;
+          if (!rec.phone && seed.phone) rec.phone = seed.phone;
+          if (!rec.pincode && seed.pincode) rec.pincode = seed.pincode;
+          if (phoneKey.length >= 10 && !phoneToKey.has(phoneKey)) {
+            phoneToKey.set(phoneKey, key);
+          }
+          return rec;
         };
 
         allUsers.forEach((u) => {
-          const key = (u.email || u.normalizedPhone || u.id).toLowerCase();
-          ensureBuyer(key, {
+          resolveAndEnsureBuyer({
+            fallbackId: u.id,
             name: u.fullName || "Member",
             email: u.email || "",
             phone: u.phone || "",
+            normalizedPhone: u.normalizedPhone || "",
             pincode: u.pincode || "",
             bagValue: Number(u.bagValue || 0),
             bagItemCount: Number(u.bagItemCount || 0),
@@ -1132,11 +1178,12 @@
         });
 
         allOrders.forEach((o) => {
-          const key = (o.customerEmail || o.normalizedPhone || o.id).toLowerCase();
-          const b = ensureBuyer(key, {
+          const b = resolveAndEnsureBuyer({
+            fallbackId: o.id,
             name: o.customerName || "Guest",
             email: o.customerEmail || "",
             phone: o.customerPhone || "",
+            normalizedPhone: o.normalizedPhone || "",
             pincode: o.pincode || ""
           });
           const orderTotal = Number(o.total || 0);
@@ -1155,11 +1202,12 @@
         });
 
         allConsultations.forEach((c) => {
-          const key = (c.email || c.phone || c.id).toLowerCase();
-          const b = ensureBuyer(key, {
+          const b = resolveAndEnsureBuyer({
+            fallbackId: c.id,
             name: c.name || "Lead",
             email: c.email || "",
             phone: c.phone || "",
+            normalizedPhone: c.normalizedPhone || "",
             pincode: "",
             hasConsult: true
           });
@@ -1180,6 +1228,8 @@
       function renderCustomers() {
         const buyers = computeBuyers();
         document.getElementById("tab-count-customers").textContent = String(buyers.length);
+        const capNote = document.getElementById("customers-cap-note");
+        if (capNote) capNote.classList.toggle("hidden", allUsers.length < 500);
         const tbody = document.getElementById("customers-table-body");
         if (!tbody) return;
         if (!buyers.length) {
@@ -1237,25 +1287,60 @@
         URL.revokeObjectURL(url);
       }
 
+      const STAGE_RANK = { pending: 1, baking: 2, delivery: 3, delivered: 4, cancelled: 5 };
+
       async function moveOrderStatus(orderId, newStatus, triggerEl = null) {
         const order = allOrders.find((o) => o.id === orderId);
+        const prevStatus = order?.status || "pending";
+        const labels = window.HuckleberryCloud?.ORDER_STATUS_LABELS || {};
+        const isRegression =
+          Boolean(order) &&
+          prevStatus !== "cancelled" &&
+          newStatus !== "cancelled" &&
+          (STAGE_RANK[newStatus] || 0) < (STAGE_RANK[prevStatus] || 0);
+        const isCancelling = Boolean(order) && newStatus === "cancelled" && prevStatus !== "cancelled";
+
+        if (isRegression) {
+          const prevLabel = labels[prevStatus] || prevStatus;
+          const nextLabel = labels[newStatus] || newStatus;
+          const ok = window.confirm(
+            `Move Order #${orderId} backwards from "${prevLabel}" to "${nextLabel}"?\n\nNo duplicate customer or kitchen email will be sent automatically (you can tap Resend Mail manually if needed).`
+          );
+          if (!ok) {
+            renderOrders();
+            return null;
+          }
+        } else if (isCancelling) {
+          const ok = window.confirm(
+            `Cancel Order #${orderId} for ${order.customerName || "this customer"}?\n\nThis will mark the order cancelled and email the buyer.`
+          );
+          if (!ok) {
+            renderOrders();
+            return null;
+          }
+        }
+
         const extra = {};
         if (order && order.orderType === "flash" && order.flashItemId) {
           extra.decrementFlashQty = order.flashQty || 1;
         }
-        if (newStatus === "pending") {
+        if (isRegression) {
+          extra.skipEmail = true;
+        } else if (newStatus === "pending") {
           extra.sendKitchenCopy = true;
         }
         const prevText = triggerEl ? triggerEl.textContent : "";
         if (triggerEl) {
           triggerEl.disabled = true;
-          if (triggerEl.tagName === "BUTTON") triggerEl.textContent = "Updating & Mailing...";
+          if (triggerEl.tagName === "BUTTON") triggerEl.textContent = isRegression ? "Reverting..." : "Updating & Mailing...";
         }
         try {
           const result = await window.HuckleberryCloud.updateOrderStatus(orderId, newStatus, extra);
-          const stageLabel = window.HuckleberryCloud.ORDER_STATUS_LABELS[newStatus] || newStatus;
+          const stageLabel = labels[newStatus] || newStatus;
           const em = result && result.emailResult;
-          if (em && em.ok) {
+          if (em && em.reason === "skipped_regression") {
+            showToast(`Order #${orderId} reverted to ${stageLabel} (no duplicate email sent).`);
+          } else if (em && em.ok) {
             showToast(`Order #${orderId} → ${stageLabel} • Automated email sent to buyer!`);
           } else if (em && em.reason === "no_email") {
             showToast(`Order #${orderId} → ${stageLabel} (No buyer email; notify on WhatsApp)`);
@@ -1322,7 +1407,12 @@
         unsubs.push(cloud.subscribeConsultations((list) => { allConsultations = list; updateKPIs(); renderConsultations(); renderCustomers(); }, (err) => showToast(`Consultations error: ${err.code || err.message}`)));
         unsubs.push(cloud.subscribeFlashSale((state) => { flashState = state; updateKPIs(); renderFlashItems(); }, { isAdmin: true }));
         if (cloud.subscribeUsers) {
-          unsubs.push(cloud.subscribeUsers((users) => { allUsers = users; renderCustomers(); }, () => {}));
+          unsubs.push(
+            cloud.subscribeUsers(
+              (users) => { allUsers = users; renderCustomers(); },
+              (err) => showToast(`Buyer directory sync error: ${err.code || err.message}`)
+            )
+          );
         }
       }
 
@@ -1601,17 +1691,33 @@
 
       document.getElementById("form-add-flash-item")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const itemName = document.getElementById("flash-item-name").value.trim();
+        const origPrice = Number(document.getElementById("flash-item-original").value);
+        const saverPrice = Number(document.getElementById("flash-item-price").value);
+        const qtyVal = parseInt(document.getElementById("flash-item-qty").value, 10);
+
+        if (!itemName) return showToast("Please enter a surplus item name.");
+        if (!Number.isFinite(origPrice) || origPrice < 1 || !Number.isFinite(saverPrice) || saverPrice < 1) {
+          return showToast("Enter valid positive Regular and Saver prices.");
+        }
+        if (saverPrice >= origPrice) {
+          return showToast("Saver Price must be lower than Regular Price (check for typos).");
+        }
+        if (!Number.isFinite(qtyVal) || qtyVal < 1 || qtyVal > 500) {
+          return showToast("Quantity must be between 1 and 500.");
+        }
+
         try {
           await window.HuckleberryCloud.addFlashItem({
-            name: document.getElementById("flash-item-name").value.trim(),
-            originalPrice: document.getElementById("flash-item-original").value,
-            flashPrice: document.getElementById("flash-item-price").value,
-            qtyRemaining: document.getElementById("flash-item-qty").value,
+            name: itemName,
+            originalPrice: origPrice,
+            flashPrice: saverPrice,
+            qtyRemaining: qtyVal,
             image: pendingFlashItemImage
           });
           e.target.reset();
           clearPendingFlashItemPhoto();
-          showToast("Surplus item listed in Evening Zero-Waste Saver!");
+          showToast("Surplus item listed in Evening Saver!");
         } catch (err) {
           showToast(`Failed to add item: ${err.message}`);
         }

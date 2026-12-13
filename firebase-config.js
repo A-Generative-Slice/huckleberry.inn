@@ -32,7 +32,7 @@ window.HUCKLEBERRY_CONFIG = {
     trialCouponCode: "TASTE39",
     trialPrice: 39,
     trialItemId: "trial-mini-taster",
-    trialItemName: "Artisan Mini Taster Cupcake / Brownie Bite (100% Pure Veg)",
+    trialItemName: "Eggless Mini Taster Cupcake / Brownie Bite (100% Pure Veg)",
     trialOriginalPrice: 78,
     trialDescription: "First-time verified Chennai buyer exclusive. Apply TASTE39 for ₹39 off and try our Belgian Callebaut & French butter scratch kitchen.",
     trialDailyCap: 15,
@@ -69,7 +69,7 @@ window.HUCKLEBERRY_CONFIG = {
     }
   },
 
-  // 5. 7:00 PM - 7:30 PM Zero-Waste Evening Saver Settings (IST)
+  // 5. 7:00 PM - 7:30 PM Evening Saver Settings (IST)
   flashSale: {
     windowStartHour: 19,
     windowStartMin: 0,
