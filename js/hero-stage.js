@@ -193,10 +193,16 @@
     jumpBtns.forEach((b, i) => b.classList.toggle("is-active", i === jumpIdx));
   };
 
-  // GPU-predecoded streaming loader with dynamic lookahead priority
+  // GPU-predecoded streaming loader with dynamic lookahead priority + off-screen pause
   let activeLoads = 0;
   const MAX_CONCURRENT = 12;
   const order = [];
+  const checkStageInViewport = () => {
+    const r = stage.getBoundingClientRect();
+    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-height")) || 70;
+    return r.bottom > navH + 4 && r.top < window.innerHeight;
+  };
+  let stageVisible = checkStageInViewport();
 
   const rebuildOrder = (center) => {
     const c = Math.max(0, Math.min(TOTAL - 1, center));
@@ -232,6 +238,9 @@
   };
 
   const pumpLoader = () => {
+    // Pause background frame downloads once visitor scrolls past or skips #hero-stage
+    stageVisible = checkStageInViewport();
+    if (!stageVisible && !reducedMotion) return;
     while (activeLoads < MAX_CONCURRENT && order.length > 0) {
       const idx = order.shift();
       if (state[idx] !== 0) continue;
@@ -253,6 +262,23 @@
         });
     }
   };
+
+  if ("IntersectionObserver" in window) {
+    const stageVisIo = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const wasVisible = stageVisible;
+        stageVisible = entry.isIntersecting;
+        if (stageVisible && !wasVisible && !reducedMotion) {
+          rebuildOrder(Math.round(computeScrollProgress() * (TOTAL - 1)));
+          pumpLoader();
+        }
+      },
+      { rootMargin: "-72px 0px 0px 0px", threshold: 0 }
+    );
+    stageVisIo.observe(stage);
+  }
 
   // Analytical 2nd-order critically damped spring (zero overshoot, zero initial snap, silky flow on 60Hz/120Hz)
   const tick = (now) => {
@@ -392,7 +418,7 @@
     targetP = curP = computeScrollProgress();
     updateBeats(curP);
     rebuildOrder(Math.round(curP * (TOTAL - 1)));
-    pumpLoader();
+    requestAnimationFrame(() => pumpLoader());
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 

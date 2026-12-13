@@ -580,16 +580,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     dlg = document.createElement("dialog");
     dlg.id = "yh-account-dialog";
-    dlg.className = "order-dialog";
-    dlg.style.maxWidth = "480px";
-    dlg.style.width = "94%";
+    dlg.className = "order-dialog order-dialog--account";
     dlg.innerHTML = `
       <div class="modal-dialog-header">
         <div class="modal-dialog-title"><span id="acc-modal-title">Your Huckleberry Account</span></div>
         <button id="acc-btn-close" type="button" class="modal-close-button" aria-label="Close">&times;</button>
       </div>
       <div class="modal-inner-content" id="acc-body">
-        <div id="acc-gate-banner" style="display:none; background:var(--color-terracotta-soft); border:1px solid var(--color-terracotta-border); color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:600; padding:10px 12px; border-radius:10px; margin-bottom:12px;"></div>
+        <div id="acc-gate-banner" class="acc-gate-banner"></div>
 
         <!-- Auth View (Create Account / Sign In) -->
         <div id="acc-guest-view">
@@ -603,117 +601,117 @@ document.addEventListener("DOMContentLoaded", () => {
             <form id="acc-signup-step1" novalidate>
               <div class="auth-grid-2">
                 <div>
-                  <label for="su-name" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Full Name *</label>
-                  <input type="text" id="su-name" autocomplete="name" placeholder="Sneha Reddy" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                  <label for="su-name" class="acc-label">Full Name *</label>
+                  <input type="text" id="su-name" class="acc-input" autocomplete="name" placeholder="Sneha Reddy" />
                 </div>
                 <div>
-                  <label for="su-phone" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">WhatsApp Phone *</label>
-                  <input type="tel" id="su-phone" autocomplete="tel" placeholder="10-digit mobile" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                  <label for="su-phone" class="acc-label">WhatsApp Phone *</label>
+                  <input type="tel" id="su-phone" class="acc-input" autocomplete="tel" placeholder="10-digit mobile" />
                 </div>
               </div>
-              <div style="margin-bottom:8px;">
-                <label for="su-email" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Email Address (Receives OTP) *</label>
-                <input type="email" id="su-email" autocomplete="email" placeholder="you@example.com" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+              <div class="acc-field">
+                <label for="su-email" class="acc-label">Email Address (Receives OTP) *</label>
+                <input type="email" id="su-email" class="acc-input" autocomplete="email" placeholder="you@example.com" />
               </div>
               <div class="auth-grid-addr-pin">
                 <div>
-                  <label for="su-address" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Chennai Delivery Address *</label>
-                  <input type="text" id="su-address" autocomplete="street-address" placeholder="Door No., Street, Area" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                  <label for="su-address" class="acc-label">Chennai Delivery Address *</label>
+                  <input type="text" id="su-address" class="acc-input" autocomplete="street-address" placeholder="Door No., Street, Area" />
                 </div>
                 <div>
-                  <label for="su-pincode" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Chennai PIN *</label>
-                  <input type="text" id="su-pincode" autocomplete="postal-code" maxlength="6" inputmode="numeric" placeholder="600006" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                  <label for="su-pincode" class="acc-label">Chennai PIN *</label>
+                  <input type="text" id="su-pincode" class="acc-input" autocomplete="postal-code" maxlength="6" inputmode="numeric" placeholder="600006" />
                 </div>
               </div>
-              <div style="margin-bottom:12px;">
-                <label for="su-password" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Password (min 6 chars) *</label>
-                <input type="password" id="su-password" autocomplete="new-password" placeholder="Create password" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+              <div class="acc-field--lg">
+                <label for="su-password" class="acc-label">Password (min 6 chars) *</label>
+                <input type="password" id="su-password" class="acc-input" autocomplete="new-password" placeholder="Create password" />
               </div>
-              <button type="submit" id="su-btn-send-otp" class="btn btn-primary" style="width:100%; justify-content:center;">Send Email Verification OTP ${hbIcon("arrowRight")}</button>
+              <button type="submit" id="su-btn-send-otp" class="btn btn-primary acc-btn-block">Send Email Verification OTP ${hbIcon("arrowRight")}</button>
             </form>
 
             <!-- Duplicate Email Alert + Immediate Password Recovery -->
-            <div id="acc-dup-alert" style="display:none; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:12px; padding:14px; margin-top:10px;">
-              <div style="font-weight:700; color:#991B1B; font-size:0.88rem; margin-bottom:4px;">Account Already Registered</div>
-              <p style="font-size:0.8rem; color:#7F1D1D; margin:0 0 10px;">
+            <div id="acc-dup-alert" class="acc-dup-alert">
+              <div class="acc-dup-title">Account Already Registered</div>
+              <p class="acc-dup-copy">
                 An account with <strong id="acc-dup-email-label"></strong> already exists. Duplicate registration is blocked. Please sign in or reset your password via <strong>hello@yourhuckleberry.in</strong>.
               </p>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <div class="acc-row">
                 <button type="button" id="acc-btn-dup-forgot" class="btn btn-primary btn-sm">Forgot Password? Send Email Reset</button>
                 <button type="button" id="acc-btn-dup-signin" class="btn btn-secondary btn-sm">Switch to Sign In</button>
               </div>
             </div>
 
             <!-- Step 2: 6-Digit Email OTP Input -->
-            <form id="acc-signup-step2" novalidate style="display:none; background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:14px; margin-top:10px;">
-              <label for="su-otp-code" style="display:block; font-weight:700; color:var(--color-plum-royal); font-size:0.9rem; margin-bottom:4px;">Enter 6-Digit Verification Code</label>
-              <p style="font-size:0.8rem; color:var(--color-text-muted); margin:0 0 10px;">Sent via <strong>hello@yourhuckleberry.in</strong> to <strong id="su-otp-email-lbl"></strong>.</p>
-              <input type="text" id="su-otp-code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" style="width:100%; text-align:center; letter-spacing:8px; font-size:1.35rem; font-weight:800; padding:10px; border:1px solid #D5C9BF; border-radius:8px; background:#FFF; margin-bottom:10px;" />
-              <div style="display:flex; gap:8px;">
-                <button type="submit" id="su-btn-verify-create" class="btn btn-primary" style="flex:1; justify-content:center;">Verify &amp; Activate Account ${hbIcon("arrowRight")}</button>
+            <form id="acc-signup-step2" class="acc-otp-box" novalidate>
+              <label for="su-otp-code" class="acc-otp-label">Enter 6-Digit Verification Code</label>
+              <p class="acc-otp-note">Sent via <strong>hello@yourhuckleberry.in</strong> to <strong id="su-otp-email-lbl"></strong>.</p>
+              <input type="text" id="su-otp-code" class="acc-otp-input" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" />
+              <div class="acc-row acc-row--nowrap">
+                <button type="submit" id="su-btn-verify-create" class="btn btn-primary acc-btn-grow">Verify &amp; Activate Account ${hbIcon("arrowRight")}</button>
                 <button type="button" id="su-btn-back-edit" class="btn btn-secondary btn-sm">Edit</button>
               </div>
             </form>
           </div>
 
           <!-- SIGNIN FLOW -->
-          <form id="acc-panel-signin" novalidate style="display:none;">
-            <div style="margin-bottom:8px;">
-              <label for="si-email" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Registered Email *</label>
-              <input type="email" id="si-email" autocomplete="username" placeholder="you@example.com" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+          <form id="acc-panel-signin" class="acc-panel-signin" novalidate>
+            <div class="acc-field">
+              <label for="si-email" class="acc-label">Registered Email *</label>
+              <input type="email" id="si-email" class="acc-input" autocomplete="username" placeholder="you@example.com" />
             </div>
-            <div style="margin-bottom:10px;">
-              <label for="si-password" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Password *</label>
-              <input type="password" id="si-password" autocomplete="current-password" placeholder="Your password" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+            <div class="acc-field--lg">
+              <label for="si-password" class="acc-label">Password *</label>
+              <input type="password" id="si-password" class="acc-input" autocomplete="current-password" placeholder="Your password" />
             </div>
-            <button type="submit" id="si-btn-submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;">Sign In to Your Account ${hbIcon("arrowRight")}</button>
-            <div style="text-align:center;">
-              <button type="button" id="si-btn-forgot" style="background:none; border:none; color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:700; text-decoration:underline; cursor:pointer;">Forgot Password? Send Reset Email via hello@yourhuckleberry.in</button>
+            <button type="submit" id="si-btn-submit" class="btn btn-primary acc-btn-block acc-btn-block--gap">Sign In to Your Account ${hbIcon("arrowRight")}</button>
+            <div class="text-center">
+              <button type="button" id="si-btn-forgot" class="acc-link-btn">Forgot Password? Send Reset Email via hello@yourhuckleberry.in</button>
             </div>
           </form>
 
-          <div id="acc-auth-msg" role="alert" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; font-size:0.82rem; font-weight:600;"></div>
+          <div id="acc-auth-msg" class="acc-auth-msg" role="alert"></div>
         </div>
 
         <!-- Signed-In Profile View (Also Handles Missing-Profile Recovery) -->
-        <div id="acc-profile-view" style="display:none;">
-          <div style="background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:12px 14px; margin-bottom:14px;">
-            <div id="prof-status-eyebrow" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--color-gold-deep); font-weight:700;">Verified Account</div>
-            <div id="prof-email-display" style="font-weight:700; color:var(--color-plum-royal); font-size:0.94rem;"></div>
-            <div id="prof-coupons-row" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+        <div id="acc-profile-view" class="acc-profile-view">
+          <div class="acc-prof-card">
+            <div id="prof-status-eyebrow" class="acc-prof-eyebrow">Verified Account</div>
+            <div id="prof-email-display" class="acc-prof-email"></div>
+            <div id="prof-coupons-row" class="acc-prof-coupons"></div>
           </div>
 
           <form id="acc-profile-form" novalidate>
             <div class="auth-grid-2">
               <div>
-                <label for="prof-name" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Full Name *</label>
-                <input type="text" id="prof-name" autocomplete="name" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                <label for="prof-name" class="acc-label">Full Name *</label>
+                <input type="text" id="prof-name" class="acc-input" autocomplete="name" />
               </div>
               <div>
-                <label for="prof-phone" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">WhatsApp Number *</label>
-                <input type="tel" id="prof-phone" autocomplete="tel" placeholder="10-digit mobile" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                <label for="prof-phone" class="acc-label">WhatsApp Number *</label>
+                <input type="tel" id="prof-phone" class="acc-input" autocomplete="tel" placeholder="10-digit mobile" />
               </div>
             </div>
             <div class="auth-grid-addr-pin">
               <div>
-                <label for="prof-address" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Delivery Address *</label>
-                <input type="text" id="prof-address" autocomplete="street-address" placeholder="Door No., Street, Area" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                <label for="prof-address" class="acc-label">Delivery Address *</label>
+                <input type="text" id="prof-address" class="acc-input" autocomplete="street-address" placeholder="Door No., Street, Area" />
               </div>
               <div>
-                <label for="prof-pincode" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Chennai PIN *</label>
-                <input type="text" id="prof-pincode" autocomplete="postal-code" maxlength="6" inputmode="numeric" placeholder="600006" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+                <label for="prof-pincode" class="acc-label">Chennai PIN *</label>
+                <input type="text" id="prof-pincode" class="acc-input" autocomplete="postal-code" maxlength="6" inputmode="numeric" placeholder="600006" />
               </div>
             </div>
 
-            <div id="prof-msg" role="alert" style="display:none; padding:8px 10px; border-radius:8px; font-size:0.8rem; font-weight:600; margin-bottom:10px;"></div>
+            <div id="prof-msg" class="acc-prof-msg" role="alert"></div>
 
-            <div style="display:flex; gap:8px; margin-bottom:10px;">
-              <button type="submit" id="prof-btn-save" class="btn btn-primary" style="flex:1; justify-content:center;">Save Delivery Profile</button>
+            <div class="acc-row acc-row--nowrap acc-row--actions">
+              <button type="submit" id="prof-btn-save" class="btn btn-primary acc-btn-grow">Save Delivery Profile</button>
               <button type="button" id="prof-btn-logout" class="btn btn-secondary">Log Out</button>
             </div>
           </form>
-          <div style="text-align:center; font-size:0.78rem; color:var(--color-text-muted);">
-            <a href="policies.html" style="color:var(--color-plum-royal); font-weight:600; text-decoration:underline;">Terms, Booking &amp; Refund Policy</a>
+          <div class="acc-policy-note">
+            <a href="policies.html">Terms, Booking &amp; Refund Policy</a>
           </div>
         </div>
       </div>
@@ -1034,7 +1032,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const used = Array.isArray(p.usedCoupons) ? p.usedCoupons : [];
         dlg.querySelector("#prof-coupons-row").innerHTML = ["TASTE39", "DROPATDOOR", "FIRSTTRY"].map((c) => {
           const isUsed = used.includes(c);
-          return `<span style="font-size:0.72rem; font-weight:700; padding:3px 8px; border-radius:999px; background:${isUsed ? "#EFECE8" : "var(--color-veg-bg)"}; color:${isUsed ? "#574E5A" : "var(--color-veg-green)"};">${escapeHtml(c)}: ${isUsed ? "Used" : "Available"}</span>`;
+          return `<span class="acc-coupon-pill${isUsed ? " acc-coupon-pill--used" : ""}">${escapeHtml(c)}: ${isUsed ? "Used" : "Available"}</span>`;
         }).join("");
       } else if (authState.user && !authState.profile) {
         dlg.querySelector("#acc-modal-title").textContent = "Complete Delivery Profile";
@@ -1268,8 +1266,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <span id="sticky-bag-count" class="sticky-bag-count">0 items in bag</span>
         <span id="sticky-bag-total" class="sticky-bag-total">₹0</span>
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" id="btn-clear-bag" style="background:none; border:none; color:rgba(250,248,245,0.75); font-size:0.78rem; cursor:pointer; text-decoration:underline;">Clear</button>
+      <div class="sticky-bag-actions">
+        <button type="button" id="btn-clear-bag" class="sticky-bag-clear">Clear</button>
         <button type="button" id="btn-open-bag-checkout" class="btn-open-bag">Go to Buy ${hbIcon("arrowRight")}</button>
       </div>
     `;
@@ -1441,14 +1439,14 @@ document.addEventListener("DOMContentLoaded", () => {
       lastWindowOpen = clock.isWindowOpen;
       const canOrderNow = Boolean(clock.isWindowOpen && latestFlash.active && hasAnyItems);
       const bannerImgHtml = latestFlash.bannerImage
-        ? `<div style="margin-top:14px; overflow:hidden; border:1px solid var(--color-border-gold); border-radius:12px;">
-             <img src="${escapeHtml(latestFlash.bannerImage)}" alt="Your Huckleberry 7 PM Evening Saver Showcase" style="width:100%; max-height:240px; object-fit:cover; display:block;" />
+        ? `<div class="flash-banner-wrap">
+             <img src="${escapeHtml(latestFlash.bannerImage)}" alt="Your Huckleberry 7 PM Evening Saver Showcase" />
            </div>`
         : "";
 
       const cardsHtml = hasAnyItems
         ? `
-          <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap:14px; margin-top:16px;">
+          <div class="flash-grid">
             ${allItems.map((item) => {
               const qtyLeft = Number(item.qtyRemaining || 0);
               const soldOut = qtyLeft <= 0 || item.active === false;
@@ -1456,50 +1454,50 @@ document.addEventListener("DOMContentLoaded", () => {
               const thumb = resolveProductImage(item.name, item.image);
               const btnText = soldOut ? "Sold Out" : canOrderNow ? `Order Surplus ${hbIcon("arrowRight")}` : "Unlocks 7:00 PM IST";
               return `
-                <article class="${soldOut ? "flash-card-soldout" : ""}" style="background:#FFFFFF; border:1px solid var(--color-border-gold); border-radius:14px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-                  <div style="display:flex; gap:12px; align-items:center;">
-                    <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name)}" style="width:72px; height:72px; object-fit:cover; border-radius:10px; border:1px solid var(--color-border-gold); flex-shrink:0;" />
+                <article class="flash-card${soldOut ? " flash-card-soldout" : ""}">
+                  <div class="flash-card-top">
+                    <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name)}" class="flash-thumb" />
                     <div>
-                      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
-                        <span style="font-size:0.7rem; font-weight:700; color:${soldOut ? "#574E5A" : "var(--color-veg-green)"}; background:${soldOut ? "#EFECE8" : "var(--color-veg-bg)"}; padding:2px 7px; border-radius:10px;">
+                      <div class="flash-stock-row">
+                        <span class="flash-stock-pill${soldOut ? " flash-stock-pill--soldout" : ""}">
                           ${soldOut ? "Sold Out" : `${qtyLeft} box${qtyLeft === 1 ? "" : "es"} ready`}
                         </span>
                       </div>
-                      <h3 style="font-family:var(--font-heading); font-size:1.05rem; color:var(--color-plum-royal); margin:0;">${escapeHtml(item.name)}</h3>
+                      <h3 class="flash-card-title">${escapeHtml(item.name)}</h3>
                     </div>
                   </div>
-                  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px dashed var(--color-border);">
-                    <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 6px; min-width:0;">
-                      <span style="font-size:1.1rem; font-weight:800; color:var(--color-terracotta); white-space:nowrap;">₹${Number(item.flashPrice).toLocaleString("en-IN")}</span>
-                      <span style="font-size:0.78rem; color:var(--color-text-light); text-decoration:line-through; white-space:nowrap;">₹${Number(item.originalPrice).toLocaleString("en-IN")}</span>
+                  <div class="flash-card-foot">
+                    <div class="flash-price-row">
+                      <span class="flash-price-now">₹${Number(item.flashPrice).toLocaleString("en-IN")}</span>
+                      <span class="flash-price-orig">₹${Number(item.originalPrice).toLocaleString("en-IN")}</span>
                     </div>
-                    <button type="button" class="btn btn-sm btn-grab-flash" data-flash-id="${escapeHtml(item.id)}" ${disabled ? "disabled" : ""} style="background:${disabled ? "#E2D9CE" : "var(--color-terracotta)"}; color:${disabled ? "#574E5A" : "#FFF"}; font-weight:700; font-size:0.76rem; padding:8px 11px; border-radius:8px; border:none; white-space:nowrap; flex-shrink:0; cursor:${disabled ? "not-allowed" : "pointer"};">
+                    <button type="button" class="btn btn-sm btn-grab-flash" data-flash-id="${escapeHtml(item.id)}" ${disabled ? "disabled" : ""}>
                       ${btnText}
                     </button>
                   </div>
                 </article>`;
             }).join("")}
           </div>`
-        : `<p style="font-size:0.86rem; color:var(--color-text-muted); margin:12px 0 0; padding:12px; background:#FFF; border-radius:10px; border:1px dashed var(--color-border-gold);">
+        : `<p class="flash-empty-note">
              Tonight's surplus batch is updated by Chef Ridha shortly before <strong>7:00 PM IST</strong>. Preview available boxes right here once listed!
            </p>`;
 
       flashMount.innerHTML = `
-        <div style="background:${canOrderNow ? "var(--color-terracotta-soft)" : "var(--color-surface)"}; border: 1.5px solid ${canOrderNow ? "var(--color-terracotta)" : "var(--color-border-gold)"}; border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow-subtle);">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-            <div style="max-width:650px;">
-              <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:${canOrderNow ? "#FFF" : "var(--color-terracotta-dark)"}; background:${canOrderNow ? "var(--color-terracotta)" : "var(--color-terracotta-soft)"}; border:1px solid var(--color-terracotta-border); padding:3px 10px; border-radius:999px; margin-bottom:6px;">
+        <div class="flash-shell${canOrderNow ? " flash-shell--live" : ""}">
+          <div class="flash-head">
+            <div class="flash-head-copy">
+              <div class="flash-pill">
                 ${canOrderNow ? "LIVE NOW · 7:00 TO 7:30 PM FRESH BAKES" : "TONIGHT'S FRESH BAKES · 7:00 TO 7:30 PM IST"}
               </div>
-              <h2 style="font-family:var(--font-heading); font-size:1.38rem; color:var(--color-plum-royal); margin:0 0 4px;">
+              <h2 class="flash-title">
                 Tonight's fresh bakes, <span class="nowrap">7:00–7:30 PM.</span> Limited boxes, delivered <span class="nowrap">8–9 PM.</span>
               </h2>
-              <p style="font-size:0.86rem; color:var(--color-text-muted); margin:0; line-height:1.5;">
+              <p class="flash-sub">
                 Fresh evening boxes at near-cost between <strong>7:00 PM and 7:30 PM IST</strong> for 8–9 PM Chennai delivery. Delivery fee applies · Verified accounts can claim <strong>FIRSTTRY</strong> once.
               </p>
             </div>
-            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-              <span id="flash-live-countdown" style="font-size:0.84rem; font-weight:800; color:${canOrderNow ? "var(--color-terracotta-dark)" : "var(--color-plum-royal)"}; background:#FFF; border:1.5px solid var(--color-terracotta-border); padding:8px 14px; border-radius:10px; white-space:nowrap;">${escapeHtml(clock.label)}</span>
+            <div class="flash-countdown-wrap">
+              <span id="flash-live-countdown" class="flash-countdown">${escapeHtml(clock.label)}</span>
             </div>
           </div>
           ${bannerImgHtml}
@@ -1574,18 +1572,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 <p>${escapeHtml(pkg.subtitle)}</p>
               </div>
               <div class="yh-xmas-card-body">
-                <p style="font-size:0.88rem; color:#29222A; margin:0; line-height:1.6;">${escapeHtml(pkg.desc)}</p>
+                <p class="yh-xmas-desc">${escapeHtml(pkg.desc)}</p>
                 <ul class="yh-xmas-spec-list">
                   ${pkg.specs.map((s) => `<li><strong>${escapeHtml(s.label)}</strong><span>${escapeHtml(s.value)}</span></li>`).join("")}
                 </ul>
                 <div class="yh-xmas-total-band">
-                  <span style="font-weight:700; font-size:0.92rem;">${escapeHtml(pkg.totalLabel)}</span>
+                  <span class="yh-xmas-total-label">${escapeHtml(pkg.totalLabel)}</span>
                   <span class="yh-xmas-price-gold">${escapeHtml(pkg.totalPrice)}</span>
                 </div>
-                <p style="font-size:0.78rem; color:#655157; margin:0;">${escapeHtml(pkg.footnote)}</p>
+                <p class="yh-xmas-footnote">${escapeHtml(pkg.footnote)}</p>
                 <div class="yh-xmas-cta-row">
                   <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="yh-xmas-wa-btn">${escapeHtml(pkg.ctaText)} ${hbIcon("arrowRight")}</a>
-                  <span style="font-size:0.8rem; font-weight:700; color:#361E29;">+91 73387 77927 · @huckleberry.inn</span>
+                  <span class="yh-xmas-contact">+91 73387 77927 · @huckleberry.inn</span>
                 </div>
               </div>
             </article>`;
@@ -1608,31 +1606,31 @@ document.addEventListener("DOMContentLoaded", () => {
       dlg.innerHTML = `
         <div class="yh-cake-modal-top">
           <div>
-            <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:#EDC7BF;">HUCKLEBERRY / CHENNAI</div>
-            <div style="font-family:var(--font-heading); font-style:italic; font-size:1.25rem; color:#FFF8ED;">Signature Cake Collection</div>
+            <div class="yh-cake-kicker">HUCKLEBERRY / CHENNAI</div>
+            <div class="yh-cake-sub">Signature Cake Collection</div>
           </div>
-          <button type="button" id="yh-cake-dlg-close" aria-label="Close cake details" style="background:none; border:none; color:#FFF8ED; font-size:1.65rem; line-height:1; cursor:pointer;">&times;</button>
+          <button type="button" id="yh-cake-dlg-close" class="yh-cake-close" aria-label="Close cake details">&times;</button>
         </div>
         <div class="yh-cake-modal-body">
           <div class="yh-cake-modal-img-wrap">
             <img id="yh-cake-dlg-img" src="" alt="" />
           </div>
-          <div style="text-align:center; font-size:0.72rem; color:#655157; margin-bottom:12px;">Illustrative cake portrait · Customisation charged separately · 100% Pure Veg Eggless</div>
-          <h3 id="yh-cake-dlg-title" style="font-family:var(--font-heading); font-size:1.7rem; font-weight:400; color:#361E29; margin:0 0 6px;"></h3>
-          <p id="yh-cake-dlg-desc" style="font-size:0.9rem; color:#29222A; margin:0 0 12px; line-height:1.55;"></p>
-          <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#A43F28;">Select Weight</div>
+          <div class="yh-cake-disclaimer">Illustrative cake portrait · Customisation charged separately · 100% Pure Veg Eggless</div>
+          <h3 id="yh-cake-dlg-title" class="yh-cake-title"></h3>
+          <p id="yh-cake-dlg-desc" class="yh-cake-desc"></p>
+          <div class="yh-cake-weight-label">Select Weight</div>
           <div id="yh-cake-dlg-weights" class="yh-cake-weight-pills"></div>
-          <div style="display:flex; align-items:baseline; justify-content:space-between; border-top:1px solid #DFCBB7; padding-top:12px; margin-bottom:14px;">
+          <div class="yh-cake-price-band">
             <div>
-              <div id="yh-cake-dlg-price" style="font-size:1.35rem; font-weight:700; color:#361E29;"></div>
-              <div style="font-size:0.74rem; color:#655157;">Base flavour rate · Customisation charged separately</div>
+              <div id="yh-cake-dlg-price" class="yh-cake-price"></div>
+              <div class="yh-cake-price-note">Base flavour rate · Customisation charged separately</div>
             </div>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-            <button type="button" id="yh-cake-dlg-bag" class="btn btn-secondary" style="justify-content:center; padding:11px 12px;">+ Add to Bag</button>
-            <button type="button" id="yh-cake-dlg-order" class="btn btn-primary" style="justify-content:center; padding:11px 12px;">Order Now ${hbIcon("arrowRight")}</button>
+          <div class="yh-cake-cta-grid">
+            <button type="button" id="yh-cake-dlg-bag" class="btn btn-secondary">+ Add to Bag</button>
+            <button type="button" id="yh-cake-dlg-order" class="btn btn-primary">Order Now ${hbIcon("arrowRight")}</button>
           </div>
-          <a id="yh-cake-dlg-wa" href="#" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:center; width:100%; background:#341B27; color:#FFF9F1; text-decoration:none; font-size:0.86rem; font-weight:600; padding:12px 18px; border-radius:999px;">Enquire on WhatsApp (+91 73387 77927)</a>
+          <a id="yh-cake-dlg-wa" href="#" target="_blank" rel="noopener" class="yh-cake-wa-link">Enquire on WhatsApp (+91 73387 77927)</a>
         </div>`;
       document.body.appendChild(dlg);
       dlg.querySelector("#yh-cake-dlg-close").addEventListener("click", () => dlg.close());
@@ -1747,7 +1745,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <h3 class="yh-sig-cat-title">${escapeHtml(headingTitle)}</h3>
                 <p class="yh-sig-cat-sub">${escapeHtml(headingSub)}</p>
               </div>
-              <a href="https://wa.me/917338777927?text=${encodeURIComponent("Hello Your Huckleberry! I would like to enquire from the Signature Cake Collection.")}" target="_blank" rel="noopener" style="font-size:0.8rem; font-weight:700; color:#A43F28; text-decoration:underline;">WhatsApp Cake Desk: +91 73387 77927 ${hbIcon("arrowRight")}</a>
+              <a href="https://wa.me/917338777927?text=${encodeURIComponent("Hello Your Huckleberry! I would like to enquire from the Signature Cake Collection.")}" target="_blank" rel="noopener" class="yh-sig-wa-link">WhatsApp Cake Desk: +91 73387 77927 ${hbIcon("arrowRight")}</a>
             </div>
             ${filtered.length
               ? `<ul class="yh-sig-ledger">
@@ -1761,7 +1759,7 @@ document.addEventListener("DOMContentLoaded", () => {
                       <span class="yh-sig-row-price">₹${Number(cake.pricePerKg).toLocaleString("en-IN")} <span class="yh-sig-chevron" aria-hidden="true">›</span></span>
                     </li>`).join("")}
                 </ul>`
-              : `<p style="padding:18px 0; color:#655157; font-size:0.9rem;">No signature cakes matched "${escapeHtml(q)}".</p>`}
+              : `<p class="yh-sig-empty">No signature cakes matched "${escapeHtml(q)}".</p>`}
           </div>
         </div>`;
       return filtered.length;
@@ -1917,6 +1915,9 @@ document.addEventListener("DOMContentLoaded", () => {
         menuFilterBar.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
         pill.classList.add("active");
         activeCategory = pill.dataset.filter || "all";
+        if (document.body.dataset.page === "menu" || document.body.dataset.page === "festive") {
+          document.body.dataset.page = activeCategory === "festive" ? "festive" : "menu";
+        }
         if (activeFilterIndicator) activeFilterIndicator.textContent = `Category: ${pill.textContent.trim().replace(/\s*\(\d+\)/, "")}`;
         applyCollectionFilters();
         if (window.HuckleberryCloud) window.HuckleberryCloud.trackPixelEvent("ViewContent", { content_category: activeCategory });
@@ -1991,11 +1992,10 @@ document.addEventListener("DOMContentLoaded", () => {
             if (cardBody && !cardBody.querySelector(".variant-pill-row")) {
               const varRow = document.createElement("div");
               varRow.className = "variant-pill-row";
-              varRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 8px;";
               varRow.innerHTML = variants
                 .map((v, vi) => {
                   const shortLbl = v.label.split(" ")[0] === "1" ? "1 kg" : v.label.split(" ")[0];
-                  return `<button type="button" class="variant-pill-btn${vi === 0 ? " is-active" : ""}" data-v-idx="${vi}" style="font-size:0.74rem; font-weight:700; padding:4px 9px; border-radius:999px; border:1px solid var(--color-border-gold); background:${vi === 0 ? "var(--color-plum-royal)" : "#FFF"}; color:${vi === 0 ? "#FFF" : "var(--color-plum-royal)"}; cursor:pointer;">${escapeHtml(shortLbl)} · ₹${Number(v.price).toLocaleString("en-IN")}</button>`;
+                  return `<button type="button" class="variant-pill-btn${vi === 0 ? " is-active" : ""}" data-v-idx="${vi}">${escapeHtml(shortLbl)} · ₹${Number(v.price).toLocaleString("en-IN")}</button>`;
                 })
                 .join("");
               cardBody.insertBefore(varRow, footer);
@@ -2005,10 +2005,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ev.stopPropagation();
                 selectedVariantIdx = Number(vBtn.dataset.vIdx || 0);
                 varRow.querySelectorAll(".variant-pill-btn").forEach((b, bi) => {
-                  const active = bi === selectedVariantIdx;
-                  b.classList.toggle("is-active", active);
-                  b.style.background = active ? "var(--color-plum-royal)" : "#FFF";
-                  b.style.color = active ? "#FFF" : "var(--color-plum-royal)";
+                  b.classList.toggle("is-active", bi === selectedVariantIdx);
                 });
                 const priceEl = footer.querySelector(".product-price");
                 if (priceEl) priceEl.textContent = `₹${Number(variants[selectedVariantIdx].price).toLocaleString("en-IN")}`;
@@ -2454,17 +2451,17 @@ document.addEventListener("DOMContentLoaded", () => {
       reviewWrap.innerHTML = calc.items.map((it, idx) => `
         <div class="review-item-row">
           <img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.title)}" class="review-item-thumb" />
-          <div style="flex:1; min-width:0;">
-            <div style="font-size:0.86rem; font-weight:700; color:var(--color-plum-royal); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(it.title)}</div>
-            <div style="font-size:0.78rem; color:var(--color-text-muted);">₹${it.price.toLocaleString("en-IN")} × ${it.qty} = <strong>₹${(it.price * it.qty).toLocaleString("en-IN")}</strong></div>
+          <div class="co-item-meta">
+            <div class="co-item-title">${escapeHtml(it.title)}</div>
+            <div class="co-item-sub">₹${it.price.toLocaleString("en-IN")} × ${it.qty} = <strong>₹${(it.price * it.qty).toLocaleString("en-IN")}</strong></div>
           </div>
           ${draft.orderType !== "trial" ? `
-            <div style="display:flex; align-items:center; gap:4px;">
-              <button type="button" data-co-qty="dec" data-idx="${idx}" aria-label="Decrease quantity of ${escapeHtml(it.title)}" style="width:26px; height:26px; border-radius:6px; border:1px solid #D5C9BF; background:#FFF; font-weight:700; cursor:pointer;">−</button>
-              <span style="min-width:18px; text-align:center; font-size:0.82rem; font-weight:700;">${it.qty}</span>
-              <button type="button" data-co-qty="inc" data-idx="${idx}" aria-label="Increase quantity of ${escapeHtml(it.title)}" style="width:26px; height:26px; border-radius:6px; border:1px solid #D5C9BF; background:#FFF; font-weight:700; cursor:pointer;">+</button>
-              ${draft.isBagMode ? `<button type="button" data-co-qty="remove" data-idx="${idx}" aria-label="Remove ${escapeHtml(it.title)} from bag" title="Remove item" style="width:26px; height:26px; border-radius:6px; border:1px solid #FECACA; background:#FEF2F2; color:#B91C1C; font-weight:700; cursor:pointer; margin-left:2px;">&times;</button>` : ""}
-            </div>` : `<span style="font-size:0.74rem; font-weight:700; color:var(--color-gold-deep);">Limit 1</span>`}
+            <div class="co-qty-controls">
+              <button type="button" class="co-qty-btn" data-co-qty="dec" data-idx="${idx}" aria-label="Decrease quantity of ${escapeHtml(it.title)}">−</button>
+              <span class="co-qty-num">${it.qty}</span>
+              <button type="button" class="co-qty-btn" data-co-qty="inc" data-idx="${idx}" aria-label="Increase quantity of ${escapeHtml(it.title)}">+</button>
+              ${draft.isBagMode ? `<button type="button" class="co-qty-btn co-qty-btn--remove" data-co-qty="remove" data-idx="${idx}" aria-label="Remove ${escapeHtml(it.title)} from bag" title="Remove item">&times;</button>` : ""}
+            </div>` : `<span class="co-limit-note">Limit 1</span>`}
         </div>`).join("");
 
       // Update Price Breakdown Card
@@ -2909,9 +2906,9 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderConsultThumbs() {
       if (!photoPreviewWrap) return;
       photoPreviewWrap.innerHTML = consultPhotos.map((src, idx) => `
-        <div style="position:relative; display:inline-block;">
-          <img src="${src}" alt="Dream Cake Ref ${idx + 1}" style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--color-border-gold);" />
-          <button type="button" data-remove-idx="${idx}" aria-label="Remove photo" style="position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:#B91C1C; color:#FFF; border:none; font-size:11px; cursor:pointer; line-height:1;">&times;</button>
+        <div class="consult-thumb-wrap">
+          <img src="${src}" alt="Dream Cake Ref ${idx + 1}" class="consult-thumb-img" />
+          <button type="button" class="consult-thumb-remove" data-remove-idx="${idx}" aria-label="Remove photo">&times;</button>
         </div>`).join("");
     }
 
@@ -2977,7 +2974,7 @@ document.addEventListener("DOMContentLoaded", () => {
           consultStatusBox.style.background = "var(--color-veg-bg)";
           consultStatusBox.style.color = "var(--color-veg-green)";
           consultStatusBox.style.border = "1px solid var(--color-veg-border)";
-          consultStatusBox.innerHTML = `<strong>Voice Call Booked with Chef Ridha!</strong><br />Your details are in our studio schedule for <strong>${escapeHtml(preferredCallSlot)}</strong>.<div style="margin-top:8px;"><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" style="color:var(--color-plum-royal); font-weight:700; text-decoration:underline;">Also send a quick WhatsApp hello </a></div>`;
+          consultStatusBox.innerHTML = `<strong>Voice Call Booked with Chef Ridha!</strong><br />Your details are in our studio schedule for <strong>${escapeHtml(preferredCallSlot)}</strong>.<div class="consult-wa-wrap"><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="consult-wa-link">Also send a quick WhatsApp hello </a></div>`;
         }
         consultForm.reset();
         consultPhotos = [];
@@ -3033,35 +3030,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tokenResult.classList.remove("is-hidden");
     tokenResult.style.display = "block";
-    tokenResult.innerHTML = `<div class="order-pipeline-card" style="padding: 20px; text-align:center;">Checking kitchen board for <strong>#${escapeHtml(fullToken)}</strong>...</div>`;
+    tokenResult.innerHTML = `<div class="order-pipeline-card tracker-card--center">Checking kitchen board for <strong>#${escapeHtml(fullToken)}</strong>...</div>`;
     const waHref = `https://wa.me/${getPrimaryWhatsAppNumber()}?text=${encodeURIComponent(`Hello Your Huckleberry! Checking live status for order token #${fullToken}.`)}`;
 
     try {
       const cloud = getCloud();
       const res = cloud ? await cloud.lookupOrderTracking(fullToken) : { configured: false, found: false, token: fullToken };
       if (!res.configured) {
-        tokenResult.innerHTML = `<div class="order-pipeline-card" style="border: 1.5px solid var(--color-border-gold); padding: 22px;"><div style="font-weight:700; color:var(--color-plum-royal); margin-bottom:8px;">Token #${escapeHtml(fullToken)} · WhatsApp Status Check</div><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Check Status on WhatsApp </a></div>`;
+        tokenResult.innerHTML = `<div class="order-pipeline-card tracker-card"><div class="tracker-heading">Token #${escapeHtml(fullToken)} · WhatsApp Status Check</div><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Check Status on WhatsApp </a></div>`;
         return;
       }
       if (!res.found) {
-        tokenResult.innerHTML = `<div class="order-pipeline-card" style="border: 1.5px solid var(--color-error); padding: 22px;"><div style="font-weight:700; color:var(--color-error); margin-bottom:6px;">Token #${escapeHtml(fullToken)} Not Found</div><p style="font-size:0.88rem; color:var(--color-text-muted); margin-bottom:14px;">Please double-check the token from your order confirmation screen.</p><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Verify on WhatsApp </a></div>`;
+        tokenResult.innerHTML = `<div class="order-pipeline-card tracker-card tracker-card--error"><div class="tracker-heading tracker-heading--error">Token #${escapeHtml(fullToken)} Not Found</div><p class="tracker-sub">Please double-check the token from your order confirmation screen.</p><a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Verify on WhatsApp </a></div>`;
         return;
       }
 
       const d = res.data;
       if (d.status === "cancelled") {
         tokenResult.innerHTML = `
-          <div class="order-pipeline-card" style="border: 1.5px solid var(--color-error); box-shadow: var(--shadow-card); padding: 22px;">
-            <div class="order-card-top" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <span class="order-token-badge" style="font-size:0.95rem; font-weight:700; color:#FFF; background:var(--color-plum-royal); padding:4px 12px; border-radius:20px;">#${escapeHtml(fullToken)}</span>
-              <span style="font-size:0.82rem; font-weight:700; color:var(--color-error); background:var(--color-error-bg); padding:4px 10px; border-radius:12px;">Order Cancelled</span>
+          <div class="order-pipeline-card tracker-card tracker-card--error">
+            <div class="order-card-top tracker-top">
+              <span class="order-token-badge tracker-token-badge">#${escapeHtml(fullToken)}</span>
+              <span class="tracker-status-pill tracker-status-pill--error">Order Cancelled</span>
             </div>
-            <div style="font-family:var(--font-heading); font-size:1.3rem; color:var(--color-plum-royal); font-weight:600; margin-bottom:6px;">${escapeHtml(d.itemSummary || "Your Huckleberry Order")}</div>
-            <p style="font-size:0.88rem; color:var(--color-text-muted); margin-bottom:16px; line-height:1.55;">
+            <div class="tracker-title">${escapeHtml(d.itemSummary || "Your Huckleberry Order")}</div>
+            <p class="tracker-sub">
               This order was marked <strong>Cancelled</strong> by our kitchen team. If you need to reschedule your baking slot or check a refund, reach out directly on WhatsApp below.
             </p>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1; min-width:190px; justify-content:center;">Contact Kitchen on WhatsApp ${hbIcon("arrowRight")}</a>
+            <div class="tracker-actions">
+              <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm tracker-wa-btn">Contact Kitchen on WhatsApp ${hbIcon("arrowRight")}</a>
               <a href="tel:+918511839668" class="btn btn-secondary btn-sm">Call Kitchen</a>
             </div>
           </div>`;
@@ -3077,24 +3074,24 @@ document.addEventListener("DOMContentLoaded", () => {
       ];
       const activeIdx = Math.max(0, stages.findIndex((s) => s.key === d.status));
       tokenResult.innerHTML = `
-        <div class="order-pipeline-card" style="border: 1.5px solid var(--color-border-gold); box-shadow: var(--shadow-card); padding: 22px;">
-          <div class="order-card-top" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-            <span class="order-token-badge" style="font-size:0.95rem; font-weight:700; color:#FFF; background:var(--color-plum-royal); padding:4px 12px; border-radius:20px;">#${escapeHtml(fullToken)}</span>
-            <span style="font-size:0.82rem; font-weight:700; color:var(--color-veg-green); background:var(--color-veg-bg); padding:4px 10px; border-radius:12px;">${escapeHtml(d.statusLabel || d.status)}</span>
+        <div class="order-pipeline-card tracker-card">
+          <div class="order-card-top tracker-top">
+            <span class="order-token-badge tracker-token-badge">#${escapeHtml(fullToken)}</span>
+            <span class="tracker-status-pill">${escapeHtml(d.statusLabel || d.status)}</span>
           </div>
-          <div style="font-family:var(--font-heading); font-size:1.3rem; color:var(--color-plum-royal); font-weight:600; margin-bottom:4px;">${escapeHtml(d.itemSummary || "Your Huckleberry Order")}</div>
-          <p style="font-size:0.86rem; color:var(--color-text-muted); margin-bottom:16px;">Scheduled: <strong>${escapeHtml(d.deliveryDate || "Confirmed")}</strong> · ${escapeHtml(d.deliverySlot || "")}</p>
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:6px; margin-bottom:18px;">
-            ${stages.map((st, idx) => `<div style="text-align:center; padding:9px 6px; border-radius:8px; font-size:0.76rem; font-weight:700; background:${idx <= activeIdx ? "var(--color-plum-royal)" : "var(--color-surface-subtle)"}; color:${idx <= activeIdx ? "#FAF8F5" : "var(--color-text-muted)"};">${idx <= activeIdx ? hbIcon("check") + " " : ""}${st.label}</div>`).join("")}
+          <div class="tracker-title">${escapeHtml(d.itemSummary || "Your Huckleberry Order")}</div>
+          <p class="tracker-sub">Scheduled: <strong>${escapeHtml(d.deliveryDate || "Confirmed")}</strong> · ${escapeHtml(d.deliverySlot || "")}</p>
+          <div class="tracker-stages">
+            ${stages.map((st, idx) => `<div class="tracker-stage${idx <= activeIdx ? " tracker-stage--done" : ""}">${idx <= activeIdx ? hbIcon("check") + " " : ""}${st.label}</div>`).join("")}
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1; min-width:190px; justify-content:center;">Message the Kitchen ${hbIcon("arrowRight")}</a>
+          <div class="tracker-actions">
+            <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm tracker-wa-btn">Message the Kitchen ${hbIcon("arrowRight")}</a>
             <a href="tel:+918511839668" class="btn btn-secondary btn-sm">Call Kitchen</a>
           </div>
         </div>`;
       tokenResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (err) {
-      tokenResult.innerHTML = `<div class="order-pipeline-card" style="padding:20px; color:var(--color-error);">Could not verify token right now (${escapeHtml(err.message)}).</div>`;
+      tokenResult.innerHTML = `<div class="order-pipeline-card tracker-card--err-msg">Could not verify token right now (${escapeHtml(err.message)}).</div>`;
     }
   }
 
