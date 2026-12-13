@@ -6,7 +6,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const urlParams = new URLSearchParams(window.location.search);
-  const DEFAULT_THUMB = "assets/images/mini-couture-clean.jpg";
+  const DEFAULT_THUMB = "assets/images/mini-couture-clean.webp";
 
   let toastContainer = document.getElementById("toast-container");
   if (!toastContainer) {
@@ -221,10 +221,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (hit && hit.image) return hit.image;
       }
     }
-    if (clean.includes("plum")) return "assets/images/love-letter-swirls.jpg";
+    if (clean.includes("plum")) return "assets/images/love-letter-swirls.webp";
     if (clean.includes("tart")) return "assets/images/hero-chocolate-tart.webp";
-    if (clean.includes("brownie")) return "assets/images/item-brownie-tub-big.jpg";
-    if (clean.includes("trial") || clean.includes("taster") || clean.includes("cupcake")) return "assets/images/item-cupcake.jpg";
+    if (clean.includes("brownie")) return "assets/images/item-brownie-tub-big.webp";
+    if (clean.includes("trial") || clean.includes("taster") || clean.includes("cupcake")) return "assets/images/item-cupcake.webp";
     return DEFAULT_THUMB;
   }
 
@@ -1380,7 +1380,7 @@ document.addEventListener("DOMContentLoaded", () => {
       title: promo.trialItemName || "Eggless Mini Taster Cupcake / Brownie Bite",
       subtitle: "Verified first-time buyer treat · ₹39 credit applied via TASTE39",
       price: 78, // ₹78 - ₹39 credit (TASTE39) = ₹39 net item rate
-      image: "assets/images/item-cupcake.jpg",
+      image: "assets/images/item-cupcake.webp",
       couponCode: "TASTE39",
       maxQty: 1
     });

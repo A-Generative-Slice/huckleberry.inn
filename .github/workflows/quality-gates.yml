@@ -13,11 +13,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify JavaScript syntax
+      - name: Verify JavaScript & ESM syntax across all modules
         run: |
           node --check app.js
           node --check data.js
-          if [ -f js/include.js ]; then node --check js/include.js; fi
+          node --check firebase-config.js
+          node --check js/include.js
+          node --check js/hero-stage.js
+          node --check js/motion-craft.js
+          node --input-type=module --check < firebase-service.js
+          node --input-type=module --check < worker/email-relay.js
 
       - name: Run Banned Vocabulary & Anti-Slop Gate
         run: bash scripts/check-banned-vocab.sh

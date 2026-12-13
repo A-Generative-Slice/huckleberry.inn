@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Storefront Anti-Slop & Banned Vocabulary Gate
-# Fails if any storefront HTML/JS file contains:
-#   1. Any P1.4 banned vocabulary in user-facing text, meta, JSON-LD, alt, aria-label, title, or placeholder.
+# Fails if any storefront HTML/JS/config/llms file contains:
+#   1. Any banned legacy vocabulary in user-facing text, meta, JSON-LD, alt, aria-label, title, placeholder, or JS strings.
 #   2. Any banned emoji or slop directional arrow (➔ ↳ ↗).
 #   3. Any motion-slop library/gimmick references (lenis, gsap, ScrollTrigger, CustomEase, hero-asmr, yh-cursor-pill, yh-scroll-progress).
-# Sacred backend/admin files (admin.html, firebase-service.js, worker/) are excluded.
+# Admin operations UI (admin.html) is excluded.
 set -euo pipefail
 
 python3 - <<'PY'
@@ -17,13 +17,11 @@ html_files = sorted(
     + glob.glob("partials/*.html")
 )
 js_files = sorted(
-    [f for f in ("app.js", "data.js") if os.path.isfile(f)]
+    [f for f in ("app.js", "data.js", "firebase-config.js") if os.path.isfile(f)]
     + glob.glob("js/*.js")
 )
-css_files = sorted(
-    glob.glob("css/**/*.css", recursive=True)
-    + [f for f in ("style.css", "atelier-theme.css") if os.path.isfile(f)]
-)
+text_files = [f for f in ("llms.txt",) if os.path.isfile(f)]
+css_files = sorted(glob.glob("css/**/*.css", recursive=True))
 
 BANNED_VOCAB = re.compile(
     r"\b(couture|atelier|pâtisserie|patisserie|bespoke|lambeth|artisanal|artisan|editorial|haute|velvety|luxe|concierge|heirloom|monolith|manifesto|calibrated|curated|patron|patrons|monument|monumental|architecture|surplus\s+vault|zero[\-\s]waste|trial\s+protocol)\b",
@@ -33,6 +31,11 @@ BANNED_GLYPHS = re.compile(r"[🏠🎄🍰📞📦🖼️📍❓⚡✨🎂👤�
 MOTION_SLOP = re.compile(
     r"lenis|gsap|ScrollTrigger|CustomEase|hero-asmr|yh-cursor-pill|yh-scroll-progress",
     re.I,
+)
+
+# Strip only technical identifiers/filenames (never skip entire lines containing visible copy)
+TECH_TOKENS = re.compile(
+    r"(assets/[A-Za-z0-9._/\-]+|id:\s*\"[^\"]+\"|zero-waste-saver-mount|querySelector(?:All)?\([^\)]*\))"
 )
 
 class VisibleTextScanner(HTMLParser):
@@ -88,28 +91,22 @@ for hf in html_files:
         if MOTION_SLOP.search(line):
             motion_hits.append((hf, i, line.strip()[:100]))
 
-LEGACY_JS_SKIPS = (
-    "var(--font-editorial)",
-    ".couture-",
-    "coutureFilterBar",
-    "coutureCards",
-    "assets/images/",
-    "id:",
-    "zero-waste-saver-mount",
-    "atelier-theme",
-    "querySelector",
-)
-
 for jf in js_files:
     for i, line in enumerate(open(jf, encoding="utf-8"), 1):
         if BANNED_GLYPHS.search(line):
             glyph_hits.append((jf, i, line.strip()[:100]))
         if MOTION_SLOP.search(line):
             motion_hits.append((jf, i, line.strip()[:100]))
-        if any(sk in line for sk in LEGACY_JS_SKIPS):
-            continue
-        if BANNED_VOCAB.search(line):
+        stripped = TECH_TOKENS.sub("", line)
+        if BANNED_VOCAB.search(stripped):
             vocab_hits.append((jf, i, "js", line.strip()[:100]))
+
+for tf in text_files:
+    for i, line in enumerate(open(tf, encoding="utf-8"), 1):
+        if BANNED_GLYPHS.search(line):
+            glyph_hits.append((tf, i, line.strip()[:100]))
+        if BANNED_VOCAB.search(line):
+            vocab_hits.append((tf, i, "text", line.strip()[:100]))
 
 for cf in css_files:
     for i, line in enumerate(open(cf, encoding="utf-8"), 1):

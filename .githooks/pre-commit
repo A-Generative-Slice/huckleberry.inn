@@ -2,5 +2,13 @@
 set -euo pipefail
 
 echo "[pre-commit] Running Your Huckleberry storefront quality gates..."
+node --check app.js
+node --check data.js
+node --check firebase-config.js
+node --check js/include.js
+node --check js/hero-stage.js
+node --check js/motion-craft.js
+node --input-type=module --check < firebase-service.js
+node --input-type=module --check < worker/email-relay.js
 bash scripts/check-banned-vocab.sh
 bash scripts/check-css-debt.sh
