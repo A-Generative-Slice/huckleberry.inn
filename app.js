@@ -209,13 +209,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const clean = String(title || "").toLowerCase();
     if (typeof HUCKLEBERRY_DATA !== "undefined") {
       const lists = [
-        HUCKLEBERRY_DATA.festiveHampers || [],
-        HUCKLEBERRY_DATA.showcaseCreations || [],
-        HUCKLEBERRY_DATA.tiers || [],
-        HUCKLEBERRY_DATA.flavors || []
+        HUCKLEBERRY_DATA.productImages || [],
+        HUCKLEBERRY_DATA.signatureCakeCollection || [],
+        HUCKLEBERRY_DATA.christmasCorporatePackages || []
       ];
       for (const arr of lists) {
-        const hit = arr.find((x) => (x.title || x.name || "").toLowerCase() === clean || clean.includes((x.title || x.name || "").toLowerCase()));
+        const hit = arr.find((x) => {
+          const label = (x.title || x.name || "").toLowerCase();
+          return label && (label === clean || clean.includes(label));
+        });
         if (hit && hit.image) return hit.image;
       }
     }
@@ -1946,7 +1948,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const imgSrc = cardImg?.querySelector("img")?.getAttribute("src") || cardImg?.dataset.img || "";
     const footer = card.querySelector(".product-card-footer");
     const actionLink = footer?.querySelector("a.btn, a[href]");
-    const customLink = footer?.querySelector("a[href*='atelier.html'], a[href*='custom-cakes.html']");
+    const customLink = footer?.querySelector("a[href*='custom-cakes.html']");
 
     if ((category === "everyday" || category === "festive" || category === "tarts" || category === "miniature" || category === "bento") && footer) {
       const title = card.dataset.title || cardImg?.dataset.title || card.querySelector(".product-card-title")?.textContent?.trim() || "Bakery Treat";
@@ -3104,21 +3106,6 @@ document.addEventListener("DOMContentLoaded", () => {
       waitForCloud(() => runTokenLookup(preToken));
     }
   }
-
-  document.querySelectorAll(".ledger-row[data-img], .yh-ledger-row[data-img]").forEach((row) => {
-    const activate = () => {
-      document.querySelectorAll(".ledger-row[data-img], .yh-ledger-row[data-img]").forEach((r) => r.classList.remove("is-active"));
-      row.classList.add("is-active");
-      const img = document.getElementById("yh-tasting-img");
-      const ttl = document.getElementById("yh-tasting-title");
-      const desc = document.getElementById("yh-tasting-desc");
-      if (img && row.dataset.img) { img.src = row.dataset.img; img.alt = row.dataset.title || ""; }
-      if (ttl && row.dataset.title) ttl.textContent = row.dataset.title;
-      if (desc && row.dataset.desc) desc.textContent = row.dataset.desc;
-    };
-    row.addEventListener("click", activate);
-    row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
-  });
 
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-copy]");
