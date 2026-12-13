@@ -96,7 +96,7 @@
               <input type="email" id="co-email" autocomplete="email" placeholder="Sign in above to verify email" readonly />
             </div>
             <div>
-              <label for="co-pincode">Chennai PIN *</label>
+              <label for="co-pincode" id="co-pincode-label">Chennai PIN *</label>
               <input type="text" id="co-pincode" autocomplete="postal-code" maxlength="6" placeholder="600006" required />
             </div>
           </div>
@@ -109,15 +109,21 @@
             </p>
           </div>
 
-          <div>
-            <label for="co-address">Full Delivery Address &amp; Landmark *</label>
+          <div id="co-address-wrap">
+            <label for="co-address" id="co-address-label">Full Delivery Address &amp; Landmark *</label>
             <textarea id="co-address" rows="2" placeholder="Door No., Building, Street, Area, Landmark" required></textarea>
+            <p id="co-pickup-address-note" class="text-xs text-muted mt-4 is-hidden">
+              Free studio pickup at Shafee Mohammed Rd, Thousand Lights / Nungambakkam, Chennai 600006. Street address is optional.
+            </p>
           </div>
 
           <div class="grid-form-2">
             <div>
-              <label for="co-date">Delivery Date *</label>
+              <label for="co-date" id="co-date-label">Delivery Date *</label>
               <input type="date" id="co-date" required />
+              <p id="co-flash-date-note" class="text-xs text-muted mt-4 is-hidden">
+                Evening Saver orders are baked fresh for tonight only.
+              </p>
             </div>
             <div>
               <label for="co-slot">Time Window *</label>
@@ -126,7 +132,6 @@
                 <option value="1:00 PM to 4:00 PM">1:00 PM to 4:00 PM</option>
                 <option value="4:00 PM to 6:00 PM" selected>4:00 PM to 6:00 PM</option>
                 <option value="6:00 PM to 8:30 PM">6:00 PM to 8:30 PM</option>
-                <option value="8:00 PM to 9:00 PM Evening Saver">8:00 PM to 9:00 PM Evening Saver</option>
               </select>
             </div>
           </div>
@@ -256,6 +261,6 @@
   <script src="firebase-config.js?v=5.4.1" defer></script>
   <script type="module" src="firebase-service.js?v=10.7.0"></script>
   <script src="data.js?v=5.9.0" defer></script>
-  <script src="app.js?v=6.1.0" defer></script>
+  <script src="app.js?v=6.2.0" defer></script>
 </body>
 </html>

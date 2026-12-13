@@ -514,7 +514,10 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.className = "nav-account-btn";
       btn.innerHTML = `<span>Sign In</span>`;
       navActions.insertBefore(btn, navActions.firstChild);
-      btn.addEventListener("click", () => openAccountModal());
+      btn.addEventListener("click", () => {
+        authState.pendingAction = null;
+        openAccountModal();
+      });
     }
 
     const drawerList = document.querySelector(".mobile-drawer-links");
@@ -533,6 +536,7 @@ document.addEventListener("DOMContentLoaded", () => {
       li.querySelector("#mobile-account-link").addEventListener("click", (e) => {
         e.preventDefault();
         closeMobileNav();
+        authState.pendingAction = null;
         openAccountModal();
       });
     }
@@ -594,7 +598,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           <!-- SIGNUP FLOW -->
           <div id="acc-panel-signup">
-            <div id="acc-signup-step1">
+            <form id="acc-signup-step1" novalidate>
               <div class="auth-grid-2">
                 <div>
                   <label for="su-name" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Full Name *</label>
@@ -623,8 +627,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 <label for="su-password" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Password (min 6 chars) *</label>
                 <input type="password" id="su-password" autocomplete="new-password" placeholder="Create password" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
               </div>
-              <button type="button" id="su-btn-send-otp" class="btn btn-primary" style="width:100%; justify-content:center;">Send Email Verification OTP ${hbIcon("arrowRight")}</button>
-            </div>
+              <button type="submit" id="su-btn-send-otp" class="btn btn-primary" style="width:100%; justify-content:center;">Send Email Verification OTP ${hbIcon("arrowRight")}</button>
+            </form>
 
             <!-- Duplicate Email Alert + Immediate Password Recovery -->
             <div id="acc-dup-alert" style="display:none; background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:12px; padding:14px; margin-top:10px;">
@@ -639,19 +643,19 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
 
             <!-- Step 2: 6-Digit Email OTP Input -->
-            <div id="acc-signup-step2" style="display:none; background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:14px; margin-top:10px;">
+            <form id="acc-signup-step2" novalidate style="display:none; background:var(--color-surface-subtle); border:1px solid var(--color-border-gold); border-radius:12px; padding:14px; margin-top:10px;">
               <label for="su-otp-code" style="display:block; font-weight:700; color:var(--color-plum-royal); font-size:0.9rem; margin-bottom:4px;">Enter 6-Digit Verification Code</label>
               <p style="font-size:0.8rem; color:var(--color-text-muted); margin:0 0 10px;">Sent via <strong>hello@yourhuckleberry.in</strong> to <strong id="su-otp-email-lbl"></strong>.</p>
               <input type="text" id="su-otp-code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" style="width:100%; text-align:center; letter-spacing:8px; font-size:1.35rem; font-weight:800; padding:10px; border:1px solid #D5C9BF; border-radius:8px; background:#FFF; margin-bottom:10px;" />
               <div style="display:flex; gap:8px;">
-                <button type="button" id="su-btn-verify-create" class="btn btn-primary" style="flex:1; justify-content:center;">Verify &amp; Activate Account ${hbIcon("arrowRight")}</button>
+                <button type="submit" id="su-btn-verify-create" class="btn btn-primary" style="flex:1; justify-content:center;">Verify &amp; Activate Account ${hbIcon("arrowRight")}</button>
                 <button type="button" id="su-btn-back-edit" class="btn btn-secondary btn-sm">Edit</button>
               </div>
-            </div>
+            </form>
           </div>
 
           <!-- SIGNIN FLOW -->
-          <div id="acc-panel-signin" style="display:none;">
+          <form id="acc-panel-signin" novalidate style="display:none;">
             <div style="margin-bottom:8px;">
               <label for="si-email" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Registered Email *</label>
               <input type="email" id="si-email" autocomplete="username" placeholder="you@example.com" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
@@ -660,11 +664,11 @@ document.addEventListener("DOMContentLoaded", () => {
               <label for="si-password" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Password *</label>
               <input type="password" id="si-password" autocomplete="current-password" placeholder="Your password" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
             </div>
-            <button type="button" id="si-btn-submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;">Sign In to Your Account ${hbIcon("arrowRight")}</button>
+            <button type="submit" id="si-btn-submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;">Sign In to Your Account ${hbIcon("arrowRight")}</button>
             <div style="text-align:center;">
               <button type="button" id="si-btn-forgot" style="background:none; border:none; color:var(--color-terracotta-dark); font-size:0.82rem; font-weight:700; text-decoration:underline; cursor:pointer;">Forgot Password? Send Reset Email via hello@yourhuckleberry.in</button>
             </div>
-          </div>
+          </form>
 
           <div id="acc-auth-msg" role="alert" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; font-size:0.82rem; font-weight:600;"></div>
         </div>
@@ -677,33 +681,35 @@ document.addEventListener("DOMContentLoaded", () => {
             <div id="prof-coupons-row" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
           </div>
 
-          <div class="auth-grid-2">
-            <div>
-              <label for="prof-name" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Full Name *</label>
-              <input type="text" id="prof-name" autocomplete="name" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+          <form id="acc-profile-form" novalidate>
+            <div class="auth-grid-2">
+              <div>
+                <label for="prof-name" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Full Name *</label>
+                <input type="text" id="prof-name" autocomplete="name" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+              </div>
+              <div>
+                <label for="prof-phone" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">WhatsApp Number *</label>
+                <input type="tel" id="prof-phone" autocomplete="tel" placeholder="10-digit mobile" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+              </div>
             </div>
-            <div>
-              <label for="prof-phone" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">WhatsApp Number *</label>
-              <input type="tel" id="prof-phone" autocomplete="tel" placeholder="10-digit mobile" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+            <div class="auth-grid-addr-pin">
+              <div>
+                <label for="prof-address" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Delivery Address *</label>
+                <input type="text" id="prof-address" autocomplete="street-address" placeholder="Door No., Street, Area" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+              </div>
+              <div>
+                <label for="prof-pincode" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Chennai PIN *</label>
+                <input type="text" id="prof-pincode" autocomplete="postal-code" maxlength="6" inputmode="numeric" placeholder="600006" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
+              </div>
             </div>
-          </div>
-          <div class="auth-grid-addr-pin">
-            <div>
-              <label for="prof-address" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Delivery Address *</label>
-              <input type="text" id="prof-address" autocomplete="street-address" placeholder="Door No., Street, Area" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
-            </div>
-            <div>
-              <label for="prof-pincode" style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:3px;">Chennai PIN *</label>
-              <input type="text" id="prof-pincode" autocomplete="postal-code" maxlength="6" inputmode="numeric" placeholder="600006" style="width:100%; padding:9px 10px; border:1px solid #D5C9BF; border-radius:8px; font-size:0.86rem;" />
-            </div>
-          </div>
 
-          <div id="prof-msg" role="alert" style="display:none; padding:8px 10px; border-radius:8px; font-size:0.8rem; font-weight:600; margin-bottom:10px;"></div>
+            <div id="prof-msg" role="alert" style="display:none; padding:8px 10px; border-radius:8px; font-size:0.8rem; font-weight:600; margin-bottom:10px;"></div>
 
-          <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <button type="button" id="prof-btn-save" class="btn btn-primary" style="flex:1; justify-content:center;">Save Delivery Profile</button>
-            <button type="button" id="prof-btn-logout" class="btn btn-secondary">Log Out</button>
-          </div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <button type="submit" id="prof-btn-save" class="btn btn-primary" style="flex:1; justify-content:center;">Save Delivery Profile</button>
+              <button type="button" id="prof-btn-logout" class="btn btn-secondary">Log Out</button>
+            </div>
+          </form>
           <div style="text-align:center; font-size:0.78rem; color:var(--color-text-muted);">
             <a href="policies.html" style="color:var(--color-plum-royal); font-weight:600; text-decoration:underline;">Terms, Booking &amp; Refund Policy</a>
           </div>
@@ -713,6 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(dlg);
 
     dlg.addEventListener("close", () => {
+      authState.pendingAction = null;
     });
 
     let activeChallenge = "";
@@ -753,9 +760,11 @@ document.addEventListener("DOMContentLoaded", () => {
     tabSignup.addEventListener("click", () => switchAuthTab("signup"));
     tabSignin.addEventListener("click", () => switchAuthTab("signin"));
 
-    // Pre-OTP Duplicate Check -> Send OTP
-    dlg.querySelector("#su-btn-send-otp").addEventListener("click", async () => {
+    // Pre-OTP Duplicate Check -> Send OTP (supports Enter / mobile keyboard submit)
+    dlg.querySelector("#acc-signup-step1").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const btn = dlg.querySelector("#su-btn-send-otp");
+      if (btn.disabled) return;
       const name = dlg.querySelector("#su-name").value.trim();
       const phone = dlg.querySelector("#su-phone").value.trim();
       const email = dlg.querySelector("#su-email").value.trim().toLowerCase();
@@ -796,6 +805,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dlg.querySelector("#acc-signup-step1").style.display = "none";
         dlg.querySelector("#acc-signup-step2").style.display = "block";
         dlg.querySelector("#su-otp-email-lbl").textContent = email;
+        dlg.querySelector("#su-otp-code")?.focus();
         showToast("Verification code sent to your email", "check");
       } catch (err) {
         setAuthMsg("" + (err.message || "Could not send verification OTP."));
@@ -823,9 +833,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    // Verify OTP & Register Account
-    dlg.querySelector("#su-btn-verify-create").addEventListener("click", async () => {
+    // Verify OTP & Register Account (supports Enter / mobile keyboard submit)
+    dlg.querySelector("#acc-signup-step2").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const btn = dlg.querySelector("#su-btn-verify-create");
+      if (btn.disabled) return;
       const otpCode = dlg.querySelector("#su-otp-code").value.trim();
       if (!/^\d{4,6}$/.test(otpCode)) return setAuthMsg("Enter the verification code sent to your email.");
       const cloud = getCloud();
@@ -848,11 +860,11 @@ document.addEventListener("DOMContentLoaded", () => {
         authState.user = res.user;
         authState.profile = res.profile;
         syncNavAccountDisplay();
+        const act = authState.pendingAction;
+        authState.pendingAction = null;
         dlg.close();
         showToast(`Welcome ${res.profile.fullName}! Account verified.`, "check");
         document.dispatchEvent(new CustomEvent("yh:auth-changed"));
-        const act = authState.pendingAction;
-        authState.pendingAction = null;
         if (typeof act === "function") act();
       } catch (err) {
         if (err && err.code === "EMAIL_EXISTS") {
@@ -869,9 +881,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    // Sign In
-    dlg.querySelector("#si-btn-submit").addEventListener("click", async () => {
+    // Sign In (supports Enter / mobile keyboard submit)
+    dlg.querySelector("#acc-panel-signin").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const btn = dlg.querySelector("#si-btn-submit");
+      if (btn.disabled) return;
       const email = dlg.querySelector("#si-email").value.trim().toLowerCase();
       const password = dlg.querySelector("#si-password").value;
       const cloud = getCloud();
@@ -892,11 +906,11 @@ document.addEventListener("DOMContentLoaded", () => {
           showToast("Signed in. Please complete your delivery profile.", "check");
           return;
         }
+        const act = authState.pendingAction;
+        authState.pendingAction = null;
         dlg.close();
         showToast("Signed in!", "check");
         document.dispatchEvent(new CustomEvent("yh:auth-changed"));
-        const act = authState.pendingAction;
-        authState.pendingAction = null;
         if (typeof act === "function") act();
       } catch (err) {
         setAuthMsg("Incorrect email or password. Use 'Forgot Password' below to recover access.");
@@ -922,9 +936,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    // Profile Save / Missing-Profile Completion & Logout
-    dlg.querySelector("#prof-btn-save").addEventListener("click", async () => {
+    // Profile Save / Missing-Profile Completion & Logout (supports Enter / mobile keyboard submit)
+    dlg.querySelector("#acc-profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const btn = dlg.querySelector("#prof-btn-save");
+      if (btn.disabled) return;
       const msg = dlg.querySelector("#prof-msg");
       const cloud = getCloud();
       if (!cloud) return;
@@ -950,10 +966,10 @@ document.addEventListener("DOMContentLoaded", () => {
         document.dispatchEvent(new CustomEvent("yh:profile-updated"));
         document.dispatchEvent(new CustomEvent("yh:auth-changed"));
         if (isInitialProfileSetup) {
-          dlg.close();
-          showToast("Delivery profile completed!", "check");
           const act = authState.pendingAction;
           authState.pendingAction = null;
+          dlg.close();
+          showToast("Delivery profile completed!", "check");
           if (typeof act === "function") act();
         }
       } catch (err) {
@@ -971,10 +987,20 @@ document.addEventListener("DOMContentLoaded", () => {
       if (cloud) await cloud.signOutCustomer();
       authState.user = null;
       authState.profile = null;
+      authState.pendingAction = null;
+      // Clear persisted checkout PII, checkout draft, and modal credentials on logout
+      removeStoredKey("yh_checkout_form_v1");
+      removeStoredKey("yh_checkout_draft_v2", "yh_checkout_draft");
+      removeStoredKey("yh_pincode_v2", "yh_pincode");
+      savedCustomerPincode = "";
+      ["#su-password", "#si-password", "#su-otp-code", "#prof-name", "#prof-phone", "#prof-address", "#prof-pincode"].forEach((sel) => {
+        const inputEl = dlg.querySelector(sel);
+        if (inputEl) inputEl.value = "";
+      });
       syncNavAccountDisplay();
       dlg.close();
       showToast("Logged out");
-      document.dispatchEvent(new CustomEvent("yh:auth-changed"));
+      document.dispatchEvent(new CustomEvent("yh:auth-changed", { detail: { reason: "logout" } }));
     });
 
     dlg._renderState = (gateReason = "") => {
@@ -1170,7 +1196,27 @@ document.addEventListener("DOMContentLoaded", () => {
     queueBagCloudSync(syncImmediate);
   }
 
+  // Keep Bag, Checkout Draft, Form PII & Pincode synchronized across open tabs
+  window.addEventListener("storage", (e) => {
+    if (e.key === "yh_order_bag_v2" || e.key === null) {
+      orderBag = loadBag();
+      renderStickyBagBar(false);
+      document.dispatchEvent(new CustomEvent("yh:bag-synced"));
+    }
+    if (e.key === "yh_checkout_draft_v2" || e.key === null) {
+      document.dispatchEvent(new CustomEvent("yh:draft-synced"));
+    }
+    if (e.key === "yh_checkout_form_v1" || e.key === null) {
+      document.dispatchEvent(new CustomEvent("yh:checkout-form-synced"));
+    }
+    if (e.key === "yh_pincode_v2" || e.key === null) {
+      savedCustomerPincode = readStoredJson("yh_pincode_v2", "", "yh_pincode") || "";
+    }
+  });
+
   function addToBag(item, triggerBtn) {
+    // Re-read latest bag from storage before mutating so rapid cross-tab edits never clobber
+    orderBag = loadBag();
     const key = `${item.title}__${item.price}`;
     const thumb = resolveProductImage(item.title, item.image);
     const existing = orderBag.find((x) => x.key === key);
@@ -2027,6 +2073,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================================================
   const checkoutRoot = document.getElementById("yh-checkout-page-root");
   if (checkoutRoot) {
+    const REGULAR_DELIVERY_SLOTS = [
+      "11:00 AM to 1:00 PM",
+      "1:00 PM to 4:00 PM",
+      "4:00 PM to 6:00 PM",
+      "6:00 PM to 8:30 PM"
+    ];
+    const FLASH_DELIVERY_SLOT = "8:00 PM to 9:00 PM Evening Saver";
+
     let draft = readStoredJson("yh_checkout_draft_v2", null, "yh_checkout_draft");
 
     if (!draft && orderBag.length > 0) {
@@ -2043,9 +2097,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let proofDataUrl = null;
     let appliedCoupon = draft?.couponCode || "";
+    let lastCheckoutUid = authState.user?.uid || null;
+    let userPickedZone = false;
+
+    function clearCheckoutPiiFields({ clearCoupon = true } = {}) {
+      ["co-name", "co-phone", "co-email", "co-pincode", "co-address", "co-utr"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      userPickedZone = false;
+      proofDataUrl = null;
+      const proofFile = document.getElementById("co-proof-file");
+      const previewBox = document.getElementById("co-proof-preview");
+      if (proofFile) proofFile.value = "";
+      if (previewBox) previewBox.style.display = "none";
+      if (clearCoupon) {
+        const canDefaultTrial =
+          draft?.orderType === "trial" &&
+          isCustomerSignedIn() &&
+          !(authState.profile?.usedCoupons || []).includes("TASTE39");
+        appliedCoupon = canDefaultTrial ? "TASTE39" : "";
+        const cInput = document.getElementById("co-coupon-input");
+        if (cInput) cInput.value = appliedCoupon;
+      }
+    }
 
     function saveCheckoutFormDraft() {
       const formState = {
+        ownerUid: authState.user?.uid || "",
         name: document.getElementById("co-name")?.value || "",
         phone: document.getElementById("co-phone")?.value || "",
         pincode: document.getElementById("co-pincode")?.value || "",
@@ -2062,6 +2141,16 @@ document.addEventListener("DOMContentLoaded", () => {
     function restoreCheckoutFormDraft() {
       const saved = readStoredJson("yh_checkout_form_v1", null);
       if (!saved || typeof saved !== "object") return;
+      const activeUid = authState.user?.uid || "";
+      // Prevent stale PII from a previous signed-in user bleeding into another account or guest session
+      if (saved.ownerUid && activeUid && saved.ownerUid !== activeUid) {
+        removeStoredKey("yh_checkout_form_v1");
+        return;
+      }
+      if (saved.ownerUid && authState.resolved && !activeUid) {
+        removeStoredKey("yh_checkout_form_v1");
+        return;
+      }
       const setIfEmpty = (id, val) => {
         const el = document.getElementById(id);
         if (el && !el.value && val) el.value = val;
@@ -2082,15 +2171,20 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (saved.zone) {
         const zSel = document.getElementById("co-zone");
-        if (zSel && Array.from(zSel.options).some((o) => o.value === saved.zone)) zSel.value = saved.zone;
+        if (zSel && Array.from(zSel.options).some((o) => o.value === saved.zone)) {
+          zSel.value = saved.zone;
+          userPickedZone = true;
+        }
       }
       if (saved.coupon && !appliedCoupon) appliedCoupon = saved.coupon;
     }
 
     document.getElementById("co-btn-open-auth")?.addEventListener("click", () => {
+      authState.pendingAction = null;
       openAccountModal("Sign in or create your verified Huckleberry account to complete checkout.");
     });
     document.getElementById("co-btn-inline-auth")?.addEventListener("click", () => {
+      authState.pendingAction = null;
       openAccountModal("Sign in or create your verified Huckleberry account to unlock coupons and lock your baking slot.");
     });
 
@@ -2118,6 +2212,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const zSel = document.getElementById("co-zone");
       const flashNote = document.getElementById("co-flash-delivery-note");
       if (!zSel || typeof HUCKLEBERRY_DATA === "undefined") return;
+      const prevVal = zSel.value;
       const isFlash = draft?.orderType === "flash";
       const zones = isFlash
         ? HUCKLEBERRY_DATA.deliveryZones.filter((z) => Number(z.fee || 0) > 0)
@@ -2128,10 +2223,78 @@ document.addEventListener("DOMContentLoaded", () => {
           return `<option value="${escapeHtml(val)}" data-pin="${escapeHtml(z.pin)}" data-fee="${z.fee || 0}">${escapeHtml(z.zone)}${z.fee > 0 ? ` (+₹${z.fee})` : " (Free)"}</option>`;
         })
         .join("");
+      if (prevVal && Array.from(zSel.options).some((o) => o.value === prevVal)) {
+        zSel.value = prevVal;
+      }
       if (flashNote) {
         flashNote.classList.toggle("is-hidden", !isFlash);
         flashNote.style.display = isFlash ? "block" : "none";
       }
+    }
+
+    function configureScheduleControls() {
+      const dEl = document.getElementById("co-date");
+      const sEl = document.getElementById("co-slot");
+      const flashDateNote = document.getElementById("co-flash-date-note");
+      if (!dEl || !sEl || !draft) return;
+      const today = getTodayDateString();
+      const isFlash = draft.orderType === "flash";
+
+      if (isFlash) {
+        dEl.min = today;
+        dEl.max = today;
+        dEl.value = today;
+        dEl.readOnly = true;
+        dEl.disabled = true;
+        sEl.innerHTML = `<option value="${escapeHtml(FLASH_DELIVERY_SLOT)}" selected>${escapeHtml(FLASH_DELIVERY_SLOT)}</option>`;
+        sEl.value = FLASH_DELIVERY_SLOT;
+        sEl.disabled = true;
+      } else {
+        dEl.disabled = false;
+        dEl.readOnly = false;
+        dEl.min = today;
+        dEl.removeAttribute("max");
+        if (!dEl.value || dEl.value < today) {
+          dEl.value = getTomorrowDateString();
+        }
+        const prevSlot = sEl.value;
+        sEl.disabled = false;
+        sEl.innerHTML = REGULAR_DELIVERY_SLOTS
+          .map((slot) => `<option value="${escapeHtml(slot)}">${escapeHtml(slot)}</option>`)
+          .join("");
+        sEl.value = REGULAR_DELIVERY_SLOTS.includes(prevSlot) ? prevSlot : "4:00 PM to 6:00 PM";
+      }
+      if (flashDateNote) {
+        flashDateNote.classList.toggle("is-hidden", !isFlash);
+        flashDateNote.style.display = isFlash ? "block" : "none";
+      }
+    }
+
+    function configureVariantsUI() {
+      const varWrap = document.getElementById("co-variant-wrap");
+      const varSel = document.getElementById("co-variant-select");
+      if (!varWrap || !varSel) return;
+      if (draft && !draft.isBagMode && draft.variants && draft.variants.length) {
+        varWrap.classList.remove("is-hidden");
+        varWrap.style.display = "block";
+        varSel.innerHTML = draft.variants
+          .map((v) => `<option value="${escapeHtml(v.label)}">${escapeHtml(v.label)} · ₹${Number(v.price).toLocaleString("en-IN")}</option>`)
+          .join("");
+        if (!varSel.dataset.hbBound) {
+          varSel.dataset.hbBound = "1";
+          varSel.addEventListener("change", refreshCheckoutUI);
+        }
+      } else {
+        varWrap.classList.add("is-hidden");
+        varWrap.style.display = "none";
+      }
+    }
+
+    function initDraftControls() {
+      if (!draft) return;
+      populateZoneSelector();
+      configureScheduleControls();
+      configureVariantsUI();
     }
 
     function syncZoneWithPincode(pin, forcePaid = false) {
@@ -2151,7 +2314,33 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    function prefillFromProfile() {
+    function syncPickupAddressUI() {
+      const zSel = document.getElementById("co-zone");
+      const isPickup = draft?.orderType !== "flash" && zSel?.value === "PICKUP";
+      const addrLabel = document.getElementById("co-address-label");
+      const addrEl = document.getElementById("co-address");
+      const pickupNote = document.getElementById("co-pickup-address-note");
+      const pinLabel = document.getElementById("co-pincode-label");
+      const pinEl = document.getElementById("co-pincode");
+      const dateLabel = document.getElementById("co-date-label");
+
+      if (addrLabel) addrLabel.textContent = isPickup ? "Pickup Note (Optional)" : "Full Delivery Address & Landmark *";
+      if (addrEl) {
+        addrEl.required = !isPickup;
+        addrEl.placeholder = isPickup
+          ? "Optional pickup note (e.g. arriving by car, name of person collecting)"
+          : "Door No., Building, Street, Area, Landmark";
+      }
+      if (pickupNote) {
+        pickupNote.classList.toggle("is-hidden", !isPickup);
+        pickupNote.style.display = isPickup ? "block" : "none";
+      }
+      if (pinLabel) pinLabel.textContent = isPickup ? "Chennai PIN (Optional)" : "Chennai PIN *";
+      if (pinEl) pinEl.required = !isPickup;
+      if (dateLabel) dateLabel.textContent = isPickup ? "Pickup Date *" : "Delivery Date *";
+    }
+
+    function prefillFromProfile(forceOverwrite = false) {
       const p = authState.profile;
       if (!p) return;
       const nameEl = document.getElementById("co-name");
@@ -2159,14 +2348,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const emailEl = document.getElementById("co-email");
       const pinEl = document.getElementById("co-pincode");
       const addrEl = document.getElementById("co-address");
-      if (nameEl && !nameEl.value) nameEl.value = p.fullName || "";
-      if (phoneEl && !phoneEl.value) phoneEl.value = p.phone || "";
+      if (nameEl && (forceOverwrite || !nameEl.value)) nameEl.value = p.fullName || "";
+      if (phoneEl && (forceOverwrite || !phoneEl.value)) phoneEl.value = p.phone || "";
       if (emailEl) emailEl.value = p.email || "";
-      if (pinEl && !pinEl.value) {
+      if (pinEl && (forceOverwrite || !pinEl.value)) {
         pinEl.value = p.pincode || savedCustomerPincode || "";
-        if (pinEl.value) syncZoneWithPincode(pinEl.value, true);
+        if (pinEl.value) syncZoneWithPincode(pinEl.value, !userPickedZone);
       }
-      if (addrEl && !addrEl.value) addrEl.value = p.address || "";
+      if (addrEl && (forceOverwrite || !addrEl.value)) addrEl.value = p.address || "";
     }
 
     function renderCouponWalletChips() {
@@ -2232,6 +2421,8 @@ document.addEventListener("DOMContentLoaded", () => {
           inlineAuthBar.style.display = "none";
         }
       }
+
+      syncPickupAddressUI();
 
       const zSel = document.getElementById("co-zone");
       const rawFee = Number(zSel?.selectedOptions?.[0]?.dataset?.fee || 0);
@@ -2307,14 +2498,17 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("co-upi-deeplink").href = deepLink;
       document.getElementById("co-upi-deeplink").innerHTML = `<span>Open GPay / PhonePe / Paytm to Pay ₹${calc.payableNow.toLocaleString("en-IN")}</span>`;
 
-      // Coupon Banner Status
+      // Coupon Banner Status (always allow Remove when any coupon string is active, and never overwrite active typing)
       const cInput = document.getElementById("co-coupon-input");
       const cMsg = document.getElementById("co-coupon-msg");
       const clearBtn = document.getElementById("co-btn-clear-coupon");
-      cInput.value = appliedCoupon;
-      clearBtn.classList.toggle("is-hidden", !(appliedCoupon && calc.coupon.valid));
-      clearBtn.style.display = appliedCoupon && calc.coupon.valid ? "inline-flex" : "none";
-      if (appliedCoupon) {
+      if (cInput && document.activeElement !== cInput) {
+        cInput.value = appliedCoupon;
+      }
+      const hasAppliedCoupon = Boolean(appliedCoupon);
+      clearBtn.classList.toggle("is-hidden", !hasAppliedCoupon);
+      clearBtn.style.display = hasAppliedCoupon ? "inline-flex" : "none";
+      if (hasAppliedCoupon) {
         cMsg.classList.remove("is-hidden");
         cMsg.style.display = "block";
         cMsg.style.color = calc.coupon.valid ? "var(--color-veg-green)" : "var(--color-error)";
@@ -2327,27 +2521,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (draft) {
-      populateZoneSelector();
-      const dEl = document.getElementById("co-date");
-      const sEl = document.getElementById("co-slot");
-      if (draft.orderType === "flash") {
-        dEl.min = getTodayDateString();
-        dEl.value = getTodayDateString();
-        sEl.value = "8:00 PM to 9:00 PM Evening Saver";
-      } else {
-        dEl.min = getTodayDateString();
-        dEl.value = getTomorrowDateString();
-        sEl.value = "4:00 PM to 6:00 PM";
-      }
-      if (!draft.isBagMode && draft.variants && draft.variants.length) {
-        const varWrap = document.getElementById("co-variant-wrap");
-        const varSel = document.getElementById("co-variant-select");
-        varWrap.style.display = "block";
-        varSel.innerHTML = draft.variants
-          .map((v) => `<option value="${escapeHtml(v.label)}">${escapeHtml(v.label)} · ₹${Number(v.price).toLocaleString("en-IN")}</option>`)
-          .join("");
-        varSel.addEventListener("change", refreshCheckoutUI);
-      }
+      initDraftControls();
       restoreCheckoutFormDraft();
     }
 
@@ -2356,7 +2530,15 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById(fid)?.addEventListener("change", saveCheckoutFormDraft);
     });
 
-    document.getElementById("co-zone")?.addEventListener("change", () => {
+    document.getElementById("co-zone")?.addEventListener("change", (e) => {
+      userPickedZone = true;
+      // Release DROPATDOOR cleanly if buyer switches to Free Studio Pickup so they never hit a coupon deadlock
+      if (e.target.value === "PICKUP" && appliedCoupon.toUpperCase() === "DROPATDOOR") {
+        appliedCoupon = "";
+        const cInput = document.getElementById("co-coupon-input");
+        if (cInput) cInput.value = "";
+        showToast("Studio Pickup is already free, so DROPATDOOR was cleared for a future delivery.");
+      }
       // Never overwrite the customer's actual delivery pincode when switching zones
       saveCheckoutFormDraft();
       refreshCheckoutUI();
@@ -2396,6 +2578,13 @@ document.addEventListener("DOMContentLoaded", () => {
       refreshCheckoutUI();
     });
 
+    document.getElementById("co-coupon-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("co-btn-apply-coupon")?.click();
+      }
+    });
+
     document.getElementById("co-btn-apply-coupon")?.addEventListener("click", () => {
       const code = document.getElementById("co-coupon-input").value.trim().toUpperCase();
       if (code && !isCustomerSignedIn()) {
@@ -2412,6 +2601,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.getElementById("co-btn-clear-coupon")?.addEventListener("click", () => {
       appliedCoupon = "";
+      const cInput = document.getElementById("co-coupon-input");
+      if (cInput) cInput.value = "";
       saveCheckoutFormDraft();
       refreshCheckoutUI();
     });
@@ -2479,15 +2670,36 @@ document.addEventListener("DOMContentLoaded", () => {
       const dateVal = document.getElementById("co-date").value;
       const slotVal = document.getElementById("co-slot").value;
       const utr = document.getElementById("co-utr").value.trim();
+      const zSel = document.getElementById("co-zone");
+      const isPickup = draft.orderType !== "flash" && zSel?.value === "PICKUP";
+      const todayStr = getTodayDateString();
 
       if (!name) return showCoErr("Please enter your full name.");
       if (phone.replace(/\D/g, "").length < 10) return showCoErr("Please enter a valid 10-digit WhatsApp number.");
-      if (!/^\d{6}$/.test(pincode) || !pincode.startsWith("60")) return showCoErr("Delivery is inside Chennai (60xxxx pincodes).");
-      if (address.length < 3) return showCoErr("Please enter your Chennai delivery address.");
-      if (!dateVal || dateVal < getTodayDateString()) return showCoErr("Please select today or a future Chennai delivery date.");
+      if (!isPickup && (!/^\d{6}$/.test(pincode) || !pincode.startsWith("60"))) {
+        return showCoErr("Delivery is inside Chennai (60xxxx pincodes).");
+      }
+      if (!isPickup && address.length < 3) {
+        return showCoErr("Please enter your Chennai delivery address.");
+      }
+      if (draft.orderType === "flash") {
+        if (dateVal !== todayStr) return showCoErr("Evening Saver orders are baked fresh for tonight only.");
+        if (slotVal !== FLASH_DELIVERY_SLOT) return showCoErr("Evening Saver orders deliver in the 8:00 PM to 9:00 PM window.");
+      } else {
+        if (!dateVal || dateVal < todayStr) return showCoErr("Please select today or a future Chennai date.");
+        if (!REGULAR_DELIVERY_SLOTS.includes(slotVal)) return showCoErr("Please choose a valid delivery or pickup time window.");
+      }
       if (!proofDataUrl) return showCoErr("Please upload your UPI payment screenshot in Step 3 to lock your baking slot.");
 
-      const zSel = document.getElementById("co-zone");
+      const effectivePincode = isPickup
+        ? (/^\d{6}$/.test(pincode) && pincode.startsWith("60") ? pincode : "600006")
+        : pincode;
+      const effectiveAddress = isPickup
+        ? (address
+            ? `Free Studio Pickup (Nungambakkam 600006) | Note: ${address}`
+            : "Free Studio Pickup: Shafee Mohammed Rd, Thousand Lights / Nungambakkam, Chennai 600006")
+        : address;
+
       const rawFee = Number(zSel?.selectedOptions?.[0]?.dataset?.fee || 0);
       const calc = PricingEngine.compute({
         items: getActiveItems(),
@@ -2535,8 +2747,8 @@ document.addEventListener("DOMContentLoaded", () => {
           customerName: name,
           customerEmail: email,
           customerPhone: phone,
-          address,
-          pincode,
+          address: effectiveAddress,
+          pincode: effectivePincode,
           items: calc.items.map((i) => ({ name: i.title, qty: i.qty, price: i.price, image: i.image })),
           itemSummary: calc.summaryText,
           subtotal: calc.subtotal,
@@ -2581,7 +2793,7 @@ document.addEventListener("DOMContentLoaded", () => {
           `Total Paid via UPI: ₹${calc.payableNow.toLocaleString("en-IN")}`,
           utr ? `UTR: ${utr}` : `Payment Screenshot: Uploaded on yourhuckleberry.in`,
           `Buyer: ${name}, ${phone}, ${email}`,
-          `Delivery: ${address}, Chennai ${pincode}`,
+          isPickup ? `Pickup: ${effectiveAddress}` : `Delivery: ${effectiveAddress}, Chennai ${effectivePincode}`,
           `Date & Slot: ${dateVal} · ${slotVal}`,
           `Track Live: https://yourhuckleberry.in/pipeline.html?token=${token}`
         ].filter(Boolean).join("\n");
@@ -2607,8 +2819,70 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    document.addEventListener("yh:auth-changed", () => { prefillFromProfile(); refreshCheckoutUI(); });
-    document.addEventListener("yh:profile-updated", () => { prefillFromProfile(); refreshCheckoutUI(); });
+    document.addEventListener("yh:auth-changed", (e) => {
+      const newUid = authState.user?.uid || null;
+      const isLogout = e?.detail?.reason === "logout" || (Boolean(lastCheckoutUid) && !newUid);
+      const isAccountSwitch = Boolean(lastCheckoutUid && newUid && lastCheckoutUid !== newUid);
+      const savedForm = readStoredJson("yh_checkout_form_v1", null);
+      const staleFormOwner = Boolean(savedForm?.ownerUid && savedForm.ownerUid !== (newUid || ""));
+
+      if (isLogout || isAccountSwitch || staleFormOwner) {
+        removeStoredKey("yh_checkout_form_v1");
+        clearCheckoutPiiFields({ clearCoupon: true });
+        if (isLogout && draft && !draft.isBagMode) {
+          draft = null;
+        }
+      }
+      lastCheckoutUid = newUid;
+      if (isCustomerSignedIn()) {
+        prefillFromProfile(isAccountSwitch || staleFormOwner);
+      }
+      refreshCheckoutUI();
+    });
+
+    document.addEventListener("yh:profile-updated", () => {
+      prefillFromProfile(true);
+      refreshCheckoutUI();
+    });
+
+    document.addEventListener("yh:bag-synced", () => {
+      if (successCard && successCard.style.display === "block") return;
+      if (!draft && orderBag.length > 0) {
+        const hasFestive = orderBag.some((i) => i.orderType === "festive");
+        draft = { isBagMode: true, orderType: hasFestive ? "festive" : "everyday", couponCode: "" };
+        initDraftControls();
+        restoreCheckoutFormDraft();
+        prefillFromProfile();
+      } else if (draft && draft.isBagMode) {
+        draft.orderType = orderBag.some((i) => i.orderType === "festive") ? "festive" : "everyday";
+      }
+      refreshCheckoutUI();
+    });
+
+    document.addEventListener("yh:draft-synced", () => {
+      if (successCard && successCard.style.display === "block") return;
+      draft = readStoredJson("yh_checkout_draft_v2", null, "yh_checkout_draft");
+      if (!draft && orderBag.length > 0) {
+        const hasFestive = orderBag.some((i) => i.orderType === "festive");
+        draft = { isBagMode: true, orderType: hasFestive ? "festive" : "everyday", couponCode: "" };
+      }
+      if (draft) {
+        if (draft.couponCode && !appliedCoupon) appliedCoupon = draft.couponCode;
+        initDraftControls();
+        restoreCheckoutFormDraft();
+      }
+      refreshCheckoutUI();
+    });
+
+    document.addEventListener("yh:checkout-form-synced", () => {
+      if (successCard && successCard.style.display === "block") return;
+      const saved = readStoredJson("yh_checkout_form_v1", null);
+      if (!saved) {
+        clearCheckoutPiiFields({ clearCoupon: true });
+        refreshCheckoutUI();
+      }
+    });
+
     refreshCheckoutUI();
   }
 
