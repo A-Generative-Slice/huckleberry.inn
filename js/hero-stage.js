@@ -91,7 +91,7 @@
     const iAspect = iw / ih;
     const compact = window.innerWidth < 768;
 
-    const zoom = compact ? 1 : (1 + 0.022 * Math.sin(clamp01(floatIdx / (TOTAL - 1)) * Math.PI));
+    const zoom = compact ? 1 : (1.075 + 0.022 * Math.sin(clamp01(floatIdx / (TOTAL - 1)) * Math.PI));
     const dw = (cAspect > iAspect ? cw : ch * iAspect) * zoom;
     const dh = dw / iAspect;
 

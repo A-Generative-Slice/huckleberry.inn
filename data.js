@@ -45,7 +45,7 @@ const HUCKLEBERRY_DATA = {
       weightKg: "0.6 kg",
       weightGrams: "600g",
       basePrice: 1200,
-      image: "assets/images/tier-mini-couture.jpg",
+      image: "assets/images/mini-couture-clean.jpg",
       description: "Individual designer cakes presented in luxury display boxes with satin silk ribbons.",
       isEggless: true,
       allergens: ["Wheat (Gluten)", "Dairy (Milk)", "Soy"],
@@ -294,7 +294,7 @@ const HUCKLEBERRY_DATA = {
       storage: "Keep chilled. Enjoy cool for optimal crispness of sablé pastry.",
       flavor: "70% Dark Ganache & Salted Caramel",
       price: "₹420",
-      image: "assets/images/caramel-chocolate-tart.jpg",
+      image: "assets/images/hero-chocolate-tart.webp",
       quote: "We don’t do guilt here. We do caramel, chocolate, and absolutely no self-control.",
       highlight: "Chef's Special"
     },
@@ -648,7 +648,7 @@ const HUCKLEBERRY_DATA = {
       weight: "6-Item Festive Gift Box",
       price: "₹1,450",
       basePrice: 1450,
-      image: "assets/images/tier-mini-couture.jpg",
+      image: "assets/images/mini-couture-clean.jpg",
       quote: "The definitive corporate holiday gifting hamper designed for Chennai's premier teams.",
       desc: "Includes 1 Rich Plum Cake (350g), 2 Fudgy Belgian Chocolate Brownies, 4 Savory Herb Puff Crisps, 1 Spiced Hot Chocolate Jar, and custom corporate greeting cards.",
       isEggless: true,
@@ -762,7 +762,7 @@ const HUCKLEBERRY_DATA = {
       tagline: "Zero-Melt Delivery",
       desc: "Specialized temperature-controlled delivery across Chennai or free pickup at our Nungambakkam kitchen.",
       detail: "Delivered in reinforced display cases with satin silk ribbons, ready to centerpiece your event.",
-      image: "assets/images/tier-mini-couture.jpg",
+      image: "assets/images/mini-couture-clean.jpg",
       icon: "05"
     }
   ],

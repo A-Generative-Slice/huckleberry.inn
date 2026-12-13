@@ -220,7 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
     if (clean.includes("plum")) return "assets/images/love-letter-swirls.jpg";
-    if (clean.includes("tart")) return "assets/images/caramel-chocolate-tart.jpg";
+    if (clean.includes("tart")) return "assets/images/hero-chocolate-tart.webp";
     if (clean.includes("brownie")) return "assets/images/item-brownie-tub-big.jpg";
     if (clean.includes("trial") || clean.includes("taster") || clean.includes("cupcake")) return "assets/images/item-cupcake.jpg";
     return DEFAULT_THUMB;
@@ -1125,7 +1125,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!input || !output) return;
       const res = evaluateChennaiPincode(input.value);
       output.textContent = res.msg;
-      output.className = `pincode-result-msg ${res.ok ? "ok" : "warn"}`;
+      output.className = `pincode-result-msg ${res.ok ? "ok" : "error"}`;
       if (res.ok) {
         savedCustomerPincode = res.pin;
         writeStoredJson("yh_pincode_v2", res.pin, 30 * 86400 * 1000);
@@ -1584,7 +1584,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <button type="button" id="yh-cake-dlg-bag" class="btn btn-secondary" style="justify-content:center; padding:11px 12px;">+ Add to Bag</button>
             <button type="button" id="yh-cake-dlg-order" class="btn btn-primary" style="justify-content:center; padding:11px 12px;">Order Now ${hbIcon("arrowRight")}</button>
           </div>
-          <a id="yh-cake-dlg-wa" href="#" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:center; width:100%; background:#361E29; color:#FFF8ED; text-decoration:none; font-size:0.86rem; font-weight:600; padding:12px 16px;">Enquire on WhatsApp (+91 73387 77927)</a>
+          <a id="yh-cake-dlg-wa" href="#" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:center; width:100%; background:#341B27; color:#FFF9F1; text-decoration:none; font-size:0.86rem; font-weight:600; padding:12px 18px; border-radius:999px;">Enquire on WhatsApp (+91 73387 77927)</a>
         </div>`;
       document.body.appendChild(dlg);
       dlg.querySelector("#yh-cake-dlg-close").addEventListener("click", () => dlg.close());
@@ -1724,7 +1724,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (tab) {
         activeSigTab = tab.dataset.sigTab;
         const searchInput = document.getElementById("collection-search-input");
-        if (searchInput && searchInput.value) searchInput.value = "";
+        if (searchInput && searchInput.value) {
+          searchInput.value = "";
+          if (typeof applyCollectionFilters === "function") {
+            applyCollectionFilters();
+            return;
+          }
+        }
         renderSignatureCakeDirectory("");
         return;
       }
@@ -1766,7 +1772,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const query = collectionSearchInput ? collectionSearchInput.value.trim().toLowerCase() : "";
     let visibleCount = 0;
 
-    if (btnClearSearch) btnClearSearch.style.display = query ? "block" : "none";
+    if (btnClearSearch) {
+      btnClearSearch.classList.toggle("is-hidden", !query);
+      btnClearSearch.style.display = query ? "inline-flex" : "none";
+    }
 
     const sigSection = document.getElementById("signature-cakes");
     const xmasSection = document.getElementById("christmas-corporate");
@@ -1777,7 +1786,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const sigMatches = typeof renderSignatureCakeDirectory === "function" ? renderSignatureCakeDirectory(query) : 0;
 
     if (flashSectionWrap) {
-      flashSectionWrap.style.display = query && activeCategory !== "flash" ? "none" : "block";
+      const showFlash = !query && (activeCategory === "all" || activeCategory === "flash");
+      flashSectionWrap.style.display = showFlash ? "block" : "none";
     }
     if (sigSection) {
       sigSection.style.display = query
@@ -1794,7 +1804,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (promoCard) promoCard.style.display = "none";
       const festivePromoCard = document.querySelector(".festive-promo-card");
       if (festivePromoCard) festivePromoCard.style.display = "none";
-      if (searchEmptyState) searchEmptyState.style.display = query && sigMatches === 0 ? "block" : "none";
+      if (searchEmptyState) {
+        const showEmpty = Boolean(query && sigMatches === 0);
+        searchEmptyState.classList.toggle("is-hidden", !showEmpty);
+        searchEmptyState.style.display = showEmpty ? "flex" : "none";
+      }
       if (searchCounterChip) searchCounterChip.textContent = query ? `Showing ${sigMatches} Signature Cake${sigMatches === 1 ? "" : "s"}` : `Signature Cake Collection (${totalSigCatalog} Flavours)`;
       if (!query) sigSection?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
@@ -1806,7 +1820,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (promoCard) promoCard.style.display = "none";
       const festivePromoCard = document.querySelector(".festive-promo-card");
       if (festivePromoCard) festivePromoCard.style.display = "none";
-      if (searchEmptyState) searchEmptyState.style.display = "none";
+      if (searchEmptyState) {
+        searchEmptyState.classList.add("is-hidden");
+        searchEmptyState.style.display = "none";
+      }
       if (searchCounterChip) searchCounterChip.textContent = "7:00 PM Surplus Rescue Slot";
       flashMount?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
@@ -1837,7 +1854,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (promoCard) promoCard.style.display = (activeCategory === "all" || activeCategory === "everyday") && !query ? "flex" : "none";
     const festivePromoCard = document.querySelector(".festive-promo-card");
     if (festivePromoCard) festivePromoCard.style.display = (activeCategory === "all" || activeCategory === "festive") && !query ? "flex" : "none";
-    if (searchEmptyState) searchEmptyState.style.display = visibleCount === 0 && (query ? sigMatches === 0 : true) ? "block" : "none";
+    if (searchEmptyState) {
+      const showEmpty = visibleCount === 0 && (query ? sigMatches === 0 : true);
+      searchEmptyState.classList.toggle("is-hidden", !showEmpty);
+      searchEmptyState.style.display = showEmpty ? "flex" : "none";
+    }
   }
 
   if (menuFilterBar && productCards.length > 0) {
@@ -2107,7 +2128,10 @@ document.addEventListener("DOMContentLoaded", () => {
           return `<option value="${escapeHtml(val)}" data-pin="${escapeHtml(z.pin)}" data-fee="${z.fee || 0}">${escapeHtml(z.zone)}${z.fee > 0 ? ` (+₹${z.fee})` : " (Free)"}</option>`;
         })
         .join("");
-      if (flashNote) flashNote.style.display = isFlash ? "block" : "none";
+      if (flashNote) {
+        flashNote.classList.toggle("is-hidden", !isFlash);
+        flashNote.style.display = isFlash ? "block" : "none";
+      }
     }
 
     function syncZoneWithPincode(pin, forcePaid = false) {
@@ -2169,33 +2193,34 @@ document.addEventListener("DOMContentLoaded", () => {
       if (successCard && successCard.style.display === "block") return;
 
       if (!draft || (draft.isBagMode && !orderBag.length)) {
-        if (loadingCard) loadingCard.style.display = "none";
-        stickyBar.style.display = "none";
-        authGateCard.style.display = "none";
-        mainShell.style.display = "none";
-        emptyCard.style.display = "block";
+        if (loadingCard) { loadingCard.classList.add("is-hidden"); loadingCard.style.display = "none"; }
+        stickyBar.classList.add("is-hidden"); stickyBar.style.display = "none";
+        authGateCard.classList.add("is-hidden"); authGateCard.style.display = "none";
+        mainShell.classList.add("is-hidden"); mainShell.style.display = "none";
+        emptyCard.classList.remove("is-hidden"); emptyCard.style.display = "block";
         return;
       }
 
       if (!authState.resolved && !isCustomerSignedIn()) {
-        if (loadingCard) loadingCard.style.display = "block";
-        stickyBar.style.display = "none";
-        authGateCard.style.display = "none";
-        emptyCard.style.display = "none";
-        mainShell.style.display = "none";
+        if (loadingCard) { loadingCard.classList.remove("is-hidden"); loadingCard.style.display = "block"; }
+        stickyBar.classList.add("is-hidden"); stickyBar.style.display = "none";
+        authGateCard.classList.add("is-hidden"); authGateCard.style.display = "none";
+        emptyCard.classList.add("is-hidden"); emptyCard.style.display = "none";
+        mainShell.classList.add("is-hidden"); mainShell.style.display = "none";
         return;
       }
 
-      if (loadingCard) loadingCard.style.display = "none";
-      authGateCard.style.display = "none";
-      emptyCard.style.display = "none";
-      mainShell.style.display = "grid";
-      stickyBar.style.display = "block";
+      if (loadingCard) { loadingCard.classList.add("is-hidden"); loadingCard.style.display = "none"; }
+      authGateCard.classList.add("is-hidden"); authGateCard.style.display = "none";
+      emptyCard.classList.add("is-hidden"); emptyCard.style.display = "none";
+      mainShell.classList.remove("is-hidden"); mainShell.style.display = "grid";
+      stickyBar.classList.remove("is-hidden"); stickyBar.style.display = "block";
 
       const inlineAuthBar = document.getElementById("co-guest-inline-bar");
       const inlineAuthBtn = document.getElementById("co-btn-inline-auth");
       if (inlineAuthBar) {
         if (!isCustomerSignedIn()) {
+          inlineAuthBar.classList.remove("is-hidden");
           inlineAuthBar.style.display = "flex";
           if (inlineAuthBtn) {
             inlineAuthBtn.innerHTML = authState.user && !authState.profile
@@ -2203,6 +2228,7 @@ document.addEventListener("DOMContentLoaded", () => {
               : `Sign In / Verify Email ${hbIcon("arrowRight")}`;
           }
         } else {
+          inlineAuthBar.classList.add("is-hidden");
           inlineAuthBar.style.display = "none";
         }
       }
@@ -2253,10 +2279,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const discRow = document.getElementById("co-sum-discount-row");
       const discValEl = document.getElementById("co-sum-discount");
       if (calc.discount > 0) {
+        discRow.classList.remove("is-hidden");
         discRow.style.display = "flex";
         document.getElementById("co-sum-discount-label").textContent = `Coupon (${calc.coupon.code})`;
         discValEl.textContent = `-₹${calc.discount.toLocaleString("en-IN")}`;
       } else {
+        discRow.classList.add("is-hidden");
         discRow.style.display = "none";
         discValEl.textContent = "-₹0";
       }
@@ -2284,12 +2312,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const cMsg = document.getElementById("co-coupon-msg");
       const clearBtn = document.getElementById("co-btn-clear-coupon");
       cInput.value = appliedCoupon;
+      clearBtn.classList.toggle("is-hidden", !(appliedCoupon && calc.coupon.valid));
       clearBtn.style.display = appliedCoupon && calc.coupon.valid ? "inline-flex" : "none";
       if (appliedCoupon) {
+        cMsg.classList.remove("is-hidden");
         cMsg.style.display = "block";
         cMsg.style.color = calc.coupon.valid ? "var(--color-veg-green)" : "var(--color-error)";
         cMsg.textContent = calc.coupon.msg;
       } else {
+        cMsg.classList.add("is-hidden");
         cMsg.style.display = "none";
       }
       renderCouponWalletChips();
@@ -2430,9 +2461,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("co-btn-submit")?.addEventListener("click", async () => {
       const errBox = document.getElementById("co-error-box");
       const btn = document.getElementById("co-btn-submit");
+      errBox.classList.add("is-hidden");
       errBox.style.display = "none";
       const showCoErr = (msg) => {
         errBox.textContent = "" + msg;
+        errBox.classList.remove("is-hidden");
         errBox.style.display = "block";
         errBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
       };
@@ -2553,9 +2586,9 @@ document.addEventListener("DOMContentLoaded", () => {
           `Track Live: https://yourhuckleberry.in/pipeline.html?token=${token}`
         ].filter(Boolean).join("\n");
 
-        stickyBar.style.display = "none";
-        mainShell.style.display = "none";
-        successCard.style.display = "block";
+        stickyBar.classList.add("is-hidden"); stickyBar.style.display = "none";
+        mainShell.classList.add("is-hidden"); mainShell.style.display = "none";
+        successCard.classList.remove("is-hidden"); successCard.style.display = "block";
         document.getElementById("co-success-token").textContent = `#${token}`;
         document.getElementById("co-success-summary").textContent = `${orderPayload.itemSummary} · Paid ₹${calc.payableNow.toLocaleString("en-IN")}`;
         document.getElementById("co-success-subtitle").textContent = cloudSaved
@@ -2591,6 +2624,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const consultStatusBox = document.getElementById("consult-submit-status");
     const consultDateInput = document.getElementById("consult-date");
     if (consultDateInput) consultDateInput.min = getTodayDateString();
+    const preFlavour = (urlParams.get("flavour") || "").trim();
+    const consultNotesEl = document.getElementById("consult-notes");
+    if (preFlavour && consultNotesEl && !consultNotesEl.value) {
+      consultNotesEl.value = `Preferred flavour: ${preFlavour}. `;
+    }
 
     function renderConsultThumbs() {
       if (!photoPreviewWrap) return;
@@ -2641,6 +2679,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (eventDate && eventDate < getTodayDateString()) {
         if (consultStatusBox) {
+          consultStatusBox.classList.remove("is-hidden");
           consultStatusBox.style.display = "block";
           consultStatusBox.style.background = "var(--color-error-bg)";
           consultStatusBox.style.color = "var(--color-error)";
@@ -2657,6 +2696,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const waMsg = `Hello Chef Ridha! I just booked a 10-Min Custom Cake Voice Call on yourhuckleberry.in.\nName: ${name}\nDate: ${eventDate}\nGuests: ${guestCount}\nCall Window: ${preferredCallSlot}\nNotes: ${notes}`;
         const waHref = `https://wa.me/${getPrimaryWhatsAppNumber()}?text=${encodeURIComponent(waMsg)}`;
         if (consultStatusBox) {
+          consultStatusBox.classList.remove("is-hidden");
           consultStatusBox.style.display = "block";
           consultStatusBox.style.background = "var(--color-veg-bg)";
           consultStatusBox.style.color = "var(--color-veg-green)";
@@ -2669,6 +2709,7 @@ document.addEventListener("DOMContentLoaded", () => {
         showToast("Voice call booked with Chef Ridha!", "phone");
       } catch (err) {
         if (consultStatusBox) {
+          consultStatusBox.classList.remove("is-hidden");
           consultStatusBox.style.display = "block";
           consultStatusBox.style.background = "var(--color-error-bg)";
           consultStatusBox.style.color = "var(--color-error)";
@@ -2714,6 +2755,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const fullToken = raw.startsWith("HK-") ? raw : `HK-${raw}`;
     if (!tokenResult) return;
 
+    tokenResult.classList.remove("is-hidden");
     tokenResult.style.display = "block";
     tokenResult.innerHTML = `<div class="order-pipeline-card" style="padding: 20px; text-align:center;">Checking kitchen board for <strong>#${escapeHtml(fullToken)}</strong>...</div>`;
     const waHref = `https://wa.me/${getPrimaryWhatsAppNumber()}?text=${encodeURIComponent(`Hello Your Huckleberry! Checking live status for order token #${fullToken}.`)}`;

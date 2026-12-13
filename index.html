@@ -52,11 +52,11 @@
   </script>
   <link rel="icon" type="image/png" href="assets/images/huckleberry-arch-logo.png" />
   <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="css/tokens.css?v=2.4.0" as="style" />
-  <link rel="preload" href="css/components.css?v=2.9.0" as="style" />
+  <link rel="preload" href="css/tokens.css?v=3.0.0" as="style" />
+  <link rel="preload" href="css/components.css?v=3.0.0" as="style" />
   <link rel="preload" as="image" href="assets/hero-stage/poster-m.avif?v=2.2" type="image/avif" media="(max-width: 767px)" fetchpriority="high" />
   <link rel="preload" as="image" href="assets/hero-stage/poster-d.avif?v=2.2" type="image/avif" media="(min-width: 768px)" fetchpriority="high" />
-  <link rel="stylesheet" href="css/main.css?v=2.9.0" />
+  <link rel="stylesheet" href="css/main.css?v=3.0.0" />
 </head>
 <body data-page="home">
   <div id="site-header"></div>
@@ -183,6 +183,32 @@
     </div>
   </section>
 
+  <!-- SCROLLING CRAFT RIBBON -->
+  <div class="yh-ticker" aria-label="Your Huckleberry kitchen promises">
+    <div class="yh-ticker-track">
+      <div class="yh-ticker-group">
+        <span class="yh-ticker-item"><span class="yh-ticker-dot" aria-hidden="true"></span>100% Pure Veg Eggless</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot" aria-hidden="true"></span>Baked Fresh in Nungambakkam</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot" aria-hidden="true"></span>70% Belgian Chocolate</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot" aria-hidden="true"></span>French Cultured Butter</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot" aria-hidden="true"></span>Zero Premixes</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot" aria-hidden="true"></span>7:00 PM Evening Fresh Bakes</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot" aria-hidden="true"></span>Chilled AC Delivery Across Chennai</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot" aria-hidden="true"></span>Direct Merchant UPI</span>
+      </div>
+      <div class="yh-ticker-group" aria-hidden="true">
+        <span class="yh-ticker-item"><span class="yh-ticker-dot"></span>100% Pure Veg Eggless</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot"></span>Baked Fresh in Nungambakkam</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot"></span>70% Belgian Chocolate</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot"></span>French Cultured Butter</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot"></span>Zero Premixes</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot"></span>7:00 PM Evening Fresh Bakes</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot"></span>Chilled AC Delivery Across Chennai</span>
+        <span class="yh-ticker-item"><span class="yh-ticker-dot"></span>Direct Merchant UPI</span>
+      </div>
+    </div>
+  </div>
+
   <!-- 2. TODAY'S FRESH BAKES (1-TAP ADD TO BAG) -->
   <main id="today-bakes">
     <section class="section section--flush" aria-label="Today's Fresh Bakes">
@@ -190,7 +216,7 @@
         <div class="row-between">
           <div>
             <span class="kicker">Baked Fresh Every Morning</span>
-            <h2>Today's Fresh Bakes</h2>
+            <h2>Today's <em>Fresh Bakes</em></h2>
           </div>
           <a href="collection.html?tab=everyday" class="btn-link">
             <span>See all daily bakes</span>
@@ -243,6 +269,7 @@
             </div>
           </article>
         </div>
+        <div id="today-dots" class="today-dots" role="group" aria-label="Browse today's fresh bakes"></div>
       </div>
     </section>
 
@@ -305,76 +332,148 @@
       </div>
     </section>
 
-    <!-- 4. SIGNATURE FLAVOURS + HOW WE BAKE -->
+    <!-- 4. EXPANDING SENSORY SIGNATURE FLAVOURS + HOW WE BAKE -->
     <section class="section section--alt">
-      <div class="container grid-2">
-        <div class="stack">
+      <div class="container stack-md">
+        <div class="row-between">
           <div>
-            <span class="kicker">Tap Any Flavour to Preview</span>
-            <h2>Signature Flavours</h2>
+            <span class="kicker">Hover or Tap Any Strip to Taste</span>
+            <h2>Signature <em>Flavours</em></h2>
           </div>
+          <a href="custom-cakes.html" class="btn-link">
+            <span>Customize Your Celebration Flavour</span>
+            <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
+          </a>
+        </div>
 
-          <ul class="ledger-list">
-            <li class="ledger-row is-active" tabindex="0" role="button" data-img="assets/images/flavour-biscoff-hazelnut.jpg" data-title="Lotus Biscoff &amp; Roasted Hazelnut" data-desc="Spiced speculoos biscuit crust, warm salted caramel drape, whipped Chantilly rosettes &amp; Lotus crunch.">
-              <span class="ledger-title">Lotus Biscoff &amp; Roasted Hazelnut</span>
-              <span class="ledger-meta">Bestseller</span>
-            </li>
-            <li class="ledger-row" tabindex="0" role="button" data-img="assets/images/flavour-vanilla-chantilly.jpg" data-title="Wild Berry &amp; Madagascar Vanilla" data-desc="Semi-naked Madagascar Bourbon vanilla sponge with fresh blackberries, raspberries &amp; rosemary cream.">
-              <span class="ledger-title">Wild Berry &amp; Madagascar Vanilla</span>
-              <span class="ledger-meta">Seasonal</span>
-            </li>
-            <li class="ledger-row" tabindex="0" role="button" data-img="assets/images/flavour-valrhona-noir.jpg" data-title="Valrhona Noir &amp; Salted Caramel" data-desc="70% Callebaut dark ganache, cocoa sponge, and molten fleur de sel caramel.">
-              <span class="ledger-title">Valrhona Noir &amp; Salted Caramel</span>
-              <span class="ledger-meta">Chef's Special</span>
-            </li>
-            <li class="ledger-row" tabindex="0" role="button" data-img="assets/images/flavour-pistachio-raspberry.jpg" data-title="Persian Pistachio &amp; Raspberry Rose" data-desc="Natural pistachio sponge crumb, wild ruby raspberry compote, and rosewater mascarpone.">
-              <span class="ledger-title">Persian Pistachio &amp; Raspberry Rose</span>
-              <span class="ledger-meta">Nut &amp; Berry</span>
-            </li>
-            <li class="ledger-row" tabindex="0" role="button" data-img="assets/images/flavour-belgian-truffle.jpg" data-title="Belgian Dark Chocolate Truffle" data-desc="Chocolate truffle mousse with glossy dark glaze and praline crunch.">
-              <span class="ledger-title">Belgian Dark Chocolate Truffle</span>
-              <span class="ledger-meta">Classic</span>
-            </li>
-            <li class="ledger-row" tabindex="0" role="button" data-img="assets/images/flavour-blueberry-lemon.jpg" data-title="Wild Blueberry &amp; Meyer Lemon" data-desc="Zesty lemon sponge with simmered wild blueberry compote and light Meyer lemon curd.">
-              <span class="ledger-title">Wild Blueberry &amp; Meyer Lemon</span>
-              <span class="ledger-meta">Fresh</span>
-            </li>
-          </ul>
-
-          <div class="card card--compact slice-preview">
-            <img id="yh-tasting-img" src="assets/images/flavour-biscoff-hazelnut.jpg" alt="Lotus Biscoff &amp; Roasted Hazelnut" width="600" height="600" loading="lazy" decoding="async" />
-            <div class="stack-xs">
-              <span class="text-xs text-muted">Selected Slice Preview</span>
-              <h3 id="yh-tasting-title">Lotus Biscoff &amp; Roasted Hazelnut</h3>
-              <p id="yh-tasting-desc" class="text-sm">Spiced speculoos biscuit crust, warm salted caramel drape, whipped Chantilly rosettes &amp; Lotus crunch.</p>
-              <a href="custom-cakes.html" class="btn-link">
+        <div id="yh-flavour-strips" class="yh-flavour-strips" role="region" aria-label="Interactive Signature Flavours Showcase">
+          <article class="yh-strip is-open" data-flavour-strip="0" tabindex="0" role="button" aria-expanded="true">
+            <img src="assets/images/flavour-biscoff-hazelnut.jpg" alt="Lotus Biscoff and Roasted Hazelnut Cake Slice" width="600" height="600" loading="lazy" decoding="async" />
+            <div class="yh-strip-rail" aria-hidden="true">
+              <span class="yh-strip-num">01</span>
+              <span class="yh-strip-vert">Lotus Biscoff &amp; Hazelnut</span>
+            </div>
+            <div class="yh-strip-panel">
+              <span class="yh-strip-badge">Bestseller</span>
+              <h3>Lotus Biscoff &amp; Roasted Hazelnut</h3>
+              <p>Spiced speculoos biscuit crust, warm salted caramel drape, whipped Chantilly rosettes &amp; Lotus crunch.</p>
+              <a href="custom-cakes.html?flavour=Lotus%20Biscoff%20%26%20Roasted%20Hazelnut" class="btn btn-light btn-sm yh-strip-cta">
                 <span>Order This Flavour</span>
                 <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
               </a>
             </div>
-          </div>
+          </article>
+
+          <article class="yh-strip" data-flavour-strip="1" tabindex="0" role="button" aria-expanded="false">
+            <img src="assets/images/flavour-vanilla-chantilly.jpg" alt="Wild Berry and Madagascar Vanilla Cake Slice" width="600" height="600" loading="lazy" decoding="async" />
+            <div class="yh-strip-rail" aria-hidden="true">
+              <span class="yh-strip-num">02</span>
+              <span class="yh-strip-vert">Wild Berry &amp; Vanilla</span>
+            </div>
+            <div class="yh-strip-panel">
+              <span class="yh-strip-badge">Seasonal</span>
+              <h3>Wild Berry &amp; Madagascar Vanilla</h3>
+              <p>Semi-naked Madagascar Bourbon vanilla sponge with fresh blackberries, raspberries &amp; light Chantilly cream.</p>
+              <a href="custom-cakes.html?flavour=Wild%20Berry%20%26%20Madagascar%20Vanilla" class="btn btn-light btn-sm yh-strip-cta">
+                <span>Order This Flavour</span>
+                <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="yh-strip" data-flavour-strip="2" tabindex="0" role="button" aria-expanded="false">
+            <img src="assets/images/flavour-valrhona-noir.jpg" alt="Valrhona Noir and Salted Caramel Cake Slice" width="600" height="600" loading="lazy" decoding="async" />
+            <div class="yh-strip-rail" aria-hidden="true">
+              <span class="yh-strip-num">03</span>
+              <span class="yh-strip-vert">Valrhona Noir &amp; Caramel</span>
+            </div>
+            <div class="yh-strip-panel">
+              <span class="yh-strip-badge">Chef's Special</span>
+              <h3>Valrhona Noir &amp; Salted Caramel</h3>
+              <p>70% Callebaut dark ganache, rich cocoa sponge, and slow-cooked molten fleur de sel caramel.</p>
+              <a href="custom-cakes.html?flavour=Valrhona%20Noir%20%26%20Salted%20Caramel" class="btn btn-light btn-sm yh-strip-cta">
+                <span>Order This Flavour</span>
+                <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="yh-strip" data-flavour-strip="3" tabindex="0" role="button" aria-expanded="false">
+            <img src="assets/images/flavour-pistachio-raspberry.jpg" alt="Persian Pistachio and Raspberry Rose Cake Slice" width="600" height="600" loading="lazy" decoding="async" />
+            <div class="yh-strip-rail" aria-hidden="true">
+              <span class="yh-strip-num">04</span>
+              <span class="yh-strip-vert">Pistachio &amp; Raspberry Rose</span>
+            </div>
+            <div class="yh-strip-panel">
+              <span class="yh-strip-badge">Nut &amp; Berry</span>
+              <h3>Persian Pistachio &amp; Raspberry Rose</h3>
+              <p>Natural pistachio sponge crumb, wild ruby raspberry compote, and fragrant rosewater mascarpone.</p>
+              <a href="custom-cakes.html?flavour=Persian%20Pistachio%20%26%20Raspberry%20Rose" class="btn btn-light btn-sm yh-strip-cta">
+                <span>Order This Flavour</span>
+                <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="yh-strip" data-flavour-strip="4" tabindex="0" role="button" aria-expanded="false">
+            <img src="assets/images/flavour-belgian-truffle.jpg" alt="Belgian Dark Chocolate Truffle Cake Slice" width="600" height="600" loading="lazy" decoding="async" />
+            <div class="yh-strip-rail" aria-hidden="true">
+              <span class="yh-strip-num">05</span>
+              <span class="yh-strip-vert">Belgian Dark Truffle</span>
+            </div>
+            <div class="yh-strip-panel">
+              <span class="yh-strip-badge">Classic</span>
+              <h3>Belgian Dark Chocolate Truffle</h3>
+              <p>Dense chocolate truffle mousse with glossy dark glaze and crisp hazelnut praline crunch.</p>
+              <a href="custom-cakes.html?flavour=Belgian%20Dark%20Chocolate%20Truffle" class="btn btn-light btn-sm yh-strip-cta">
+                <span>Order This Flavour</span>
+                <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="yh-strip" data-flavour-strip="5" tabindex="0" role="button" aria-expanded="false">
+            <img src="assets/images/flavour-blueberry-lemon.jpg" alt="Wild Blueberry and Meyer Lemon Cake Slice" width="600" height="600" loading="lazy" decoding="async" />
+            <div class="yh-strip-rail" aria-hidden="true">
+              <span class="yh-strip-num">06</span>
+              <span class="yh-strip-vert">Wild Blueberry &amp; Lemon</span>
+            </div>
+            <div class="yh-strip-panel">
+              <span class="yh-strip-badge">Fresh</span>
+              <h3>Wild Blueberry &amp; Meyer Lemon</h3>
+              <p>Zesty lemon sponge layered with simmered wild blueberry compote and bright Meyer lemon curd.</p>
+              <a href="custom-cakes.html?flavour=Wild%20Blueberry%20%26%20Meyer%20Lemon" class="btn btn-light btn-sm yh-strip-cta">
+                <span>Order This Flavour</span>
+                <svg class="hb-icon" width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
+              </a>
+            </div>
+          </article>
         </div>
 
-        <div class="stack">
+        <div class="stack-sm">
           <div>
             <span class="kicker">Kitchen Standards</span>
-            <h2>How We Bake</h2>
+            <h2>How We <em>Bake</em></h2>
           </div>
 
-          <div class="stack-sm">
+          <div class="grid-auto">
             <article class="card card--compact stack-xs">
+              <span class="step-num">01</span>
               <h3>100% Pure Veg &amp; Eggless</h3>
               <p class="text-sm">Dedicated vegetarian kitchen using French cultured butter, Belgian chocolate, and fruit pectin. No eggs, gelatin, or rennet.</p>
             </article>
             <article class="card card--compact stack-xs">
+              <span class="step-num">02</span>
               <h3>Baked Fresh Each Morning</h3>
               <p class="text-sm">Every sponge, caramel glaze, and hand-piped cake is made from scratch on your celebration morning, never frozen stock or premixes.</p>
             </article>
             <article class="card card--compact stack-xs">
+              <span class="step-num">03</span>
               <h3>Direct Merchant UPI</h3>
               <p class="text-sm">Pay directly to our verified merchant UPI (eoteatop@okicici) with zero gateway markups and live #HK-XXXXXX order tracking.</p>
             </article>
             <article class="card card--compact stack-xs">
+              <span class="step-num">04</span>
               <h3>Order Cutoffs &amp; Chilled Delivery</h3>
               <p class="text-sm">Order by 6 PM for same-day on everyday items. Signature cakes need 24–48 hours. Delivered in AC cars across Chennai or free pickup in Nungambakkam.</p>
             </article>
@@ -389,7 +488,7 @@
         <div class="row-between">
           <div>
             <span class="kicker">What We Bake</span>
-            <h2>Signature Cakes &amp; Daily Bakes</h2>
+            <h2>Signature Cakes &amp; <em>Daily Bakes</em></h2>
           </div>
           <a href="collection.html#signature-cakes" class="btn-link">
             <span>Explore All 38 Signature Cakes (₹1,590–₹2,390/kg)</span>
@@ -398,7 +497,7 @@
         </div>
 
         <div class="grid-2">
-          <article class="card card--media">
+          <article class="card card--media yh-tilt-target">
             <img src="assets/images/menu/lotus-biscoff-indulgence.jpg" alt="Lotus Biscoff Indulgence Cake" width="600" height="450" loading="lazy" decoding="async" />
             <div class="card--media-body">
               <h3>Signature Cake Collection (38)</h3>
@@ -409,7 +508,7 @@
             </div>
           </article>
 
-          <article class="card card--media">
+          <article class="card card--media yh-tilt-target">
             <img src="assets/images/tier-two-tier-milestone.jpg" alt="Two-Tier Grand Milestone Cake" width="600" height="450" loading="lazy" decoding="async" />
             <div class="card--media-body">
               <h3>Celebration &amp; Wedding Tiers</h3>
@@ -420,8 +519,8 @@
             </div>
           </article>
 
-          <article class="card card--media">
-            <img src="assets/images/tier-mini-couture.jpg" alt="Mini Cake Quad Box of 4" width="600" height="450" loading="lazy" decoding="async" />
+          <article class="card card--media yh-tilt-target">
+            <img src="assets/images/mini-couture-clean.jpg" alt="Mini Cake Quad Box of 4" width="600" height="450" loading="lazy" decoding="async" />
             <div class="card--media-body">
               <h3>Mini &amp; Bento Cakes</h3>
               <p class="text-sm">Four individual hand-piped mini cakes inside our ribbon-tied Quad Box (₹1,200) and 0.5 kg Velvet Noir Bento cakes (from ₹850) made for intimate Chennai dinners and gifting.</p>
@@ -431,8 +530,8 @@
             </div>
           </article>
 
-          <article class="card card--media">
-            <img src="assets/images/caramel-chocolate-tart.jpg" alt="Caramel Chocolate Tart and Daily Desserts" width="600" height="450" loading="lazy" decoding="async" />
+          <article class="card card--media yh-tilt-target">
+            <img src="assets/images/hero-chocolate-tart.webp" alt="Caramel Chocolate Tart and Daily Desserts" width="600" height="450" loading="lazy" decoding="async" />
             <div class="card--media-body">
               <h3>Daily Desserts, Tarts &amp; Plum Cakes</h3>
               <p class="text-sm">Lotus Biscoff cheesecakes, Ferrero Rocher pastries, Milo tres leches tubs, salted caramel tarts, and December Christmas Plum Cakes &amp; Corporate Hampers with 10% off daily orders.</p>
@@ -490,10 +589,11 @@
   <div id="site-footer"></div>
 
   <script src="js/include.js?v=2.1.0" defer></script>
-  <script src="js/hero-stage.js?v=2.8.0" defer></script>
+  <script src="js/hero-stage.js?v=3.0.0" defer></script>
+  <script src="js/motion-craft.js?v=3.0.0" defer></script>
   <script src="firebase-config.js?v=5.4.1" defer></script>
   <script type="module" src="firebase-service.js?v=10.7.0"></script>
-  <script src="data.js?v=5.8.0" defer></script>
-  <script src="app.js?v=6.0.1" defer></script>
+  <script src="data.js?v=5.9.0" defer></script>
+  <script src="app.js?v=6.1.0" defer></script>
 </body>
 </html>
