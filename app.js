@@ -192,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getPrimaryWhatsAppNumber() {
-    return (typeof HUCKLEBERRY_DATA !== "undefined" && HUCKLEBERRY_DATA.brand?.whatsappNumber) || "918511839668";
+    return (typeof HUCKLEBERRY_DATA !== "undefined" && HUCKLEBERRY_DATA.brand?.whatsappNumber) || "917338777927";
   }
 
   function getUpiInfo() {
@@ -1583,7 +1583,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <p class="yh-xmas-footnote">${escapeHtml(pkg.footnote)}</p>
                 <div class="yh-xmas-cta-row">
                   <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="yh-xmas-wa-btn">${escapeHtml(pkg.ctaText)} ${hbIcon("arrowRight")}</a>
-                  <span class="yh-xmas-contact">+91 73387 77927 · @huckleberry.inn</span>
+                  <span class="yh-xmas-contact">+91 733 877 7927 · @huckleberry.inn</span>
                 </div>
               </div>
             </article>`;
@@ -1630,7 +1630,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <button type="button" id="yh-cake-dlg-bag" class="btn btn-secondary">+ Add to Bag</button>
             <button type="button" id="yh-cake-dlg-order" class="btn btn-primary">Order Now ${hbIcon("arrowRight")}</button>
           </div>
-          <a id="yh-cake-dlg-wa" href="#" target="_blank" rel="noopener" class="yh-cake-wa-link">Enquire on WhatsApp (+91 73387 77927)</a>
+          <a id="yh-cake-dlg-wa" href="#" target="_blank" rel="noopener" class="yh-cake-wa-link">Enquire on WhatsApp (+91 733 877 7927)</a>
         </div>`;
       document.body.appendChild(dlg);
       dlg.querySelector("#yh-cake-dlg-close").addEventListener("click", () => dlg.close());
@@ -1745,7 +1745,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <h3 class="yh-sig-cat-title">${escapeHtml(headingTitle)}</h3>
                 <p class="yh-sig-cat-sub">${escapeHtml(headingSub)}</p>
               </div>
-              <a href="https://wa.me/917338777927?text=${encodeURIComponent("Hello Your Huckleberry! I would like to enquire from the Signature Cake Collection.")}" target="_blank" rel="noopener" class="yh-sig-wa-link">WhatsApp Cake Desk: +91 73387 77927 ${hbIcon("arrowRight")}</a>
+              <a href="https://wa.me/917338777927?text=${encodeURIComponent("Hello Your Huckleberry! I would like to enquire from the Signature Cake Collection.")}" target="_blank" rel="noopener" class="yh-sig-wa-link">WhatsApp Cake Desk: +91 733 877 7927 ${hbIcon("arrowRight")}</a>
             </div>
             ${filtered.length
               ? `<ul class="yh-sig-ledger">
@@ -2722,7 +2722,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (draft.orderType === "flash") {
           const clock = getIstClockState();
           if (!clock.isWindowOpen) {
-            throw new Error("The 7:00 PM to 7:30 PM IST Surplus Rescue window is now closed. Please WhatsApp +91 85118 39668 if you already sent UPI.");
+            throw new Error("The 7:00 PM to 7:30 PM IST Surplus Rescue window is now closed. Please WhatsApp +91 733 877 7927 if you already sent UPI.");
           }
           if (cloud && cloud.getLiveFlashAvailability) {
             const live = await cloud.getLiveFlashAvailability(draft.flashItemId);
@@ -2732,7 +2732,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (draft.flashItemId && live.qtyRemaining < calc.totalQty) {
               throw new Error(
                 live.qtyRemaining <= 0
-                  ? "Sorry, this surplus treat just sold out! If you already paid via UPI, message +91 85118 39668 for an instant swap or refund."
+                  ? "Sorry, this surplus treat just sold out! If you already paid via UPI, message +91 733 877 7927 for an instant swap or refund."
                   : `Only ${live.qtyRemaining} box(es) remaining right now. Please reduce quantity to ${live.qtyRemaining}.`
               );
             }
@@ -3059,7 +3059,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </p>
             <div class="tracker-actions">
               <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm tracker-wa-btn">Contact Kitchen on WhatsApp ${hbIcon("arrowRight")}</a>
-              <a href="tel:+918511839668" class="btn btn-secondary btn-sm">Call Kitchen</a>
+              <a href="tel:+917338777927" class="btn btn-secondary btn-sm">Call Kitchen</a>
             </div>
           </div>`;
         tokenResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -3086,7 +3086,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <div class="tracker-actions">
             <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm tracker-wa-btn">Message the Kitchen ${hbIcon("arrowRight")}</a>
-            <a href="tel:+918511839668" class="btn btn-secondary btn-sm">Call Kitchen</a>
+            <a href="tel:+917338777927" class="btn btn-secondary btn-sm">Call Kitchen</a>
           </div>
         </div>`;
       tokenResult.scrollIntoView({ behavior: "smooth", block: "nearest" });

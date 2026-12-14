@@ -19,8 +19,8 @@
     }
   }
   await Promise.all([
-    mount("site-header", "partials/header.html?v=2.1.0"),
-    mount("site-footer", "partials/footer.html?v=2.1.0")
+    mount("site-header", "partials/header.html?v=2.3.0"),
+    mount("site-footer", "partials/footer.html?v=2.3.0")
   ]);
   const pageKey = document.body.dataset.page || "";
   const activeSel = pageKey === "festive" ? ".nav-festive-link" : `.nav-link--${pageKey}`;

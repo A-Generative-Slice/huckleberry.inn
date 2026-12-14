@@ -462,7 +462,7 @@ export default {
                   </p>
                   <p style="font-size: 12px; color: #655157; margin-top: 16px;">
                     100% Pure Veg Eggless Bakery • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
-                    WhatsApp Kitchen Desk: +91 85118 39668
+                    WhatsApp Kitchen Desk: +91 733 877 7927
                   </p>
                 </div>
               </div>`
@@ -558,7 +558,7 @@ export default {
           cancelled: {
             subject: `Order Update #${cleanHeader(cleanToken, 32)} | Your Huckleberry Chennai`,
             heading: "Order Status Update",
-            body: "Your order has been marked cancelled. If you have any questions or need to reschedule your slot, reply directly to this email or WhatsApp us at +91 85118 39668."
+            body: "Your order has been marked cancelled. If you have any questions or need to reschedule your slot, reply directly to this email or WhatsApp us at +91 733 877 7927."
           }
         };
         const copy = STATUS_COPY[status];
@@ -594,7 +594,7 @@ export default {
                   </p>
                   <p style="font-size: 12px; color: #655157; margin-top: 16px;">
                     Your Huckleberry • Shafee Mohammed Road, Nungambakkam, Chennai 600006<br/>
-                    WhatsApp Kitchen Desk: +91 85118 39668
+                    WhatsApp Kitchen Desk: +91 733 877 7927
                   </p>
                 </div>
               </div>`
@@ -661,7 +661,7 @@ export default {
 
         const rlIp = await checkRateLimit(`consult:ip:${ip}`, 3, 1800);
         if (!rlIp.allowed) {
-          return jsonResp({ ok: false, error: "Too many consultation requests. Please WhatsApp +91 85118 39668." }, 429, headers);
+          return jsonResp({ ok: false, error: "Too many consultation requests. Please WhatsApp +91 733 877 7927." }, 429, headers);
         }
 
         const { name, phone, email, eventDate, guestCount, preferredCallSlot, notes, photoCount } = body;
@@ -704,7 +704,7 @@ export default {
             <div style="font-family: -apple-system, sans-serif; max-width: 560px; color: #29222A;">
               <h2 style="color: #361E29;">We've Received Your Custom Cake Request</h2>
               <p>Hi ${esc(name)}, thank you for reaching out to Your Huckleberry! Chef Ridha has received your event details (${esc(eventDate)} • ${esc(guestCount)} guests) and preferred 10-minute call window (${esc(preferredCallSlot)}).</p>
-              <p>We will reach out to you on <strong>${esc(phone)}</strong> shortly. For immediate inspiration sharing, message us anytime on WhatsApp at <strong>+91 85118 39668</strong>.</p>
+              <p>We will reach out to you on <strong>${esc(phone)}</strong> shortly. For immediate inspiration sharing, message us anytime on WhatsApp at <strong>+91 733 877 7927</strong>.</p>
             </div>`
         });
 
@@ -838,7 +838,7 @@ export default {
                 Please check your inbox for the secure <strong>Reset Password link</strong> so you can set a new password right away and sign in with your saved delivery address &amp; coupons.
               </p>
               <p style="font-size: 13px; color: #655157; margin-top: 14px;">
-                Did not see the reset email? Check your Promotions/Spam folder for <em>noreply@your-huckleberry.firebaseapp.com</em>, or message us on WhatsApp at <strong>+91 85118 39668</strong>.
+                Did not see the reset email? Check your Promotions/Spam folder for <em>noreply@your-huckleberry.firebaseapp.com</em>, or message us on WhatsApp at <strong>+91 733 877 7927</strong>.
               </p>
             </div>`
         });
