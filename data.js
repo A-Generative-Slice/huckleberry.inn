@@ -30,7 +30,12 @@ const HUCKLEBERRY_DATA = {
 
   // Compact product thumbnail lookup for Bag & Checkout image resolution
   productImages: [
-    { name: "Traditional Christmas Plum Cake (Vintage Tin)", image: "assets/images/love-letter-swirls.webp" },
+    { name: "Classic Tutti Frutti Plum Cake", image: "assets/images/menu/christmas-tutti-frutti-plum-cake.webp" },
+    { name: "Premium Plum Cake", image: "assets/images/menu/christmas-premium-plum-cake.webp" },
+    { name: "Christmas Hamper (₹299)", image: "assets/images/menu/christmas-hamper-collection.webp" },
+    { name: "Christmas Hamper (₹499)", image: "assets/images/menu/christmas-hamper-collection.webp" },
+    { name: "Christmas Hamper (₹899)", image: "assets/images/menu/christmas-hamper-collection.webp" },
+    { name: "Christmas Hamper (₹1,200)", image: "assets/images/menu/christmas-hamper-collection.webp" },
     { name: "Corporate Executive Celebration Hamper", image: "assets/images/mini-couture-clean.webp" },
     { name: "Mini Cake Gift Trunk (4-Piece Set)", image: "assets/images/mini-couture-clean.webp" },
     { name: "Office Celebration Savory & Sweet Platter", image: "assets/images/atelier-kitchen-craft.webp" },

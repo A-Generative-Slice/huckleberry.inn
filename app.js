@@ -221,7 +221,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (hit && hit.image) return hit.image;
       }
     }
-    if (clean.includes("plum")) return "assets/images/love-letter-swirls.webp";
+    if (clean.includes("tutti")) return "assets/images/menu/christmas-tutti-frutti-plum-cake.webp";
+    if (clean.includes("hamper")) return "assets/images/menu/christmas-hamper-collection.webp";
+    if (clean.includes("plum")) return "assets/images/menu/christmas-premium-plum-cake.webp";
     if (clean.includes("tart")) return "assets/images/hero-chocolate-tart.webp";
     if (clean.includes("brownie")) return "assets/images/item-brownie-tub-big.webp";
     if (clean.includes("trial") || clean.includes("taster") || clean.includes("cupcake")) return "assets/images/item-cupcake.webp";
@@ -1960,10 +1962,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (priceNum > 0) {
         let variants = null;
-        if (title.toLowerCase().includes("plum cake")) {
+        if (card.dataset.variants) {
+          try {
+            const parsed = JSON.parse(card.dataset.variants);
+            if (Array.isArray(parsed) && parsed.length) variants = parsed;
+          } catch (_) {}
+        } else if (title.toLowerCase().includes("tutti frutti")) {
           variants = [
-            { label: "500g Vintage Matte Gold Tin", price: 650 },
-            { label: "1 kg Grand Vintage Gold Tin", price: 1200 }
+            { label: "250 g", shortLabel: "250 g", price: 250 },
+            { label: "500 g", shortLabel: "500 g", price: 500 },
+            { label: "1 kg", shortLabel: "1 kg", price: 1000 }
+          ];
+        } else if (title.toLowerCase().includes("plum cake")) {
+          variants = [
+            { label: "250 g", shortLabel: "250 g", price: 625 },
+            { label: "500 g", shortLabel: "500 g", price: 1250 },
+            { label: "1 kg", shortLabel: "1 kg", price: 2500 }
           ];
         }
 
@@ -1994,7 +2008,7 @@ document.addEventListener("DOMContentLoaded", () => {
               varRow.className = "variant-pill-row";
               varRow.innerHTML = variants
                 .map((v, vi) => {
-                  const shortLbl = v.label.split(" ")[0] === "1" ? "1 kg" : v.label.split(" ")[0];
+                  const shortLbl = v.shortLabel || (v.label.split(" ")[0] === "1" ? "1 kg" : v.label.split(" ")[0]);
                   return `<button type="button" class="variant-pill-btn${vi === 0 ? " is-active" : ""}" data-v-idx="${vi}">${escapeHtml(shortLbl)} · ₹${Number(v.price).toLocaleString("en-IN")}</button>`;
                 })
                 .join("");
